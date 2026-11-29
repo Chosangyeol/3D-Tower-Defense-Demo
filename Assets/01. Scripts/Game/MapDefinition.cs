@@ -47,8 +47,18 @@ namespace TowerDefense.Game
     {
         public ResourceNodeDefinition node;
         [Min(0)] public int count = 4;
-        [Tooltip("그중 맵 가운데 가까이에 놓는 수. 나머지는 바깥에 놓는다")]
+        [Tooltip("그중 기지 가까이에 놓는 수. 방향을 나눠 놓는다. 나머지는 먼 곳에 놓는다")]
         [Min(0)] public int nearCount = 2;
+        [Tooltip("뭉쳐 놓는 한 덩어리의 칸 수")]
+        [Min(1)] public int clusterMin = 1;
+        [Min(1)] public int clusterMax = 1;
+        [Tooltip("가까운 것을 놓는, 기지에서의 거리(칸)")]
+        [Min(0)] public int nearFrom = 8;
+        [Min(0)] public int nearTo = 16;
+        [Tooltip("나머지를 놓는, 기지에서의 가장 가까운 거리(칸)")]
+        [Min(0)] public int farFrom = 20;
+        [Tooltip("다른 덩어리와의 사이에 비우는 칸 수")]
+        [Min(0)] public int spacing = 1;
     }
 
     /// <summary>
@@ -60,8 +70,10 @@ namespace TowerDefense.Game
     {
         [Header("기지")]
         [SerializeField, Min(1)] private int baseHealth = 100;
-        [Tooltip("판을 시작할 때 기지를 놓을 수 있는, 맵 가운데의 정사각형 한 변의 칸 수")]
+        [Tooltip("맵 가운데의 기지 둘레에서 지형이 덜 생기는 정사각형의 한 변(칸)")]
         [SerializeField, Min(1)] private int baseAreaSize = 16;
+        [Tooltip("기지에서 이 거리(칸) 안에는 지형과 자원 노드를 놓지 않는다")]
+        [SerializeField, Min(0)] private int baseClearRadius = 6;
 
         [Tooltip("기지가 공급하는 마력")]
         [SerializeField, Min(0)] private int basePowerSupply = 20;
@@ -107,8 +119,6 @@ namespace TowerDefense.Game
         [SerializeField] private int seed;
         [SerializeField] private TerrainPlacement[] terrains = new TerrainPlacement[0];
         [SerializeField] private NodePlacement[] nodes = new NodePlacement[0];
-        [Tooltip("가운데에서 이 칸 수 안이면 가까운 곳이다")]
-        [SerializeField, Min(1)] private int nearRadius = 12;
         [Header("적이 나오는 곳")]
         [Tooltip("가장자리에서 이 칸 수만큼의 띠에서 적이 나온다. 그 띠에는 지형과 노드가 없고 지을 수 없다")]
         [SerializeField, Min(1)] private int spawnMargin = 1;
@@ -142,10 +152,10 @@ namespace TowerDefense.Game
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;
         public BuildingDefinition ResearchBuilding => researchBuilding;
         public int BaseAreaSize => baseAreaSize;
+        public int BaseClearRadius => baseClearRadius;
         public int Seed => seed;
         public IReadOnlyList<TerrainPlacement> Terrains => terrains;
         public IReadOnlyList<NodePlacement> Nodes => nodes;
-        public int NearRadius => nearRadius;
         public int SpawnMargin => spawnMargin;
         public int RaidSpawnWidth => raidSpawnWidth;
         public float RepairCostRate => repairCostRate;

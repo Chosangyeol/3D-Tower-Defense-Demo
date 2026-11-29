@@ -1,4 +1,3 @@
-using TowerDefense.Base;
 using TowerDefense.Game;
 using TowerDefense.Upgrades;
 using UnityEngine;
@@ -20,11 +19,9 @@ namespace TowerDefense.UI
         [SerializeField] private ResearchState research;
         [SerializeField] private ResearchPanel panel;
         [SerializeField] private ConstraintPanel constraintPanel;
-        [SerializeField] private BaseSelector baseSelector;
 
         public bool IsVisible =>
-            modeController.CurrentMode == GameMode.Build && !panel.IsOpen && !constraintPanel.IsOpen
-            && !baseSelector.IsSelecting;
+            modeController.CurrentMode == GameMode.Build && !panel.IsOpen && !constraintPanel.IsOpen;
 
         /// <summary>버튼 영역. GUI 좌표(왼쪽 위 기준).</summary>
         public Rect GetRect()

@@ -4,8 +4,9 @@ using UnityEngine;
 namespace TowerDefense.Buildings
 {
     /// <summary>
-    /// 설치된 채집 시설. 게임 시간으로 주기마다 자원을 공용 창고에 넣는다. 습격 중에도 멈추지 않는다.
+    /// 설치된 생산 시설. 게임 시간으로 주기마다 자원을 공용 창고에 넣는다. 습격 중에도 멈추지 않는다.
     /// 마력이 닿고 일손이 있어야 생산하며, 마력·일손·식량이 모자라면 그만큼 느리게 생산한다.
+    /// 주변의 노드를 세는 시설은 HarvestSystem이 정한 노드의 수만큼 생산한다.
     /// </summary>
     public class ProductionBuilding : Building
     {
@@ -18,8 +19,17 @@ namespace TowerDefense.Buildings
         public float Interval => Modifiers.Get(Stat.FacilityInterval, Definition.Interval, Definition);
         /// <summary>지금 레벨에서 한 번에 생산하는 양.</summary>
         public float Amount => GetAmount(Level);
+        /// <summary>세고 있는 주변의 노드 수. 노드를 세지 않는 시설은 0.</summary>
+        public int NodeCount { get; private set; }
+        /// <summary>생산할 것이 있는지 여부. 노드를 세는 시설은 하나라도 있어야 한다.</summary>
+        public bool HasWork => Definition == null || !Definition.Harvests || NodeCount > 0;
         /// <summary>다음 생산까지 남은 시간(초).</summary>
         public float TimeUntilNext => Mathf.Max(Interval - elapsed, 0f);
+
+        public void SetNodeCount(int count)
+        {
+            NodeCount = Mathf.Max(count, 0);
+        }
 
         protected override string DescribeLevel(int value)
         {
@@ -33,19 +43,27 @@ namespace TowerDefense.Buildings
         {
             if (Definition == null) return "";
 
+            string text = base.Describe();
+            if (Definition.Harvests)
+            {
+                text += $"\n주변의 {Definition.Harvest.DisplayName} {NodeCount}/{Definition.HarvestLimit}곳";
+            }
+            if (!HasWork) return $"{text} · 생산할 것이 없음";
+
             string next = Speed > 0f ? $"다음 생산까지 {Mathf.CeilToInt(TimeUntilNext / Speed)}초" : "생산 멈춤";
-            return $"{base.Describe()}\n{next}";
+            return $"{text}\n{next}";
         }
 
         private float GetAmount(int value)
         {
-            return Modifiers.Get(Stat.FacilityAmount, Definition.GetAmount(value), Definition);
+            float amount = Definition.GetAmount(value) * (Definition.Harvests ? NodeCount : 1);
+            return Modifiers.Get(Stat.FacilityAmount, amount, Definition);
         }
 
         // 설치 전 미리보기는 컴포넌트가 꺼져 있어 생산하지 않는다
         private void Update()
         {
-            if (Definition == null || Time.deltaTime <= 0f) return;
+            if (Definition == null || Time.deltaTime <= 0f || !HasWork) return;
 
             elapsed += Time.deltaTime * Speed;
             float interval = Interval;

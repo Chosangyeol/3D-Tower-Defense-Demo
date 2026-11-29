@@ -78,7 +78,6 @@ namespace TowerDefense.Effects
                 case Stat.TowerFireInterval:
                 case Stat.TowerSlowSeconds:
                 case Stat.SpellCastInterval:
-                case Stat.GatherSeconds:
                 case Stat.FacilityInterval:
                 case Stat.PrepSeconds:
                     return true;

@@ -29,4 +29,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 236189d42bf6c2d4eb4bed81b96052eb, type: 2}
   unlockStructures: []
   unlockLevels: []
+  unlockAttachments: []
   labLevel: 2

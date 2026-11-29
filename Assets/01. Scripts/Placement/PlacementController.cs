@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TowerDefense.Base;
 using TowerDefense.Controls;
 using TowerDefense.Game;
 using TowerDefense.Grid;
@@ -33,7 +32,6 @@ namespace TowerDefense.Placement
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private JobPanel jobPanel;
-        [SerializeField] private BaseSelector baseSelector;
         [SerializeField] private Minimap minimap;
 
         private static readonly BuildCategory[] Categories =
@@ -56,10 +54,7 @@ namespace TowerDefense.Placement
         /// <summary>설치 모드에 들어간다. 해금했고 설치 수 제한에 걸리지 않은 것만 고를 수 있다.</summary>
         public bool BeginPlacing(StructureDefinition definition)
         {
-            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen || baseSelector.IsSelecting)
-            {
-                return false;
-            }
+            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen) return false;
             if (definition == null || definition.Prefab == null || !builder.IsUnlocked(definition)
                 || builder.IsAtLimit(definition)) return false;
 
@@ -73,7 +68,7 @@ namespace TowerDefense.Placement
         /// <summary>분류를 펼치거나, 펼친 분류를 다시 고르면 접는다. 설치 모드와 선택은 끝낸다.</summary>
         public void ToggleCategory(BuildCategory category)
         {
-            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen || baseSelector.IsSelecting) return;
+            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen) return;
 
             researchPanel.SetOpen(false);
             bool close = OpenCategory == category;
@@ -188,7 +183,6 @@ namespace TowerDefense.Placement
             if (input.IsMenuOnly || researchPanel.IsOpen || constraintPanel.IsOpen)
             {
                 preview.Hide();
-                baseSelector.Hide();
                 return;
             }
 
@@ -208,11 +202,6 @@ namespace TowerDefense.Placement
             }
 
             bool onGrid = TryGetPointedCell(pointer, out Vector2Int cell);
-            if (baseSelector.IsSelecting)
-            {
-                baseSelector.Point(onGrid, cell, pressed);
-                return;
-            }
             if (Placing != null) UpdatePlacing(onGrid, cell, pressed);
             else UpdateSelecting(onGrid, cell, pressed);
         }

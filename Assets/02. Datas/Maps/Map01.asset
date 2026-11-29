@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: "\uB9F5 1"
   baseHealth: 100
   baseAreaSize: 24
+  baseClearRadius: 6
   basePowerSupply: 20
   basePowerRange: 7
   food: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
@@ -22,6 +23,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
   - {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
   - {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+  - {fileID: 11400000, guid: 5ab033ae4dbaa964ea3767365abd5a59, type: 2}
   baseHousing: 6
   startResidents: 6
   residentSeconds: 10
@@ -31,9 +33,9 @@ MonoBehaviour:
   hungrySpeed: 0.5
   startResources:
   - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
-    amount: 100
+    amount: 150
   - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
-    amount: 50
+    amount: 80
   - resource: {fileID: 11400000, guid: 5ab033ae4dbaa964ea3767365abd5a59, type: 2}
     amount: 0
   - resource: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
@@ -72,9 +74,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f4a0f0b11f98fa645b77e3a85c07f842, type: 2}
   - {fileID: 11400000, guid: 69dd4879c89f5134198946182f9831ac, type: 2}
   - {fileID: 11400000, guid: 2e48a8d2fefabe44da64844d43ee4b82, type: 2}
-  - {fileID: 11400000, guid: 8b9e6ad20801c124eb0dad5da6cc5b84, type: 2}
-  - {fileID: 11400000, guid: 001ab258e3362694cbd031d5ea227e97, type: 2}
-  - {fileID: 11400000, guid: 2cee561570f11494597902bacc3cf537, type: 2}
+  - {fileID: 11400000, guid: 22e58a3decda35d4aa261294fdfb2549, type: 2}
   - {fileID: 11400000, guid: d7e12c492d6182649bfc42c38672b4b3, type: 2}
   - {fileID: 11400000, guid: dcbb2b8d6e73c57458154e35b21f5070, type: 2}
   - {fileID: 11400000, guid: 32b4ce074cfd6b546b863fab871b95c2, type: 2}
@@ -84,10 +84,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2fbefbbcc945b864db0a0987b4216e47, type: 2}
   - {fileID: 11400000, guid: a6c2f6ea89453c94880e3edcc8d8f197, type: 2}
   - {fileID: 11400000, guid: 66dd8f479fea4ad44b757e8d751f47b6, type: 2}
-  - {fileID: 11400000, guid: ba7d83be45abb8e408311d3af9236153, type: 2}
   - {fileID: 11400000, guid: 0a0c4e2b5066d454a8e36162c77311cc, type: 2}
   - {fileID: 11400000, guid: 09f37d19ed9fc874aafbe9553e41963c, type: 2}
-  - {fileID: 11400000, guid: a828927db2921314caa5c7dfc4b6b094, type: 2}
   - {fileID: 11400000, guid: 38549844e47950a429096dcb01d85cc1, type: 2}
   - {fileID: 11400000, guid: 44bcde8fcdc99ce44b020a5de9ce8196, type: 2}
   - {fileID: 11400000, guid: 2e1c946059110d447975a228c644a2e1, type: 2}
@@ -112,16 +110,33 @@ MonoBehaviour:
     minSize: 5
     maxSize: 12
   nodes:
-  - node: {fileID: 11400000, guid: 79a0f89eca4471a47a94b7c3785b37b8, type: 2}
-    count: 40
-    nearCount: 10
-  - node: {fileID: 11400000, guid: cc08d5ce777c68945a854bc6835317f8, type: 2}
-    count: 24
-    nearCount: 6
   - node: {fileID: 11400000, guid: daf3765bbd708b54ab74a474946f88e7, type: 2}
-    count: 10
-    nearCount: 0
-  nearRadius: 16
+    count: 14
+    nearCount: 2
+    clusterMin: 1
+    clusterMax: 1
+    nearFrom: 8
+    nearTo: 10
+    farFrom: 28
+    spacing: 8
+  - node: {fileID: 11400000, guid: 79a0f89eca4471a47a94b7c3785b37b8, type: 2}
+    count: 200
+    nearCount: 30
+    clusterMin: 8
+    clusterMax: 14
+    nearFrom: 7
+    nearTo: 12
+    farFrom: 22
+    spacing: 1
+  - node: {fileID: 11400000, guid: cc08d5ce777c68945a854bc6835317f8, type: 2}
+    count: 80
+    nearCount: 14
+    clusterMin: 5
+    clusterMax: 8
+    nearFrom: 7
+    nearTo: 12
+    farFrom: 22
+    spacing: 1
   spawnMargin: 1
   raidSpawnWidth: 20
   spawns:

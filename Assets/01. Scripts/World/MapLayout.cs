@@ -8,7 +8,8 @@ namespace TowerDefense.World
 {
     /// <summary>
     /// 무작위로 정한 지형과 자원 노드의 배치. 같은 번호(시드)면 같은 배치가 나온다.
-    /// 적이 나오는 가장자리의 띠에는 아무것도 놓지 않으며, 띠는 지형과 노드만으로는 기지를 놓는 구역과 막히지 않는다.
+    /// 적이 나오는 가장자리의 띠와 기지의 바로 둘레에는 아무것도 놓지 않으며, 띠는 지형과 노드만으로는 기지와 막히지 않는다.
+    /// 자원 노드는 덩어리로 놓는다.
     /// </summary>
     public class MapLayout
     {
@@ -16,7 +17,7 @@ namespace TowerDefense.World
         private const int NodeTries = 300;
         // 기지를 놓는 구역에는 지형이 덜 생긴다
         private const double AreaChance = 0.5;
-        // 기지를 놓을 수 있는 칸이 구역에서 차지해야 하는 비율
+        // 기지 둘레의 구역에서 걸어 다닐 수 있는 평지가 차지해야 하는 비율
         private const float OpenAreaRatio = 0.4f;
 
         private static readonly Vector2Int[] Directions =
@@ -54,7 +55,13 @@ namespace TowerDefense.World
             this.height = height;
         }
 
-        /// <summary>기지를 놓을 수 있는 구역. 맵의 가운데.</summary>
+        /// <summary>기지를 놓는 칸. 맵의 가운데.</summary>
+        public static Vector2Int GetCenter(int width, int height)
+        {
+            return new Vector2Int(width / 2, height / 2);
+        }
+
+        /// <summary>기지 둘레의, 지형이 덜 생기는 구역.</summary>
         public static RectInt GetBaseArea(MapDefinition map, int width, int height)
         {
             int size = Mathf.Min(map.BaseAreaSize, width, height);
@@ -134,7 +141,14 @@ namespace TowerDefense.World
         private bool IsPlain(Vector2Int cell)
         {
             return Contains(cell) && !terrain.ContainsKey(cell) && !nodeCells.Contains(cell)
-                   && !kept.Contains(cell) && !IsSpawnBand(cell, width, height, map.SpawnMargin);
+                   && !kept.Contains(cell) && !IsSpawnBand(cell, width, height, map.SpawnMargin)
+                   && !IsNearBase(cell);
+        }
+
+        private bool IsNearBase(Vector2Int cell)
+        {
+            int radius = map.BaseClearRadius;
+            return (cell - GetCenter(width, height)).sqrMagnitude <= radius * radius;
         }
 
         private bool IsPassable(Vector2Int cell)
@@ -143,7 +157,7 @@ namespace TowerDefense.World
                    && (!terrain.TryGetValue(cell, out TerrainDefinition found) || found.Passable);
         }
 
-        // 제단은 기지를 놓는 구역의 평지 중, 길을 끊지 않는 곳에 둔다
+        // 제단은 기지 둘레 구역의 평지 중, 길을 끊지 않는 곳에 둔다
         private void PlaceAltar(System.Random random)
         {
             RectInt area = Area;
@@ -193,7 +207,7 @@ namespace TowerDefense.World
             }
         }
 
-        private Vector2Int Center(SpawnData spawn)
+        private Vector2Int SideCenter(SpawnData spawn)
         {
             return GetSideCenter(spawn.side, width, height);
         }
@@ -205,8 +219,8 @@ namespace TowerDefense.World
             if (map.Spawns.Count == 0) return reached;
 
             var open = new Queue<Vector2Int>();
-            open.Enqueue(Center(map.Spawns[0]));
-            reached.Add(Center(map.Spawns[0]));
+            open.Enqueue(SideCenter(map.Spawns[0]));
+            reached.Add(SideCenter(map.Spawns[0]));
             while (open.Count > 0)
             {
                 Vector2Int cell = open.Dequeue();
@@ -219,14 +233,15 @@ namespace TowerDefense.World
             return reached;
         }
 
-        // 모든 나오는 곳이 이어지고, 기지를 놓을 평지가 구역에 충분히 남아 있는지 확인한다
+        // 모든 나오는 곳과 기지가 이어지고, 기지 둘레에 평지가 충분히 남아 있는지 확인한다
         private bool IsOpen()
         {
             HashSet<Vector2Int> reached = GetReachable();
             foreach (SpawnData spawn in map.Spawns)
             {
-                if (!reached.Contains(Center(spawn))) return false;
+                if (!reached.Contains(SideCenter(spawn))) return false;
             }
+            if (!reached.Contains(GetCenter(width, height))) return false;
 
             RectInt area = Area;
             int open = 0;
@@ -240,10 +255,10 @@ namespace TowerDefense.World
         // 각 나오는 곳에서 가운데까지 막는 지형을 걷어 낸다
         private void Carve()
         {
-            var center = new Vector2Int(width / 2, height / 2);
+            Vector2Int center = GetCenter(width, height);
             foreach (SpawnData spawn in map.Spawns)
             {
-                Vector2Int cell = Center(spawn);
+                Vector2Int cell = SideCenter(spawn);
                 while (cell != center)
                 {
                     if (cell.x != center.x) cell.x += Math.Sign(center.x - cell.x);
@@ -255,58 +270,109 @@ namespace TowerDefense.World
             foreach (Vector2Int position in area.allPositionsWithin) terrain.Remove(position);
         }
 
+        // 기지 가까이에 놓을 것을 먼저 놓고, 나머지는 먼 곳에 놓는다
         private void PlaceNodes(System.Random random)
         {
-            var center = new Vector2Int(width / 2, height / 2);
             foreach (NodePlacement entry in map.Nodes)
             {
                 if (entry.node == null) continue;
 
-                // 가까이 둘 수를 먼저 채우고, 나머지는 바깥에 놓는다
-                for (int i = 0; i < entry.count; i++)
+                int near = Mathf.Min(entry.nearCount, entry.count);
+                int missing = PlaceNear(random, entry, near) + PlaceFar(random, entry, entry.count - near);
+                if (missing > 0)
                 {
-                    bool near = i < entry.nearCount;
-                    for (int tries = 0; tries < NodeTries; tries++)
-                    {
-                        var cell = new Vector2Int(random.Next(width), random.Next(height));
-                        if ((Distance(cell, center) <= map.NearRadius) != near || !TryAddNode(entry.node, cell)) continue;
-
-                        break;
-                    }
+                    Debug.LogWarning($"[맵 생성] {entry.node.DisplayName}을(를) 놓을 자리가 모자랍니다: {missing}곳");
                 }
             }
         }
 
-        private bool TryAddNode(ResourceNodeDefinition definition, Vector2Int cell)
+        // 덩어리마다 방향을 나눠 한쪽에 몰리지 않게 한다. 놓지 못한 수를 돌려준다
+        private int PlaceNear(System.Random random, NodePlacement entry, int total)
         {
-            if (!IsPlain(cell)) return false;
-            foreach (Node node in nodes)
-            {
-                // 사이를 지나갈 수 있게 붙여 놓지 않는다
-                if (Distance(node.Cell, cell) < 2) return false;
-            }
+            if (total <= 0) return 0;
 
-            nodeCells.Add(cell);
-            nodes.Add(new Node(definition, cell));
-            // 새 노드 때문에 길이 끊기거나 먼저 놓은 노드에 다가갈 수 없게 되면 놓지 않는다
-            if (!IsOpen() || !AreNodesReachable())
+            int groups = Mathf.CeilToInt((float)total / Mathf.Max(entry.clusterMax, 1));
+            double start = random.NextDouble() * Math.PI * 2.0;
+            Vector2Int center = GetCenter(width, height);
+            int missing = 0;
+            for (int i = 0; i < groups; i++)
             {
-                nodeCells.Remove(cell);
-                nodes.RemoveAt(nodes.Count - 1);
-                return false;
+                int size = total / groups + (i < total % groups ? 1 : 0);
+                bool placed = false;
+                for (int tries = 0; tries < NodeTries && !placed; tries++)
+                {
+                    // 처음에는 맡은 방향에서 찾고, 자리가 없으면 넓혀 찾는다
+                    double spread = Math.PI / groups * (tries < NodeTries / 2 ? 0.5 : 2.0);
+                    double angle = start + Math.PI * 2.0 * i / groups + (random.NextDouble() * 2.0 - 1.0) * spread;
+                    double distance = entry.nearFrom + random.NextDouble() * (entry.nearTo - entry.nearFrom);
+                    var seed = center + new Vector2Int((int)Math.Round(Math.Cos(angle) * distance),
+                        (int)Math.Round(Math.Sin(angle) * distance));
+                    placed = TryAddCluster(random, entry, seed, size, entry.nearFrom, entry.nearTo);
+                }
+                if (!placed) missing += size;
             }
-            return true;
+            return missing;
         }
 
-        // 모든 노드는 다가가서 채집할 수 있어야 한다
-        private bool AreNodesReachable()
+        private int PlaceFar(System.Random random, NodePlacement entry, int total)
         {
-            HashSet<Vector2Int> reached = GetReachable();
+            int remaining = total;
+            for (int failed = 0; remaining > 0 && failed < NodeTries * 4;)
+            {
+                int size = Mathf.Min(remaining,
+                    random.Next(entry.clusterMin, Mathf.Max(entry.clusterMin, entry.clusterMax) + 1));
+                var seed = new Vector2Int(random.Next(width), random.Next(height));
+                if (TryAddCluster(random, entry, seed, size, entry.farFrom, int.MaxValue)) remaining -= size;
+                else failed++;
+            }
+            return remaining;
+        }
+
+        // 한 칸에서 상하좌우로 넓혀 가며 덩어리를 만든다. 다 채우지 못하거나 길이 끊기면 놓지 않는다
+        private bool TryAddCluster(System.Random random, NodePlacement entry, Vector2Int seed, int size, int from, int to)
+        {
+            if (!CanHoldNode(seed, entry.spacing, from, to)) return false;
+
+            var cluster = new List<Vector2Int>();
+            var frontier = new List<Vector2Int> { seed };
+            var seen = new HashSet<Vector2Int> { seed };
+            while (cluster.Count < size && frontier.Count > 0)
+            {
+                int index = random.Next(frontier.Count);
+                Vector2Int cell = frontier[index];
+                frontier.RemoveAt(index);
+                if (!CanHoldNode(cell, entry.spacing, from, to)) continue;
+
+                cluster.Add(cell);
+                foreach (Vector2Int direction in Directions)
+                {
+                    if (seen.Add(cell + direction)) frontier.Add(cell + direction);
+                }
+            }
+            if (cluster.Count < size) return false;
+
+            foreach (Vector2Int cell in cluster)
+            {
+                nodeCells.Add(cell);
+                nodes.Add(new Node(entry.node, cell));
+            }
+            if (IsOpen()) return true;
+
+            foreach (Vector2Int cell in cluster) nodeCells.Remove(cell);
+            nodes.RemoveRange(nodes.Count - cluster.Count, cluster.Count);
+            return false;
+        }
+
+        private bool CanHoldNode(Vector2Int cell, int spacing, int from, int to)
+        {
+            if (!IsPlain(cell)) return false;
+
+            float distance = Vector2Int.Distance(cell, GetCenter(width, height));
+            if (distance < from || distance > to) return false;
+
             foreach (Node node in nodes)
             {
-                bool beside = false;
-                foreach (Vector2Int direction in Directions) beside |= reached.Contains(node.Cell + direction);
-                if (!beside) return false;
+                if (Distance(node.Cell, cell) <= spacing) return false;
             }
             return true;
         }

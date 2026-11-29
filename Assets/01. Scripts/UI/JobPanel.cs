@@ -1,4 +1,3 @@
-using TowerDefense.Base;
 using TowerDefense.Controls;
 using TowerDefense.Economy;
 using TowerDefense.Game;
@@ -26,15 +25,13 @@ namespace TowerDefense.UI
         [SerializeField] private ResearchButton researchButton;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
-        [SerializeField] private BaseSelector baseSelector;
 
         private GUIStyle label;
 
         public bool IsOpen { get; private set; }
 
         public bool IsVisible =>
-            modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen
-            && !baseSelector.IsSelecting;
+            modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen;
 
         /// <summary>여닫는 버튼의 영역. GUI 좌표(왼쪽 위 기준).</summary>
         public Rect GetButtonRect()

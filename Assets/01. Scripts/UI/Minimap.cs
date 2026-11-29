@@ -34,7 +34,6 @@ namespace TowerDefense.UI
         private static readonly Color32 AmbientColor = new Color32(150, 60, 50, 255);
         private static readonly Color32 RaidColor = new Color32(255, 150, 30, 255);
         private static readonly Color32 RaidDimColor = new Color32(170, 95, 25, 255);
-        private static readonly Color32 AreaColor = new Color32(200, 220, 140, 255);
         private static readonly Color32 WallColor = new Color32(190, 190, 190, 255);
         private static readonly Color32 TowerColor = new Color32(70, 230, 255, 255);
         private static readonly Color32 BuildingColor = new Color32(255, 240, 200, 255);
@@ -111,7 +110,6 @@ namespace TowerDefense.UI
             DrawStructures();
             // 곁에 선 플레이어를 그려도 보이도록 기지는 크게 그린다
             if (navigation.HasBase) Fill(navigation.BaseCell, 2, BaseColor);
-            else DrawArea(navigation.BaseArea);
             DrawEnemies();
             if (player.gameObject.activeInHierarchy) Fill(grid.WorldToCell(player.position), 1, PlayerColor);
             if (modeController.CurrentMode == GameMode.Build) DrawView();
@@ -235,20 +233,6 @@ namespace TowerDefense.UI
 
                 if (enemy.Definition.IsBoss) Fill(enemy.Cell, 1, BossColor);
                 else Paint(enemy.Cell, enemy.IsFlying ? FlyingColor : EnemyColor);
-            }
-        }
-
-        private void DrawArea(RectInt area)
-        {
-            for (int x = area.xMin; x < area.xMax; x++)
-            {
-                Paint(new Vector2Int(x, area.yMin), AreaColor);
-                Paint(new Vector2Int(x, area.yMax - 1), AreaColor);
-            }
-            for (int y = area.yMin; y < area.yMax; y++)
-            {
-                Paint(new Vector2Int(area.xMin, y), AreaColor);
-                Paint(new Vector2Int(area.xMax - 1, y), AreaColor);
             }
         }
 

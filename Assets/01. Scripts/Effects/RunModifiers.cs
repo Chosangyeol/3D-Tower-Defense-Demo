@@ -78,7 +78,6 @@ namespace TowerDefense.Effects
                 case Stat.FacilityInterval:
                     return 0.5f;
                 case Stat.EnemyMoveSpeed:
-                case Stat.GatherSeconds:
                     return 0.1f;
                 default:
                     return 0f;

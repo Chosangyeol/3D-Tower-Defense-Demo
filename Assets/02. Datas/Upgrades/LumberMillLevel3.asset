@@ -30,4 +30,5 @@ MonoBehaviour:
   unlockLevels:
   - building: {fileID: 11400000, guid: ff12f19050953e74a829c8497e15ca79, type: 2}
     level: 3
+  unlockAttachments: []
   labLevel: 2

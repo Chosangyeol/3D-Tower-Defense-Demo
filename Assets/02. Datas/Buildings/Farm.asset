@@ -32,6 +32,10 @@ MonoBehaviour:
   powerSupply: 0
   powerRange: 0
   buildOn: {fileID: 0}
+  harvest: {fileID: 0}
+  harvestRadius: 3
+  harvestLimit: 6
   product: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
   interval: 10
-  amountPerLevel: 08000000
+  amountPerLevel:
+  - 8

@@ -13,7 +13,7 @@ namespace TowerDefense.Population
     /// <summary>
     /// 주민, 일손, 식량. 기지를 놓으면 시작 주민이 생기고, 빈자리와 식량이 있으면 천천히 늘어난다.
     /// 주민은 일손이 필요한 시설에 생산 자원의 순서대로(같으면 먼저 지은 곳부터) 자동으로 들어가며,
-    /// 꺼 둔 곳과 마력이 닿지 않는 곳에는 들어가지 않는다. 주민은 식량을 먹고, 식량이 바닥나면 다시 쌓일 때까지
+    /// 꺼 둔 곳, 마력이 닿지 않는 곳, 생산할 것이 없는 곳에는 들어가지 않는다. 주민은 식량을 먹고, 식량이 바닥나면 다시 쌓일 때까지
     /// 식량을 만드는 곳을 뺀 시설이 느려지고 주민이 늘지 않는다.
     /// </summary>
     // 마력을 나눈 뒤, 시설이 생산하기 전에 일손을 정한다
@@ -26,13 +26,14 @@ namespace TowerDefense.Population
         [SerializeField] private EnemyNavigation navigation;
         [SerializeField] private StructureRegistry registry;
         [SerializeField] private PowerGrid power;
+        [SerializeField] private HarvestSystem harvest;
 
         // 일손을 먼저 보내는 순서
         private readonly List<ResourceDefinition> order = new List<ResourceDefinition>();
         private readonly List<Structure> jobs = new List<Structure>();
         // 마지막으로 일손을 나눈 상태
-        private (int grid, int structures, int power, int residents, int changes, bool hungry) assigned
-            = (-1, -1, -1, -1, -1, false);
+        private (int grid, int structures, int power, int harvest, int residents, int changes, bool hungry) assigned
+            = (-1, -1, -1, -1, -1, -1, false);
         // 순서나 켜고 끄기를 바꿀 때마다 늘어난다
         private int changes;
         private bool started;
@@ -157,7 +158,9 @@ namespace TowerDefense.Population
             // 집이 사라져 정원을 넘은 주민은 바로 사라진다
             residents = Mathf.Min(residents, capacity);
 
-            var state = (grid.Version, registry.Placed.Count, power.Version, residents, changes, IsHungry);
+            harvest.Refresh();
+            var state = (grid.Version, registry.Placed.Count, power.Version, harvest.Version, residents, changes,
+                IsHungry);
             if (state == assigned) return;
 
             assigned = state;
@@ -223,7 +226,8 @@ namespace TowerDefense.Population
 
         private static bool IsOpen(Structure structure)
         {
-            return !structure.IsSwitchedOff && structure.IsPowered;
+            return !structure.IsSwitchedOff && structure.IsPowered
+                   && !(structure is ProductionBuilding facility && !facility.HasWork);
         }
 
         private void Assign()

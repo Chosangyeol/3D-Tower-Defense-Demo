@@ -1,5 +1,4 @@
 using TowerDefense.Augments;
-using TowerDefense.Base;
 using TowerDefense.Combat;
 using TowerDefense.Economy;
 using TowerDefense.Enemies;
@@ -33,31 +32,15 @@ namespace TowerDefense.UI
         [SerializeField] private GameSetup setup;
         [SerializeField] private RunConstraints constraints;
         [SerializeField] private ConstraintPanel constraintPanel;
-        [SerializeField] private PlayerGatherer gatherer;
         [SerializeField] private AugmentSystem augments;
         [SerializeField] private PlayerAltarUser altarUser;
         [SerializeField] private RaidForecastView forecast;
-        [SerializeField] private BaseSelector baseSelector;
         [SerializeField] private MapGenerator generator;
         [SerializeField] private GameSpeed speed;
         [SerializeField] private PowerGrid power;
         [SerializeField] private PopulationSystem population;
 
         private GUIStyle banner;
-
-        // 조준한 자원 노드의 안내와 채집 진행도
-        private void DrawGathering()
-        {
-            ResourceNode node = gatherer.Target;
-            if (node == null) return;
-
-            string resource = node.Definition.Resource.DisplayName;
-            string message = node.IsAvailable
-                ? $"E 길게: {resource} 채집 (남은 양 {node.Remaining})"
-                : $"{resource} 고갈 · {Mathf.CeilToInt(node.TimeUntilRespawn)}초 뒤 재생";
-
-            DrawAction(message, gatherer.Progress, node.Definition.Resource.Color);
-        }
 
         // 조준한 제단의 비용 안내와 구매 진행도
         private void DrawAltar()
@@ -177,8 +160,6 @@ namespace TowerDefense.UI
             string health = baseHealth != null ? $" · 기지 체력 {baseHealth.Current}/{baseHealth.Max}" : "";
             int elapsed = Mathf.FloorToInt(spawner.Elapsed);
             string text = $"시간 {elapsed / 60}:{elapsed % 60:00} · 적 {spawner.AliveCount} · 처치 {spawner.KilledCount}{health}";
-            if (baseSelector.IsSelecting) return text;
-
             if (spawner.Elapsed < spawner.SpawnStartTime)
             {
                 text += $"\n적이 나오기까지 {Clock(spawner.SpawnStartTime - spawner.Elapsed)}";
@@ -265,18 +246,13 @@ namespace TowerDefense.UI
             bool build = modeController.CurrentMode == GameMode.Build;
             string text = build
                 ? "[배치 모드]\nWASD/화면 가장자리/미니맵: 이동 · 휠: 줌 · Q/E: 회전\nZ/X/V: 건물 분류 · 1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소·접기\n설치물 클릭: 선택 · U: 연구 · J: 일자리 · Tab: 전투 모드\nF: 2배속 · Space: 일시정지"
-                : "[전투 모드]\nWASD: 이동 · Shift: 달리기 · Space: 점프 · 마우스: 시점\n좌클릭: 마법 · E: 채집 · Tab: 배치 모드";
-
-            if (baseSelector.IsSelecting)
-            {
-                text = "[기지 놓기]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\n밝게 표시한 구역에서 기지를 놓을 칸을 클릭하세요";
-            }
+                : "[전투 모드]\nWASD: 이동 · Shift: 달리기 · Space: 점프 · 마우스: 시점\n좌클릭: 마법 · Tab: 배치 모드";
 
             if (spawner != null) text += "\n" + DescribeProgress();
             if (constraints.Active.Count > 0) text += $"\n제약 {constraints.Active.Count}개 · 난이도 {constraints.Score}";
             if (match.Result == MatchResult.InProgress && constraintPanel.CanOpen) text += "\nC: 제약 선택";
             if (wallet != null) text += "\n" + DescribeResources();
-            if (!baseSelector.IsSelecting) text += "\n" + DescribePower() + "\n" + DescribePopulation();
+            text += "\n" + DescribePower() + "\n" + DescribePopulation();
             if (augments.Acquired.Count > 0) text += "\n" + DescribeAugments();
             text += $"\n맵 번호 {generator.Seed}";
 
@@ -299,7 +275,6 @@ namespace TowerDefense.UI
                 // 조준점
                 GUI.Label(new Rect(Screen.width * 0.5f - 4f, Screen.height * 0.5f - 11f, 20f, 20f), "+");
                 if (playerMana != null) DrawMana();
-                if (gatherer != null) DrawGathering();
                 if (altarUser != null) DrawAltar();
             }
         }

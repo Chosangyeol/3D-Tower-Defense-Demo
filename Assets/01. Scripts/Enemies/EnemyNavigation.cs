@@ -81,10 +81,6 @@ namespace TowerDefense.Enemies
         private float healthSum;
         private float nextHealthCheck;
         private (int revision, int computes) shownState = (-1, -1);
-        // 마지막으로 확인한 기지 자리. 같은 칸을 가리키는 동안 다시 계산하지 않는다
-        private (Vector2Int cell, int cells, bool result) checkedBase = (default, -1, false);
-        // 기지를 놓기 전에 자리를 확인할 때 쓴다
-        private FlowField probe;
         private EnemyCrowd crowd;
         private Mesh mesh;
 
@@ -92,11 +88,9 @@ namespace TowerDefense.Enemies
         public IReadOnlyList<SpawnPoint> Spawns => spawns;
         public BuildGrid Grid => grid;
         public TerrainMap Terrain => terrain;
-        /// <summary>기지를 놓았는지 여부. 놓기 전에는 시간이 흐르지 않는다.</summary>
+        /// <summary>기지를 놓았는지 여부. 판이 시작할 때 놓는다.</summary>
         public bool HasBase { get; private set; }
         public Vector2Int BaseCell { get; private set; }
-        /// <summary>기지를 놓을 수 있는 구역.</summary>
-        public RectInt BaseArea => MapLayout.GetBaseArea(setup.Map, grid.Width, grid.Height);
         /// <summary>기지의 위치.</summary>
         public Vector3 Goal => grid.CellToWorld(BaseCell);
         public float GoalRadius => goalRadius;
@@ -106,30 +100,10 @@ namespace TowerDefense.Enemies
         /// <summary>기지를 놓은 순간 한 번 호출된다.</summary>
         public event Action BasePlaced;
 
-        /// <summary>
-        /// 그 칸에 기지를 놓을 수 있는지 확인한다. 구역 안의 빈 평지이고, 적이 나오는 모든 곳에서 걸어올 수 있어야 한다.
-        /// </summary>
-        public bool CanPlaceBase(Vector2Int cell)
-        {
-            if (HasBase || !BaseArea.Contains(cell) || !grid.IsFree(cell)) return false;
-
-            RefreshCells();
-            if (checkedBase.cells == cellsVersion && checkedBase.cell == cell) return checkedBase.result;
-
-            // 부수지 않는 길이 있으면 반드시 그 길을 고르도록 부수는 수고를 아주 크게 친다
-            probe.Compute(cell, GetBreakHealth, 1000000f, GetLength);
-            bool open = true;
-            foreach (SpawnPoint spawn in spawns)
-            {
-                open &= probe.IsOpen(spawn.Cell);
-            }
-            checkedBase = (cell, cellsVersion, open);
-            return open;
-        }
-
+        /// <summary>빈 칸에 기지를 놓는다. 한 번만 놓을 수 있다.</summary>
         public bool TryPlaceBase(Vector2Int cell)
         {
-            if (!CanPlaceBase(cell) || !grid.Block(cell)) return false;
+            if (HasBase || !grid.IsFree(cell) || !grid.Block(cell)) return false;
 
             BaseCell = cell;
             HasBase = true;
@@ -398,7 +372,6 @@ namespace TowerDefense.Enemies
         {
             structures = new Structure[grid.Width * grid.Height];
             impassable = new bool[grid.Width * grid.Height];
-            probe = new FlowField(grid.Width, grid.Height);
             crowd = new EnemyCrowd(grid);
             CreateSpawns();
 

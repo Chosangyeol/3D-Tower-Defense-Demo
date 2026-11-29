@@ -10,11 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a175c92759b436047ba458fd7ae121f5, type: 3}
-  m_Name: SkilledGathering
+  m_Name: SpellFocus
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Augments.AugmentDefinition
-  displayName: "\uC219\uB828\uB41C \uCC44\uC9D1"
-  description: "\uCC44\uC9D1\uB7C9 +50%"
+  displayName: "\uC751\uCD95\uB41C \uB9C8\uB825"
+  description: "\uB9C8\uBC95 \uD53C\uD574 +20%"
   tier: 0
-  maxStacks: 2
+  maxStacks: 3
+  target: {fileID: 0}
   effects:
-  - {fileID: 11400000, guid: 7626fed38744afd49bea325ec19772b7, type: 2}
+  - {fileID: 11400000, guid: 8c0041570f659494ca7ebd2f9c499269, type: 2}

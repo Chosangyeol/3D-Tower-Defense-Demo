@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e01037f589a9ba4f8153df56436b044, type: 3}
   m_Name: BuildingGathering
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Upgrades.ResearchBranchDefinition
-  displayName: "\uCC44\uC9D1"
+  displayName: "\uACB0\uC815 \uCC44\uAD74\uC7A5"
   tab: 1
   tower: {fileID: 0}

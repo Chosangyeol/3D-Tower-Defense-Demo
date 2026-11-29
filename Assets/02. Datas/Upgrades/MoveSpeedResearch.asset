@@ -20,12 +20,11 @@ MonoBehaviour:
     amount: 40
   - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
     amount: 20
-  - resource: {fileID: 11400000, guid: 5ab033ae4dbaa964ea3767365abd5a59, type: 2}
-    amount: 1
   prerequisites: []
   choiceGroup: 
   effects:
   - {fileID: 11400000, guid: c0cbc2d25b7a92d4a9d737519b7ff233, type: 2}
   unlockStructures: []
   unlockLevels: []
+  unlockAttachments: []
   labLevel: 1

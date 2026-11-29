@@ -36,8 +36,7 @@ namespace TowerDefense.Effects
 
         [InspectorName("보상/처치")] KillReward = 40,
         [InspectorName("보상/대습격 완료")] RaidReward = 41,
-        [InspectorName("보상/채집량")] GatherAmount = 42,
-        [InspectorName("보상/채집 시간")] GatherSeconds = 43,
+        // 42, 43은 직접 채집에 쓰던 번호라 다시 쓰지 않는다
 
         [InspectorName("시설/생산량")] FacilityAmount = 44,
         [InspectorName("시설/생산 주기")] FacilityInterval = 45,

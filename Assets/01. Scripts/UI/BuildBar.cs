@@ -1,5 +1,5 @@
+using TowerDefense.Buildings;
 using System.Collections.Generic;
-using TowerDefense.Base;
 using TowerDefense.Controls;
 using TowerDefense.Economy;
 using TowerDefense.Game;
@@ -40,16 +40,15 @@ namespace TowerDefense.UI
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private GameSpeed speed;
-        [SerializeField] private BaseSelector baseSelector;
         [SerializeField] private PowerGrid power;
+        [SerializeField] private HarvestSystem harvest;
 
         private GUIStyle title;
         private GUIStyle small;
         private GUIStyle center;
 
         public bool IsVisible =>
-            modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen
-            && !baseSelector.IsSelecting;
+            modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen;
 
         /// <summary>막대의 위쪽 끝. 목록을 펼치면 목록의 위쪽 끝. GUI 좌표.</summary>
         public float Top => placement.OpenCategory != null ? GetListRect().y : CategoryBarRect.y;
@@ -178,8 +177,22 @@ namespace TowerDefense.UI
                 string where = placement.Placing.PlacementHint;
                 if (where.Length > 0) name += $" ({where})";
                 string how = placement.Placing.DragPlace ? "끌어서 이어 설치" : "Shift: 연속 설치";
-                GUI.Label(area, $"설치 중: {name} · {how} · 우클릭/ESC: 취소{GetPowerWarning()}", center);
+                GUI.Label(area, $"설치 중: {name} · {how} · 우클릭/ESC: 취소{GetHarvestPreview()}{GetPowerWarning()}",
+                    center);
             }
+        }
+
+        // 주변의 노드를 세는 시설은 가리킨 칸에 지으면 얼마나 생산하는지 알려준다
+        private string GetHarvestPreview()
+        {
+            if (placement.PreviewCell == null
+                || !(placement.Placing is ProductionBuildingDefinition facility) || !facility.Harvests) return "";
+
+            float amount = harvest.GetPreview(facility, placement.PreviewCell.Value, out int count);
+            string node = facility.Harvest.DisplayName;
+            if (count == 0) return $" · <color=#ffc266>주변에 {node} 없음</color>";
+
+            return $" · {node} {count}곳: {facility.DescribeProduction(amount, facility.Interval)}";
         }
 
         // 가리킨 칸에 마력이 닿지 않으면 알려준다. 지을 수는 있다
