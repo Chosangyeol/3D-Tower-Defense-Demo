@@ -4,6 +4,7 @@ using TowerDefense.Buildings;
 using TowerDefense.Data;
 using TowerDefense.Economy;
 using TowerDefense.Upgrades;
+using TowerDefense.World;
 using UnityEngine;
 
 namespace TowerDefense.Game
@@ -18,6 +19,28 @@ namespace TowerDefense.Game
         public Vector2Int cell;
     }
 
+    /// <summary>무작위 맵에 놓을 지형 하나.</summary>
+    [Serializable]
+    public class TerrainPlacement
+    {
+        public TerrainDefinition terrain;
+        [Tooltip("맵 전체에서 차지하는 비율")]
+        [Range(0f, 0.5f)] public float coverage = 0.05f;
+        [Tooltip("한 덩어리의 칸 수")]
+        [Min(1)] public int minSize = 3;
+        [Min(1)] public int maxSize = 10;
+    }
+
+    /// <summary>무작위 맵에 놓을 자원 노드 하나.</summary>
+    [Serializable]
+    public class NodePlacement
+    {
+        public ResourceNodeDefinition node;
+        [Min(0)] public int count = 4;
+        [Tooltip("그중 맵 가운데 가까이에 놓는 수. 나머지는 바깥에 놓는다")]
+        [Min(0)] public int nearCount = 2;
+    }
+
     /// <summary>
     /// 맵 하나의 구성: 기지, 시작 자원, 연구, 적이 나오는 곳.
     /// </summary>
@@ -27,8 +50,8 @@ namespace TowerDefense.Game
     {
         [Header("기지")]
         [SerializeField, Min(1)] private int baseHealth = 100;
-        [Tooltip("기지가 놓이는 그리드 칸")]
-        [SerializeField] private Vector2Int baseCell = new Vector2Int(20, 20);
+        [Tooltip("판을 시작할 때 기지를 놓을 수 있는, 맵 가운데의 정사각형 한 변의 칸 수")]
+        [SerializeField, Min(1)] private int baseAreaSize = 16;
 
         [Header("자원")]
         [Tooltip("시작할 때 지급. 여기 적은 순서대로 화면에 표시한다 (0개도 표시)")]
@@ -43,6 +66,16 @@ namespace TowerDefense.Game
         [Tooltip("지어야 연구할 수 있는 건물. 비우면 건물 없이 연구한다")]
         [SerializeField] private BuildingDefinition researchBuilding;
 
+        [Header("무작위 생성")]
+        [Tooltip("맵 번호. 0이면 판마다 무작위, 다른 값이면 항상 같은 배치")]
+        [SerializeField] private int seed;
+        [SerializeField] private TerrainPlacement[] terrains = new TerrainPlacement[0];
+        [SerializeField] private NodePlacement[] nodes = new NodePlacement[0];
+        [Tooltip("가운데에서 이 칸 수 안이면 가까운 곳이다")]
+        [SerializeField, Min(1)] private int nearRadius = 12;
+        [Tooltip("적이 나오는 곳에서 이 칸 수 안에는 지형과 노드를 놓지 않는다")]
+        [SerializeField, Min(0)] private int spawnMargin = 3;
+
         [Header("적이 나오는 곳")]
         [Tooltip("첫 번째가 기본. 그 칸에는 지을 수 없다")]
         [SerializeField] private SpawnData[] spawns = new SpawnData[0];
@@ -52,7 +85,12 @@ namespace TowerDefense.Game
         public float CombatRefundRate => combatRefundRate;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;
         public BuildingDefinition ResearchBuilding => researchBuilding;
-        public Vector2Int BaseCell => baseCell;
+        public int BaseAreaSize => baseAreaSize;
+        public int Seed => seed;
+        public IReadOnlyList<TerrainPlacement> Terrains => terrains;
+        public IReadOnlyList<NodePlacement> Nodes => nodes;
+        public int NearRadius => nearRadius;
+        public int SpawnMargin => spawnMargin;
         public float RepairCostRate => repairCostRate;
         public IReadOnlyList<SpawnData> Spawns => spawns;
 

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Economy.ResourceNodeDefinition
   displayName: "\uB098\uBB34"
   resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+  prefab: {fileID: 8736912827825117757, guid: bfa0388071b50e2409c705e44565923f, type: 3}
   amountPerGather: 5
   gatherSeconds: 1.5
   capacity: 40

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Game.StageDefinition
   displayName: "\uB9F5 1"
   baseHealth: 100
-  baseCell: {x: 20, y: 20}
+  baseAreaSize: 16
   startResources:
   - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
     amount: 100
@@ -67,6 +67,32 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 38549844e47950a429096dcb01d85cc1, type: 2}
   - {fileID: 11400000, guid: 44bcde8fcdc99ce44b020a5de9ce8196, type: 2}
   researchBuilding: {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
+  seed: 0
+  terrains:
+  - terrain: {fileID: 11400000, guid: aeb81fac442d6bd4989286fdbb6148e2, type: 2}
+    coverage: 0.1
+    minSize: 3
+    maxSize: 10
+  - terrain: {fileID: 11400000, guid: a58d5759fe55ba34ca3ebb1b74e3d77b, type: 2}
+    coverage: 0.06
+    minSize: 6
+    maxSize: 16
+  - terrain: {fileID: 11400000, guid: 8b14ad6865fec014ea2ec00e74480588, type: 2}
+    coverage: 0.06
+    minSize: 5
+    maxSize: 12
+  nodes:
+  - node: {fileID: 11400000, guid: 79a0f89eca4471a47a94b7c3785b37b8, type: 2}
+    count: 12
+    nearCount: 6
+  - node: {fileID: 11400000, guid: cc08d5ce777c68945a854bc6835317f8, type: 2}
+    count: 8
+    nearCount: 4
+  - node: {fileID: 11400000, guid: daf3765bbd708b54ab74a474946f88e7, type: 2}
+    count: 4
+    nearCount: 0
+  nearRadius: 12
+  spawnMargin: 3
   spawns:
   - name: "\uBD81"
     cell: {x: 20, y: 39}

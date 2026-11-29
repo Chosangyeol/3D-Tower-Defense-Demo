@@ -47,7 +47,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Economy.ResourceNode
   definition: {fileID: 11400000, guid: cc08d5ce777c68945a854bc6835317f8, type: 2}
-  grid: {fileID: 0}
   visual: {fileID: 4922638080896082654}
 --- !u!65 &8305447350682020309
 BoxCollider:

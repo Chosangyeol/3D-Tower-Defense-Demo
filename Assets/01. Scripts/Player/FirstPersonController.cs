@@ -1,6 +1,7 @@
 using TowerDefense.Controls;
 using TowerDefense.Effects;
 using TowerDefense.Game;
+using TowerDefense.World;
 using UnityEngine;
 
 namespace TowerDefense.Player
@@ -17,6 +18,8 @@ namespace TowerDefense.Player
         [SerializeField] private Transform head;
         [SerializeField] private PlayerStatsDefinition stats;
         [SerializeField] private RunModifiers modifiers;
+        [Tooltip("느린 지형에서는 이동 속도가 줄어든다")]
+        [SerializeField] private TerrainMap terrain;
 
         [Header("시점")]
         [SerializeField] private float lookSensitivity = 0.1f;
@@ -54,7 +57,7 @@ namespace TowerDefense.Player
         {
             Vector2 direction = active ? Vector2.ClampMagnitude(input.Move.ReadValue<Vector2>(), 1f) : Vector2.zero;
             float baseSpeed = input.Sprint.IsPressed() ? stats.SprintSpeed : stats.WalkSpeed;
-            float speed = modifiers.Get(Stat.PlayerMoveSpeed, baseSpeed);
+            float speed = modifiers.Get(Stat.PlayerMoveSpeed, baseSpeed) * terrain.GetSpeedAt(transform.position);
             Vector3 velocity = transform.rotation * new Vector3(direction.x, 0f, direction.y) * speed;
 
             if (controller.isGrounded)

@@ -1,14 +1,16 @@
+using System;
 using System.Collections.Generic;
 using TowerDefense.Game;
 using TowerDefense.Grid;
 using TowerDefense.Structures;
+using TowerDefense.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace TowerDefense.Enemies
 {
     /// <summary>
-    /// 적의 길찾기. 맵 데이터로 기지 칸과 적이 나오는 곳을 정하고, 설치물이 바뀌면 길을 다시 계산한다.
+    /// 적의 길찾기. 맵 데이터로 적이 나오는 곳을 정하고, 기지를 놓은 뒤에는 설치물이 바뀔 때마다 길을 다시 계산한다.
     /// 나오는 곳과 예상 경로를 바닥에 표시한다.
     /// </summary>
     [DefaultExecutionOrder(-50)]
@@ -27,7 +29,9 @@ namespace TowerDefense.Enemies
 
         [SerializeField] private BuildGrid grid;
         [SerializeField] private GameSetup setup;
-        [SerializeField] private float heightOffset = 0.01f;
+        [SerializeField] private TerrainMap terrain;
+        [Tooltip("바닥 표시의 높이. 물과 늪보다 높아야 보인다")]
+        [SerializeField] private float heightOffset = 0.08f;
         [SerializeField, Range(0.1f, 1f)] private float tileFill = 0.9f;
         [Tooltip("기지의 반지름. 적은 이 앞에서 멈춘다")]
         [SerializeField, Min(0f)] private float goalRadius = 0.9f;
@@ -41,6 +45,8 @@ namespace TowerDefense.Enemies
         private readonly List<SpawnPoint> spawns = new List<SpawnPoint>();
         private readonly List<SpawnPoint> shown = new List<SpawnPoint>();
         private FlowField field;
+        // 기지를 놓기 전에 자리를 확인할 때 쓴다
+        private FlowField probe;
         private int fieldVersion = -1;
         private int shownVersion = -1;
         private Mesh mesh;
@@ -48,20 +54,53 @@ namespace TowerDefense.Enemies
         /// <summary>맵 데이터의 순서와 같은, 적이 나오는 곳.</summary>
         public IReadOnlyList<SpawnPoint> Spawns => spawns;
         public BuildGrid Grid => grid;
-        public Vector2Int BaseCell => setup.Map.BaseCell;
+        public TerrainMap Terrain => terrain;
+        /// <summary>기지를 놓았는지 여부. 놓기 전에는 웨이브가 시작하지 않는다.</summary>
+        public bool HasBase { get; private set; }
+        public Vector2Int BaseCell { get; private set; }
+        /// <summary>기지를 놓을 수 있는 구역.</summary>
+        public RectInt BaseArea => MapLayout.GetBaseArea(setup.Map, grid.Width, grid.Height);
         /// <summary>기지의 위치.</summary>
         public Vector3 Goal => grid.CellToWorld(BaseCell);
         public float GoalRadius => goalRadius;
 
-        /// <summary>지금의 설치물을 반영한 길.</summary>
+        /// <summary>기지를 놓은 순간 한 번 호출된다.</summary>
+        public event Action BasePlaced;
+
+        /// <summary>
+        /// 그 칸에 기지를 놓을 수 있는지 확인한다. 구역 안의 빈 평지이고, 적이 나오는 모든 곳에서 걸어올 수 있어야 한다.
+        /// </summary>
+        public bool CanPlaceBase(Vector2Int cell)
+        {
+            if (HasBase || !BaseArea.Contains(cell) || !grid.IsFree(cell)) return false;
+
+            probe.Compute(cell, GetCost, GetLength);
+            foreach (SpawnPoint spawn in spawns)
+            {
+                if (!probe.IsOpen(spawn.Cell)) return false;
+            }
+            return true;
+        }
+
+        public bool TryPlaceBase(Vector2Int cell)
+        {
+            if (!CanPlaceBase(cell) || !grid.Block(cell)) return false;
+
+            BaseCell = cell;
+            HasBase = true;
+            BasePlaced?.Invoke();
+            return true;
+        }
+
+        /// <summary>지금의 설치물을 반영한 길. 기지를 놓기 전에는 길이 없다.</summary>
         public FlowField Field
         {
             get
             {
-                if (fieldVersion != grid.Version)
+                if (HasBase && fieldVersion != grid.Version)
                 {
                     fieldVersion = grid.Version;
-                    field.Compute(BaseCell, GetCost);
+                    field.Compute(BaseCell, GetCost, GetLength);
                 }
                 return field;
             }
@@ -87,6 +126,8 @@ namespace TowerDefense.Enemies
         public List<Vector2Int> GetRoute(Vector2Int from)
         {
             var route = new List<Vector2Int>();
+            if (!HasBase) return route;
+
             Vector2Int cell = from;
             FlowField current = Field;
             // 길이 이어지지 않는 경우에도 멈추도록 칸 수만큼만 따라간다
@@ -114,7 +155,7 @@ namespace TowerDefense.Enemies
         private void Awake()
         {
             field = new FlowField(grid.Width, grid.Height);
-            if (!grid.Block(BaseCell)) Debug.LogError($"기지 칸을 쓸 수 없습니다: {BaseCell}", this);
+            probe = new FlowField(grid.Width, grid.Height);
             foreach (SpawnData data in setup.Map.Spawns)
             {
                 if (!grid.Reserve(data.cell))
@@ -140,6 +181,12 @@ namespace TowerDefense.Enemies
         private void OnDestroy()
         {
             if (mesh != null) Destroy(mesh);
+        }
+
+        // 느린 지형일수록 길게 친다
+        private float GetLength(Vector2Int cell)
+        {
+            return 1f / terrain.GetSpeed(cell);
         }
 
         // 빈 칸은 0, 설치물은 남은 체력, 지나갈 수 없는 칸은 음수

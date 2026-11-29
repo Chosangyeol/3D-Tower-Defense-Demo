@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TowerDefense.Base;
 using TowerDefense.Controls;
 using TowerDefense.Game;
 using TowerDefense.Grid;
@@ -15,7 +16,7 @@ namespace TowerDefense.Placement
     /// 칸이나 숫자 키로 설치 모드에 들어간다.
     /// 설치 모드에서는 가리킨 칸에 미리보기를 보여주며, 설치하면 설치 모드가 풀린다 (연속 설치 키를 누르면 유지).
     /// 벽처럼 이어 짓는 것은 누른 채 끌면 지나는 칸에 설치하고, 손을 떼면 설치 모드가 풀린다.
-    /// 타워와 건물처럼 설치물이면 모두 같은 흐름을 쓴다.
+    /// 타워와 건물처럼 설치물이면 모두 같은 흐름을 쓴다. 판을 시작해 기지를 놓기 전에는 클릭을 기지 선택에 넘긴다.
     /// </summary>
     public class PlacementController : MonoBehaviour
     {
@@ -31,6 +32,7 @@ namespace TowerDefense.Placement
         [SerializeField] private ResearchButton researchButton;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
+        [SerializeField] private BaseSelector baseSelector;
 
         private static readonly BuildCategory[] Categories =
             { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Special };
@@ -50,7 +52,10 @@ namespace TowerDefense.Placement
         /// <summary>설치 모드에 들어간다. 해금했고 설치 수 제한에 걸리지 않은 것만 고를 수 있다.</summary>
         public bool BeginPlacing(StructureDefinition definition)
         {
-            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen) return false;
+            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen || baseSelector.IsSelecting)
+            {
+                return false;
+            }
             if (definition == null || definition.Prefab == null || !builder.IsUnlocked(definition)
                 || builder.IsAtLimit(definition)) return false;
 
@@ -64,7 +69,7 @@ namespace TowerDefense.Placement
         /// <summary>분류를 펼치거나, 펼친 분류를 다시 고르면 접는다. 설치 모드와 선택은 끝낸다.</summary>
         public void ToggleCategory(BuildCategory category)
         {
-            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen) return;
+            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen || baseSelector.IsSelecting) return;
 
             researchPanel.SetOpen(false);
             bool close = OpenCategory == category;
@@ -172,6 +177,7 @@ namespace TowerDefense.Placement
             if (input.IsMenuOnly || researchPanel.IsOpen || constraintPanel.IsOpen)
             {
                 preview.Hide();
+                baseSelector.Hide();
                 return;
             }
 
@@ -191,6 +197,11 @@ namespace TowerDefense.Placement
             }
 
             bool onGrid = TryGetPointedCell(pointer, out Vector2Int cell);
+            if (baseSelector.IsSelecting)
+            {
+                baseSelector.Point(onGrid, cell, pressed);
+                return;
+            }
             if (Placing != null) UpdatePlacing(onGrid, cell, pressed);
             else UpdateSelecting(onGrid, cell, pressed);
         }

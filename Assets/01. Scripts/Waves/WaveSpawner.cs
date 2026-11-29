@@ -110,7 +110,8 @@ namespace TowerDefense.Waves
 
         private void Update()
         {
-            if (!IsPreparing) return;
+            // 기지를 놓기 전에는 준비 시간이 흐르지 않는다
+            if (!IsPreparing || !navigation.HasBase) return;
 
             TimeUntilNextWave = Mathf.Max(TimeUntilNextWave - Time.deltaTime, 0f);
             if (TimeUntilNextWave <= 0f) StartNextWave();
@@ -128,7 +129,7 @@ namespace TowerDefense.Waves
 
         public bool StartNextWave()
         {
-            if (IsWaveRunning || StartedWaves >= WaveCount) return false;
+            if (!navigation.HasBase || IsWaveRunning || StartedWaves >= WaveCount) return false;
 
             WaveDefinition wave = Campaign.Waves[StartedWaves];
             StartedWaves++;

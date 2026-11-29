@@ -69,12 +69,12 @@ namespace TowerDefense.Enemies
                 if (navigation == null) return float.MaxValue;
 
                 Vector2Int cell = moving ? moveCell : Cell;
-                int steps = navigation.Field.GetSteps(cell);
-                if (steps < 0) return float.MaxValue;
+                float distance = navigation.Field.GetDistance(cell);
+                if (distance < 0f) return float.MaxValue;
 
                 Vector3 offset = navigation.Grid.CellToWorld(cell) - transform.position;
                 offset.y = 0f;
-                return steps * navigation.Grid.CellSize + offset.magnitude;
+                return distance * navigation.Grid.CellSize + offset.magnitude;
             }
         }
         /// <summary>공격 중인 설치물. 기지를 공격하거나 이동 중이면 null.</summary>
@@ -196,7 +196,7 @@ namespace TowerDefense.Enemies
             UpdateVulnerability(Time.deltaTime);
             if (gridVersion != navigation.Grid.Version) Reconsider();
             if (IsAttacking) Attack(Time.deltaTime);
-            else Advance(MoveSpeed * Time.deltaTime);
+            else Advance(MoveSpeed * navigation.Terrain.GetSpeed(Cell) * Time.deltaTime);
         }
 
         private void OnDestroy()

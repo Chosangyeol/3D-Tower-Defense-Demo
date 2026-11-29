@@ -14,7 +14,7 @@
 | 인원 | 싱글 전용 (멀티플레이 제외) |
 | 적 이동 | 메이즈 방식 (고정 경로 폐기). 상하좌우 길찾기, 돌아갈 길이 있으면 돌아감. 데이 아 빌리언즈와 비슷한 방향 |
 | 적의 건물 공격 | 벽·성문은 길이 완전히 막혔을 때만(부술 체력이 가장 적은 곳), 타워·생산 시설·연구소는 바로 옆이면 멈춰 부숨. 부서지면 사라짐 |
-| 맵 | 40×40칸. 지형(바위·물·늪, 높낮이는 나중)·판마다 무작위 생성·정해진 범위에서 기지 위치 선택은 2단계 (미구현) |
+| 맵 | 40×40칸, 지형과 자원 노드는 판마다 무작위. 지형은 바위(통과 불가, 마법 막힘)·물(통과 불가, 마법 통과)·늪(40% 느려짐)이며 모두 설치 불가. 높낮이는 나중. 판 시작 때 가운데 16×16 구역에서 기지 위치를 고름 |
 | 스폰 | 동·서·남·북 4방향, 웨이브의 적 묶음마다 지정하고 동시 출발 가능. 준비 시간에 예상 경로와 방향별 적 수 예고. 타워는 기지까지 남은 거리가 짧은 적 우선 |
 | 벽·성문 | 기본 분류. 벽은 끌어서 설치, 위에 타워를 올리지 않고 기능은 추후 연구로. 플레이어는 성문으로 통과, 마법은 벽·성문 통과 |
 | 수리·환급 | 설치물 창에서 언제든 수리(낸 비용 × 잃은 체력 × 50%). 환급은 남은 체력만큼 |
@@ -123,7 +123,8 @@
 | 플레이어 능력치 | `PlayerStatsDefinition` | 이동, 마나 |
 | 웨이브 | `WaveDefinition` | 진행 데이터. 묶음마다 나오는 곳 이름(`entrance`, 비우면 첫 번째)과 앞 묶음과 함께 출발(`withPrevious`) |
 | 진행 | `CampaignDefinition` | `GameSetup`을 통해 웨이브 순서, 준비 시간, 웨이브 배율, 제약 목록 |
-| 맵 | `MapDefinition` | `GameSetup`을 통해 기지 칸, 적이 나오는 곳, 시작 자원, 환급·수리 비율, 연구 목록, 연구소 건물 |
+| 맵 | `MapDefinition` | `GameSetup`을 통해 기지 구역, 적이 나오는 곳, 지형·자원 노드의 양과 맵 번호, 시작 자원, 환급·수리 비율, 연구 목록, 연구소 건물 |
+| 지형 | `TerrainDefinition` | `TerrainMap`: 통과 여부, 속도, 마법 차단, 모형. 맵 데이터의 지형 목록에 넣어야 나온다 |
 | 제약 | `ConstraintDefinition` | `RunConstraints`, 제약 화면 |
 | 연구 | `UpgradeDefinition` | `ResearchState`, 연구 화면. 맵 데이터의 연구 목록에 넣어야 나온다 |
 | 연구 갈래 | `ResearchBranchDefinition` | 연구 화면의 탭과 세로 줄, 효과를 적용할 타워 |
@@ -131,8 +132,10 @@
 | 증강 | `AugmentDefinition` | `AugmentSystem`. 후보 목록은 진행 데이터에 있다 |
 | 증강 획득 방식 | `AugmentSource` | `AugmentSystem`. 진행 데이터의 목록에 넣으면 켜진다. 새 방식은 `AugmentSource`와 `AugmentSourceRuntime`을 상속한다 |
 | 자원 | `ResourceDefinition` | `ResourceWallet` |
-| 자원 노드 | `ResourceNodeDefinition` | `ResourceNode`, `PlayerGatherer` |
+| 자원 노드 | `ResourceNodeDefinition` | `ResourceNode`, `PlayerGatherer`, `MapGenerator`(모형) |
 
+- 지형과 자원 노드는 `MapGenerator`가 `MapLayout`의 배치로 만든다. 씬에 직접 놓지 않는다. 배치 규칙(막히지 않기, 간격)은 `MapLayout`에 둔다.
+- 기지는 판을 시작할 때 `BaseSelector`로 놓는다. 놓기 전(`EnemyNavigation.HasBase`가 false)에는 기지, 길, 플레이어가 없다.
 - 적의 길찾기는 `EnemyNavigation`(`FlowField`)이 맡는다. 길은 `BuildGrid`의 상태가 바뀔 때(`Version`)만 다시 계산하므로, 길을 막는 것은 반드시 `BuildGrid`를 통해 놓고 치운다. 적끼리 앞뒤를 비교할 때는 `Enemy.RemainingDistance`를 쓴다.
 - 설치물의 체력·벽 여부(`barrier`)·끌어서 설치(`dragPlace`)는 설치물 데이터에 둔다. 부서진 설치물은 `StructureBuilder`가 치운다.
   - 설치물을 참조로 들고 있는 쪽은 팔리거나 부서질 수 있음을 확인한다. 사라진 Unity 오브젝트는 null과 같아지지만, 인터페이스로 든 참조는 null이 아니다.

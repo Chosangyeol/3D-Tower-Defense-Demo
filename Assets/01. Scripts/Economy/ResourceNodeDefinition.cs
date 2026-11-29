@@ -11,6 +11,8 @@ namespace TowerDefense.Economy
     public class ResourceNodeDefinition : GameData
     {
         [SerializeField] private ResourceDefinition resource;
+        [Tooltip("무작위 맵에 만들 모형")]
+        [SerializeField] private ResourceNode prefab;
         [Tooltip("한 번 채집해서 얻는 양")]
         [SerializeField, Min(1)] private int amountPerGather = 5;
         [Tooltip("한 번 채집하는 데 걸리는 시간(초)")]
@@ -21,6 +23,7 @@ namespace TowerDefense.Economy
         [SerializeField, Min(1f)] private float respawnSeconds = 45f;
 
         public ResourceDefinition Resource => resource;
+        public ResourceNode Prefab => prefab;
         public int AmountPerGather => amountPerGather;
         public float GatherSeconds => gatherSeconds;
         public int Capacity => capacity;

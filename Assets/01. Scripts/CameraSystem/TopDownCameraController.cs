@@ -37,6 +37,13 @@ namespace TowerDefense.CameraSystem
         // 플레이 시작 직후의 마우스 위치 (0,0)을 가장자리로 오인하지 않기 위해서다
         private bool edgeArmed;
 
+        /// <summary>바라보는 지점을 옮긴다. 이동 범위를 벗어나지 않는다.</summary>
+        public void Focus(Vector3 point)
+        {
+            transform.position = new Vector3(Mathf.Clamp(point.x, -panLimit.x, panLimit.x), transform.position.y,
+                Mathf.Clamp(point.z, -panLimit.y, panLimit.y));
+        }
+
         private void OnEnable()
         {
             edgeArmed = false;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TowerDefense.Combat;
 using TowerDefense.Structures;
+using TowerDefense.World;
 using UnityEngine;
 
 namespace TowerDefense.Magic
@@ -9,7 +10,7 @@ namespace TowerDefense.Magic
     /// <summary>
     /// 플레이어의 마법 투사체. 조준한 방향으로 직선 비행하며, 처음 부딪힌 적에게 피해를 준다.
     /// 관통 효과가 있으면 그 수만큼 적을 더 뚫고 지나가며 같은 적은 한 번만 맞힌다. 지면과 타워는 뚫지 못한다.
-    /// 벽과 성문은 통과해서, 방어선 뒤에서 쏠 수 있다.
+    /// 벽과 성문, 물은 통과해서, 방어선 뒤에서 쏠 수 있다. 바위에는 막힌다.
     /// 폭발 효과가 있으면 적이나 지면·타워에 맞을 때마다 그 주변의 적에게 추가 피해를 준다.
     /// 직접 맞은 적은 그 폭발의 피해를 받지 않는다.
     /// 판정은 조준선을 따라가고, 보이는 모형만 손 위치에서 출발해 조준선으로 모인다.
@@ -93,7 +94,7 @@ namespace TowerDefense.Magic
 
                     pierceLeft--;
                 }
-                else if (!candidate.isTrigger && !IsBarrier(candidate))
+                else if (!candidate.isTrigger && !PassesThrough(candidate))
                 {
                     Explode(PointAt(hits[i].distance), null);
                     return true;
@@ -102,10 +103,14 @@ namespace TowerDefense.Magic
             return false;
         }
 
-        private static bool IsBarrier(Collider candidate)
+        // 몸은 막지만 마법은 지나가는 것
+        private static bool PassesThrough(Collider candidate)
         {
             Structure structure = candidate.GetComponentInParent<Structure>();
-            return structure != null && structure.Definition != null && structure.Definition.IsBarrier;
+            if (structure != null && structure.Definition != null && structure.Definition.IsBarrier) return true;
+
+            TerrainBlock block = candidate.GetComponentInParent<TerrainBlock>();
+            return block != null && block.Definition != null && !block.Definition.BlocksMagic;
         }
 
         // 부딪힌 순간의 투사체 중심

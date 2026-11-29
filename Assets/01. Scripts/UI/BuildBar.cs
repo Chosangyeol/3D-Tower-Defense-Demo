@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TowerDefense.Base;
 using TowerDefense.Controls;
 using TowerDefense.Economy;
 using TowerDefense.Game;
@@ -38,13 +39,15 @@ namespace TowerDefense.UI
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private GameSpeed speed;
+        [SerializeField] private BaseSelector baseSelector;
 
         private GUIStyle title;
         private GUIStyle small;
         private GUIStyle center;
 
         public bool IsVisible =>
-            modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen;
+            modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen
+            && !baseSelector.IsSelecting;
 
         /// <summary>막대의 위쪽 끝. 목록을 펼치면 목록의 위쪽 끝. GUI 좌표.</summary>
         public float Top => placement.OpenCategory != null ? GetListRect().y : CategoryBarRect.y;

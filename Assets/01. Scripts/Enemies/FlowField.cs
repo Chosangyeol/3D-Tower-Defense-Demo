@@ -6,7 +6,8 @@ namespace TowerDefense.Enemies
 {
     /// <summary>
     /// 모든 칸에서 목표 칸으로 가는 길. 상하좌우로만 움직인다.
-    /// 설치물을 부수지 않고 갈 수 있으면 가장 짧은 길을, 길이 완전히 막혔으면 부숴야 하는 체력이 가장 적은 길을 고른다.
+    /// 설치물을 부수지 않고 갈 수 있으면 가장 빨리 가는 길을, 길이 완전히 막혔으면 부숴야 하는 체력이 가장 적은 길을 고른다.
+    /// 느린 지형은 그만큼 먼 길로 친다.
     /// 한 번 계산하면 적이 몇이든 함께 쓴다.
     /// </summary>
     public class FlowField
@@ -17,7 +18,7 @@ namespace TowerDefense.Enemies
         private struct Node
         {
             public float Break;
-            public int Steps;
+            public float Distance;
             public int Index;
         }
 
@@ -27,7 +28,7 @@ namespace TowerDefense.Enemies
             public int Compare(Node a, Node b)
             {
                 int order = a.Break.CompareTo(b.Break);
-                if (order == 0) order = a.Steps.CompareTo(b.Steps);
+                if (order == 0) order = a.Distance.CompareTo(b.Distance);
                 return order != 0 ? order : a.Index.CompareTo(b.Index);
             }
         }
@@ -35,7 +36,7 @@ namespace TowerDefense.Enemies
         private readonly int width;
         private readonly int height;
         private readonly int[] next;
-        private readonly int[] steps;
+        private readonly float[] distances;
         private readonly float[] breakCost;
 
         public FlowField(int width, int height)
@@ -43,27 +44,24 @@ namespace TowerDefense.Enemies
             this.width = width;
             this.height = height;
             next = new int[width * height];
-            steps = new int[width * height];
+            distances = new float[width * height];
             breakCost = new float[width * height];
+            Clear();
         }
 
         /// <param name="goal">모든 길이 향하는 칸</param>
         /// <param name="cost">칸에 들어가려면 부숴야 하는 양. 빈 칸은 0, 지나갈 수 없는 칸은 음수</param>
-        public void Compute(Vector2Int goal, Func<Vector2Int, float> cost)
+        /// <param name="length">칸 하나를 지나는 길이. 평지는 1. 비우면 모두 1</param>
+        public void Compute(Vector2Int goal, Func<Vector2Int, float> cost, Func<Vector2Int, float> length = null)
         {
-            for (int i = 0; i < next.Length; i++)
-            {
-                next[i] = -1;
-                steps[i] = -1;
-                breakCost[i] = float.MaxValue;
-            }
+            Clear();
 
             var open = new SortedSet<Node>(new NodeOrder());
             var done = new bool[next.Length];
             int start = Index(goal);
-            steps[start] = 0;
+            distances[start] = 0f;
             breakCost[start] = 0f;
-            open.Add(new Node { Break = 0f, Steps = 0, Index = start });
+            open.Add(new Node { Break = 0f, Distance = 0f, Index = start });
 
             while (open.Count > 0)
             {
@@ -84,18 +82,33 @@ namespace TowerDefense.Enemies
                     if (done[index] || cost(neighbour) < 0f) continue;
 
                     float total = node.Break + enter;
-                    int distance = node.Steps + 1;
-                    if (total > breakCost[index] || (total == breakCost[index] && distance >= steps[index])) continue;
+                    // 두 칸의 가운데 사이를 가므로 반씩 지난다
+                    float step = length != null ? (length(cell) + length(neighbour)) * 0.5f : 1f;
+                    float distance = node.Distance + step;
+                    if (total > breakCost[index]) continue;
+                    // 계산 오차로 같은 길이 다시 열리지 않게 조금이라도 짧을 때만 바꾼다
+                    if (total == breakCost[index] && distance >= distances[index] - 0.0001f) continue;
 
-                    if (steps[index] >= 0)
+                    if (distances[index] >= 0f)
                     {
-                        open.Remove(new Node { Break = breakCost[index], Steps = steps[index], Index = index });
+                        open.Remove(new Node { Break = breakCost[index], Distance = distances[index], Index = index });
                     }
                     breakCost[index] = total;
-                    steps[index] = distance;
+                    distances[index] = distance;
                     next[index] = node.Index;
-                    open.Add(new Node { Break = total, Steps = distance, Index = index });
+                    open.Add(new Node { Break = total, Distance = distance, Index = index });
                 }
+            }
+        }
+
+        // 계산하기 전에는 어디에서도 갈 수 없다
+        private void Clear()
+        {
+            for (int i = 0; i < next.Length; i++)
+            {
+                next[i] = -1;
+                distances[i] = -1f;
+                breakCost[i] = float.MaxValue;
             }
         }
 
@@ -110,10 +123,16 @@ namespace TowerDefense.Enemies
             return true;
         }
 
-        /// <summary>목표까지 지나는 칸 수. 길이 없으면 -1.</summary>
-        public int GetSteps(Vector2Int cell)
+        /// <summary>목표까지의 길이 (평지의 칸 수). 길이 없으면 -1.</summary>
+        public float GetDistance(Vector2Int cell)
         {
-            return Contains(cell) ? steps[Index(cell)] : -1;
+            return Contains(cell) ? distances[Index(cell)] : -1f;
+        }
+
+        /// <summary>목표까지 설치물을 부수지 않고 갈 수 있는지 여부.</summary>
+        public bool IsOpen(Vector2Int cell)
+        {
+            return Contains(cell) && distances[Index(cell)] >= 0f && breakCost[Index(cell)] <= 0f;
         }
 
         private bool Contains(Vector2Int cell)
