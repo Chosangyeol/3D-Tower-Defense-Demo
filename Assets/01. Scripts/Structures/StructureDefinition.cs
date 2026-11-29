@@ -16,6 +16,8 @@ namespace TowerDefense.Structures
         [Tooltip("동시에 설치할 수 있는 수. 0이면 제한 없음")]
         [SerializeField, Min(0)] private int maxCount;
 
+        /// <summary>하단 설치 막대에서 속하는 분류.</summary>
+        public abstract BuildCategory Category { get; }
         /// <summary>설치하면 만들어지는 프리팹. 설치 전 미리보기에도 쓴다.</summary>
         public abstract Structure Prefab { get; }
         /// <summary>효과를 적용하기 전의 설치 비용.</summary>

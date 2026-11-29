@@ -1,4 +1,5 @@
 using TowerDefense.Game;
+using TowerDefense.Structures;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,6 +23,7 @@ namespace TowerDefense.Controls
         private InputActionMap buildMap;
         private InputActionMap combatMap;
         private readonly InputAction[] slots = new InputAction[SlotCount];
+        private readonly InputAction[] categories = new InputAction[3];
 
         /// <summary>선택 화면처럼 포인터와 클릭만 받는 상태인지 여부.</summary>
         public bool IsMenuOnly { get; private set; }
@@ -59,6 +61,12 @@ namespace TowerDefense.Controls
         public InputAction Cast { get; private set; }
         public InputAction Interact { get; private set; }
 
+        /// <summary>설치 목록의 분류를 펼치거나 접는다.</summary>
+        public InputAction Category(BuildCategory category)
+        {
+            return categories[(int)category];
+        }
+
         /// <summary>설치물 선택 칸. index는 0부터 SlotCount - 1까지.</summary>
         public InputAction Slot(int index)
         {
@@ -87,6 +95,10 @@ namespace TowerDefense.Controls
             Research = buildMap.FindAction("Research", true);
             ToggleSpeed = buildMap.FindAction("ToggleSpeed", true);
             Back = buildMap.FindAction("Back", true);
+            foreach (BuildCategory category in System.Enum.GetValues(typeof(BuildCategory)))
+            {
+                categories[(int)category] = buildMap.FindAction($"Category{category}", true);
+            }
             for (int i = 0; i < SlotCount; i++)
             {
                 slots[i] = buildMap.FindAction($"Slot{i + 1}", true);

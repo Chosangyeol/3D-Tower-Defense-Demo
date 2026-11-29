@@ -20,6 +20,7 @@ MonoBehaviour:
     amount: 20
   maxCount: 1
   prefab: {fileID: 1740419773155109625, guid: 6310783d7e868b24f9cd13679bc6b9f1, type: 3}
+  special: 1
   description: "\uC5F0\uAD6C\uB97C \uD560 \uC218 \uC788\uAC8C \uD574 \uC900\uB2E4.
     1\xB72\uB2E8\uACC4 \uC5F0\uAD6C\uC640 \uD0C0\uC6CC \uD574\uAE08 \uAC00\uB2A5"
   levelUps:

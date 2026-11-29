@@ -25,11 +25,14 @@ namespace TowerDefense.Buildings
     public class BuildingDefinition : StructureDefinition
     {
         [SerializeField] private Building prefab;
+        [Tooltip("연구소처럼 특수 기능이 있으면 켠다. 설치 막대의 특수 분류에 나오고, 끄면 기본 분류")]
+        [SerializeField] private bool special;
         [Tooltip("1레벨에서 할 수 있는 것")]
         [SerializeField, TextArea] private string description;
         [Tooltip("2레벨부터 순서대로. 비우면 레벨이 없는 건물")]
         [SerializeField] private BuildingLevelUp[] levelUps = new BuildingLevelUp[0];
 
+        public override BuildCategory Category => special ? BuildCategory.Special : BuildCategory.Basic;
         public override Structure Prefab => prefab;
         public string Description => description;
         public int MaxLevel => 1 + levelUps.Length;

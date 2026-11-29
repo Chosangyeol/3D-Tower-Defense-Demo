@@ -32,6 +32,7 @@ namespace TowerDefense.Towers
         [Tooltip("감속이 이어지는 시간(초)")]
         [SerializeField, Min(0f)] private float slowSeconds;
 
+        public override BuildCategory Category => BuildCategory.Tower;
         public override Structure Prefab => prefab;
         public float Range => range;
         public TowerAttack Attack => attack;

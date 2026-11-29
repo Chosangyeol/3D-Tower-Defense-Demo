@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TowerDefense.Controls;
 using TowerDefense.Economy;
 using TowerDefense.Game;
@@ -8,21 +9,27 @@ using UnityEngine;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 하단 설치 막대와 배속 버튼. 설치 목록은 종류(타워, 건물)가 바뀌는 곳에 구분선을 둔다.
-    /// 정식 UI가 생기면 교체한다.
+    /// 프로토타입용 임시 하단 설치 막대와 배속 버튼. 평소에는 분류 버튼만 보이고,
+    /// 분류를 펼치면 그 위에 설치 목록이 나온다. 정식 UI가 생기면 교체한다.
     /// </summary>
     public class BuildBar : MonoBehaviour, IMapOverlay
     {
+        private const float CategoryWidth = 130f;
+        private const float CategoryHeight = 40f;
         private const float SlotWidth = 180f;
         private const float SlotHeight = 52f;
         private const float Gap = 6f;
-        private const float DividerGap = 14f;
         private const float Padding = 6f;
         // 화면 가장자리 스크롤 영역에 막대가 걸치지 않도록 띄운다
         private const float Margin = 16f;
         private const float HintWidth = 460f;
         private const float HintHeight = 24f;
         private const float SpeedWidth = 90f;
+        private const float EmptyWidth = 260f;
+
+        private static readonly BuildCategory[] Categories =
+            { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Special };
+        private static readonly string[] CategoryKeys = { "Z", "X", "V" };
 
         [SerializeField] private GameModeController modeController;
         [SerializeField] private BuildMenu menu;
@@ -34,51 +41,57 @@ namespace TowerDefense.UI
 
         private GUIStyle title;
         private GUIStyle small;
-        private GUIStyle hint;
+        private GUIStyle center;
 
         public bool IsVisible =>
             modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen;
 
-        /// <summary>막대의 위쪽 끝. GUI 좌표.</summary>
-        public float Top => BarRect.y;
+        /// <summary>막대의 위쪽 끝. 목록을 펼치면 목록의 위쪽 끝. GUI 좌표.</summary>
+        public float Top => placement.OpenCategory != null ? GetListRect().y : CategoryBarRect.y;
 
-        // 칸이 많으면 오른쪽의 배속 버튼 자리를 남기고 화면 폭에 맞춰 좁힌다
-        private float Width
+        private Rect CategoryBarRect
         {
             get
             {
-                float available = Screen.width - (Margin + SpeedWidth + Gap) * 2f - Padding * 2f
-                                  - DividerGap * CountDividers(menu.Entries.Count - 1);
-                return Mathf.Min(SlotWidth, available / Mathf.Max(menu.Entries.Count, 1) - Gap);
-            }
-        }
-
-        private Rect BarRect
-        {
-            get
-            {
-                int count = menu.Entries.Count;
-                float width = Width * count + Gap * Mathf.Max(count - 1, 0)
-                              + DividerGap * CountDividers(count - 1) + Padding * 2f;
-                float height = SlotHeight + Padding * 2f;
+                float width = CategoryWidth * Categories.Length + Gap * (Categories.Length - 1) + Padding * 2f;
+                float height = CategoryHeight + Padding * 2f;
                 return new Rect((Screen.width - width) * 0.5f, Screen.height - height - Margin, width, height);
             }
         }
 
-        /// <summary>설치 목록 칸의 영역. GUI 좌표(왼쪽 위 기준).</summary>
-        public Rect GetSlotRect(int index)
+        /// <summary>분류 버튼 영역. GUI 좌표(왼쪽 위 기준).</summary>
+        public Rect GetCategoryRect(BuildCategory category)
         {
-            Rect bar = BarRect;
-            float width = Width;
-            float x = bar.x + Padding + (width + Gap) * index + DividerGap * CountDividers(index);
-            return new Rect(x, bar.y + Padding, width, SlotHeight);
+            Rect bar = CategoryBarRect;
+            float x = bar.x + Padding + (CategoryWidth + Gap) * (int)category;
+            return new Rect(x, bar.y + Padding, CategoryWidth, CategoryHeight);
         }
 
         /// <summary>배속 버튼 영역. GUI 좌표.</summary>
         public Rect GetSpeedRect()
         {
-            Rect bar = BarRect;
+            Rect bar = CategoryBarRect;
             return new Rect(bar.xMax + Gap, bar.y, SpeedWidth, bar.height);
+        }
+
+        /// <summary>펼친 분류의 설치 목록 영역. 접혀 있으면 빈 영역. GUI 좌표.</summary>
+        public Rect GetListRect()
+        {
+            if (placement.OpenCategory == null) return default;
+
+            int count = menu.GetEntries(placement.OpenCategory.Value).Count;
+            float width = count > 0 ? GetSlotWidth(count) * count + Gap * (count - 1) : EmptyWidth;
+            width += Padding * 2f;
+            float height = SlotHeight + Padding * 2f;
+            return new Rect((Screen.width - width) * 0.5f, CategoryBarRect.y - height - Gap, width, height);
+        }
+
+        /// <summary>펼친 목록의 칸 영역. GUI 좌표.</summary>
+        public Rect GetSlotRect(int index)
+        {
+            Rect list = GetListRect();
+            float width = GetSlotWidth(menu.GetEntries(placement.OpenCategory.GetValueOrDefault()).Count);
+            return new Rect(list.x + Padding + (width + Gap) * index, list.y + Padding, width, SlotHeight);
         }
 
         public bool IsPointerOver(Vector2 screenPoint)
@@ -86,7 +99,7 @@ namespace TowerDefense.UI
             if (!IsVisible) return false;
 
             Vector2 point = ToGui(screenPoint);
-            return BarRect.Contains(point) || GetSpeedRect().Contains(point);
+            return CategoryBarRect.Contains(point) || GetSpeedRect().Contains(point) || GetListRect().Contains(point);
         }
 
         public void Click(Vector2 screenPoint)
@@ -99,11 +112,21 @@ namespace TowerDefense.UI
                 speed.Toggle();
                 return;
             }
-            for (int i = 0; i < menu.Entries.Count; i++)
+            foreach (BuildCategory category in Categories)
+            {
+                if (!GetCategoryRect(category).Contains(point)) continue;
+
+                placement.ToggleCategory(category);
+                return;
+            }
+            if (placement.OpenCategory == null) return;
+
+            List<StructureDefinition> entries = menu.GetEntries(placement.OpenCategory.Value);
+            for (int i = 0; i < entries.Count; i++)
             {
                 if (!GetSlotRect(i).Contains(point)) continue;
 
-                placement.TogglePlacing(menu.Entries[i]);
+                placement.TogglePlacing(entries[i]);
                 return;
             }
         }
@@ -113,22 +136,11 @@ namespace TowerDefense.UI
             return new Vector2(screenPoint.x, Screen.height - screenPoint.y);
         }
 
-        // 해당 칸까지 설치물의 종류가 바뀐 횟수
-        private int CountDividers(int index)
+        // 칸이 많으면 화면 폭에 맞춰 좁힌다
+        private static float GetSlotWidth(int count)
         {
-            int count = 0;
-            for (int i = 1; i <= index && i < menu.Entries.Count; i++)
-            {
-                if (IsNewKind(i)) count++;
-            }
-            return count;
-        }
-
-        private bool IsNewKind(int index)
-        {
-            StructureDefinition previous = menu.Entries[index - 1];
-            StructureDefinition current = menu.Entries[index];
-            return previous != null && current != null && previous.GetType() != current.GetType();
+            float available = Screen.width - (Margin + Padding) * 2f;
+            return Mathf.Min(SlotWidth, available / Mathf.Max(count, 1) - Gap);
         }
 
         private void OnGUI()
@@ -136,32 +148,45 @@ namespace TowerDefense.UI
             if (!IsVisible) return;
 
             EnsureStyles();
-            GUI.Box(BarRect, GUIContent.none);
-            for (int i = 0; i < menu.Entries.Count; i++)
-            {
-                if (i > 0 && IsNewKind(i))
-                {
-                    Rect slot = GetSlotRect(i);
-                    float x = slot.x - (Gap + DividerGap) * 0.5f - 1f;
-                    Fill(new Rect(x, slot.y + 4f, 2f, slot.height - 8f), new Color(1f, 1f, 1f, 0.5f));
-                }
-                DrawSlot(i, menu.Entries[i]);
-            }
-
+            DrawCategories();
             DrawSpeed();
+            if (placement.OpenCategory != null) DrawList(placement.OpenCategory.Value);
 
             if (placement.Selected == null && placement.Placing != null)
             {
-                var area = new Rect((Screen.width - HintWidth) * 0.5f, BarRect.y - HintHeight - Gap, HintWidth, HintHeight);
+                var area = new Rect((Screen.width - HintWidth) * 0.5f, Top - HintHeight - Gap, HintWidth, HintHeight);
                 GUI.Box(area, GUIContent.none);
-                GUI.Label(area, $"설치 중: {placement.Placing.DisplayName} · Shift: 연속 설치 · 우클릭/ESC: 취소", hint);
+                GUI.Label(area, $"설치 중: {placement.Placing.DisplayName} · Shift: 연속 설치 · 우클릭/ESC: 취소", center);
+            }
+        }
+
+        private void DrawCategories()
+        {
+            GUI.Box(CategoryBarRect, GUIContent.none);
+            foreach (BuildCategory category in Categories)
+            {
+                Rect button = GetCategoryRect(category);
+                if (placement.OpenCategory == category) Fill(button, new Color(0.35f, 0.6f, 1f, 0.55f));
+                GUI.Box(button, GUIContent.none);
+                GUI.Label(button, $"{category.ToLabel()}  ({CategoryKeys[(int)category]})", center);
+            }
+        }
+
+        private void DrawList(BuildCategory category)
+        {
+            Rect list = GetListRect();
+            GUI.Box(list, GUIContent.none);
+
+            List<StructureDefinition> entries = menu.GetEntries(category);
+            if (entries.Count == 0) GUI.Label(list, "아직 건물이 없습니다", center);
+            for (int i = 0; i < entries.Count; i++)
+            {
+                DrawSlot(i, entries[i]);
             }
         }
 
         private void DrawSlot(int index, StructureDefinition definition)
         {
-            if (definition == null) return;
-
             Rect slot = GetSlotRect(index);
             if (definition == placement.Placing) Fill(slot, new Color(0.35f, 0.6f, 1f, 0.55f));
             GUI.Box(slot, GUIContent.none);
@@ -188,7 +213,7 @@ namespace TowerDefense.UI
             Rect area = GetSpeedRect();
             if (speed.IsFast) Fill(area, new Color(1f, 0.75f, 0.2f, 0.6f));
             GUI.Box(area, GUIContent.none);
-            GUI.Label(area, speed.IsFast ? "▶▶ 2배속\n(F)" : "▶ 1배속\n(F)", hint);
+            GUI.Label(area, speed.IsFast ? "▶▶ 2배속\n(F)" : "▶ 1배속\n(F)", center);
         }
 
         private static void Fill(Rect rect, Color color)
@@ -205,7 +230,7 @@ namespace TowerDefense.UI
 
             title = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, wordWrap = false };
             small = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = true, padding = new RectOffset(0, 0, 0, 0) };
-            hint = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 12 };
+            center = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 12 };
         }
     }
 }

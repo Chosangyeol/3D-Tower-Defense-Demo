@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TowerDefense.Controls;
 using TowerDefense.Game;
 using TowerDefense.Grid;
@@ -9,7 +10,8 @@ using UnityEngine.InputSystem;
 namespace TowerDefense.Placement
 {
     /// <summary>
-    /// 배치 모드의 조작 흐름. 평소에는 설치한 것을 클릭해 선택하고, 하단 막대나 숫자 키로 설치 모드에 들어간다.
+    /// 배치 모드의 조작 흐름. 평소에는 설치한 것을 클릭해 선택한다. 하단 막대에서 분류를 펼친 뒤
+    /// 칸이나 숫자 키로 설치 모드에 들어간다.
     /// 설치 모드에서는 가리킨 칸에 미리보기를 보여주며, 설치하면 설치 모드가 풀린다 (연속 설치 키를 누르면 유지).
     /// 타워와 건물처럼 설치물이면 모두 같은 흐름을 쓴다.
     /// </summary>
@@ -28,10 +30,15 @@ namespace TowerDefense.Placement
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
 
+        private static readonly BuildCategory[] Categories =
+            { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Special };
+
         /// <summary>설치하려고 고른 것. 설치 모드가 아니면 null.</summary>
         public StructureDefinition Placing { get; private set; }
         /// <summary>선택한 설치물. 없으면 null.</summary>
         public Structure Selected { get; private set; }
+        /// <summary>설치 막대에서 펼친 분류. 접혀 있으면 null.</summary>
+        public BuildCategory? OpenCategory { get; private set; }
 
         /// <summary>설치 모드에 들어간다. 해금했고 설치 수 제한에 걸리지 않은 것만 고를 수 있다.</summary>
         public bool BeginPlacing(StructureDefinition definition)
@@ -42,22 +49,43 @@ namespace TowerDefense.Placement
 
             researchPanel.SetOpen(false);
             Selected = null;
+            OpenCategory = definition.Category;
             Placing = definition;
             return true;
+        }
+
+        /// <summary>분류를 펼치거나, 펼친 분류를 다시 고르면 접는다. 설치 모드와 선택은 끝낸다.</summary>
+        public void ToggleCategory(BuildCategory category)
+        {
+            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen) return;
+
+            researchPanel.SetOpen(false);
+            bool close = OpenCategory == category;
+            Clear();
+            if (!close) OpenCategory = category;
         }
 
         /// <summary>설치 모드에 들어가거나, 같은 것을 다시 고르면 설치 모드를 끝낸다.</summary>
         public void TogglePlacing(StructureDefinition definition)
         {
-            if (definition != null && definition == Placing) Cancel();
+            if (definition != null && definition == Placing) Placing = null;
             else BeginPlacing(definition);
         }
 
-        /// <summary>설치 모드와 선택을 모두 끝낸다.</summary>
-        public void Cancel()
+        /// <summary>한 단계 되돌린다: 설치 모드를 끝내고, 아니면 선택을 풀고, 아니면 펼친 분류를 접는다.</summary>
+        public void Back()
+        {
+            if (Placing != null) Placing = null;
+            else if (Selected != null) Selected = null;
+            else OpenCategory = null;
+        }
+
+        /// <summary>설치 모드와 선택을 끝내고 분류를 접는다.</summary>
+        public void Clear()
         {
             Placing = null;
             Selected = null;
+            OpenCategory = null;
         }
 
         /// <summary>선택한 설치물을 제거하고 환급받는다.</summary>
@@ -75,6 +103,10 @@ namespace TowerDefense.Placement
             {
                 input.Slot(i).performed += OnSlot;
             }
+            foreach (BuildCategory category in Categories)
+            {
+                input.Category(category).performed += OnCategory;
+            }
             modeController.ModeChanged += OnModeChanged;
         }
 
@@ -84,22 +116,38 @@ namespace TowerDefense.Placement
             {
                 input.Slot(i).performed -= OnSlot;
             }
+            foreach (BuildCategory category in Categories)
+            {
+                input.Category(category).performed -= OnCategory;
+            }
             modeController.ModeChanged -= OnModeChanged;
-            Cancel();
+            Clear();
             if (preview != null) preview.Hide();
         }
 
+        // 숫자 키는 펼친 분류의 칸을 고른다
         private void OnSlot(InputAction.CallbackContext context)
         {
-            for (int i = 0; i < GameInput.SlotCount && i < menu.Entries.Count; i++)
+            if (OpenCategory == null) return;
+
+            List<StructureDefinition> entries = menu.GetEntries(OpenCategory.Value);
+            for (int i = 0; i < GameInput.SlotCount && i < entries.Count; i++)
             {
-                if (input.Slot(i) == context.action) TogglePlacing(menu.Entries[i]);
+                if (input.Slot(i) == context.action) TogglePlacing(entries[i]);
+            }
+        }
+
+        private void OnCategory(InputAction.CallbackContext context)
+        {
+            foreach (BuildCategory category in Categories)
+            {
+                if (input.Category(category) == context.action) ToggleCategory(category);
             }
         }
 
         private void OnModeChanged(GameMode mode)
         {
-            Cancel();
+            Clear();
         }
 
         // 화면과 맵의 클릭을 한곳에서 처리해, 한 번의 클릭이 양쪽에 전달되지 않게 한다
@@ -111,15 +159,15 @@ namespace TowerDefense.Placement
                 return;
             }
 
-            // 연구 화면을 열면 설치 모드와 선택을 끝낸다. 다른 선택 화면이 열린 동안에는 상태를 그대로 둔다
-            if (researchPanel.IsOpen) Cancel();
+            // 연구 화면을 열면 모두 접는다. 다른 선택 화면이 열린 동안에는 상태를 그대로 둔다
+            if (researchPanel.IsOpen) Clear();
             if (input.IsMenuOnly || researchPanel.IsOpen || constraintPanel.IsOpen)
             {
                 preview.Hide();
                 return;
             }
 
-            if (input.Cancel.WasPressedThisFrame()) Cancel();
+            if (input.Cancel.WasPressedThisFrame()) Back();
 
             Vector2 pointer = input.Point.ReadValue<Vector2>();
             bool pressed = input.Place.WasPressedThisFrame();
@@ -170,8 +218,12 @@ namespace TowerDefense.Placement
         {
             Structure hovered = null;
             if (onGrid) builder.TryGetStructure(cell, out hovered);
-            // 빈 곳을 클릭하면 선택이 풀린다
-            if (pressed) Selected = hovered;
+            // 빈 곳을 클릭하면 선택이 풀린다. 설치물을 선택하면 창이 가려지지 않게 목록을 접는다
+            if (pressed)
+            {
+                Selected = hovered;
+                if (hovered != null) OpenCategory = null;
+            }
 
             if (Selected == null && hovered != null) preview.ShowRange(grid.CellToWorld(cell), hovered.Range);
             else ShowSelected();
