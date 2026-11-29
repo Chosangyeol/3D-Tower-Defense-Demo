@@ -278,7 +278,10 @@ namespace TowerDefense.UI
 
         private void DrawInfo()
         {
-            GUI.Label(GetContentRect(), shown.Describe(), small);
+            string description = shown.Describe();
+            string power = shown.DescribePower();
+            if (power.Length > 0) description += $"\n{power}";
+            GUI.Label(GetContentRect(), description, small);
 
             if (!(shown is Building building)) return;
 

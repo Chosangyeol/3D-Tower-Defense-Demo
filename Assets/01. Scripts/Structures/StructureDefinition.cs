@@ -22,6 +22,8 @@ namespace TowerDefense.Structures
         [SerializeField] private bool barrier;
         [Tooltip("누른 채 끌어서 여러 칸에 이어 설치한다")]
         [SerializeField] private bool dragPlace;
+        [Tooltip("작동하는 데 쓰는 마력. 0이면 마력이 필요 없다")]
+        [SerializeField, Min(0)] private int powerUse;
 
         /// <summary>하단 설치 막대에서 속하는 분류.</summary>
         public abstract BuildCategory Category { get; }
@@ -36,6 +38,13 @@ namespace TowerDefense.Structures
         /// <summary>길만 막는 것인지 여부. 적은 길이 막혔을 때만 부순다.</summary>
         public bool IsBarrier => barrier;
         public bool DragPlace => dragPlace;
+
+        /// <summary>그 레벨에서 쓰는 마력. 0이면 마력이 필요 없다.</summary>
+        public virtual int GetPowerUse(int level) => powerUse;
+        /// <summary>그 레벨에서 공급하는 마력. 0이면 공급원이 아니다.</summary>
+        public virtual int GetPowerSupply(int level) => 0;
+        /// <summary>그 레벨에서 마력이 닿는 반지름(칸).</summary>
+        public virtual int GetPowerRange(int level) => 0;
 
         /// <summary>설치할 수 있는 곳이 따로 있으면 안내 문구. 빈 칸이면 어디든 되는 것은 빈 글자.</summary>
         public virtual string PlacementHint => "";

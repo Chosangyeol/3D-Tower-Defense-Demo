@@ -4,6 +4,7 @@ using TowerDefense.Controls;
 using TowerDefense.Economy;
 using TowerDefense.Game;
 using TowerDefense.Placement;
+using TowerDefense.Power;
 using TowerDefense.Structures;
 using UnityEngine;
 
@@ -23,7 +24,7 @@ namespace TowerDefense.UI
         private const float Padding = 6f;
         // 화면 가장자리 스크롤 영역에 막대가 걸치지 않도록 띄운다
         private const float Margin = 16f;
-        private const float HintWidth = 560f;
+        private const float HintWidth = 660f;
         private const float HintHeight = 24f;
         private const float SpeedWidth = 90f;
         private const float EmptyWidth = 260f;
@@ -40,6 +41,7 @@ namespace TowerDefense.UI
         [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private GameSpeed speed;
         [SerializeField] private BaseSelector baseSelector;
+        [SerializeField] private PowerGrid power;
 
         private GUIStyle title;
         private GUIStyle small;
@@ -176,8 +178,19 @@ namespace TowerDefense.UI
                 string where = placement.Placing.PlacementHint;
                 if (where.Length > 0) name += $" ({where})";
                 string how = placement.Placing.DragPlace ? "끌어서 이어 설치" : "Shift: 연속 설치";
-                GUI.Label(area, $"설치 중: {name} · {how} · 우클릭/ESC: 취소", center);
+                GUI.Label(area, $"설치 중: {name} · {how} · 우클릭/ESC: 취소{GetPowerWarning()}", center);
             }
+        }
+
+        // 가리킨 칸에 마력이 닿지 않으면 알려준다. 지을 수는 있다
+        private string GetPowerWarning()
+        {
+            if (placement.PreviewCell == null || power.IsCovered(placement.PreviewCell.Value)) return "";
+
+            StructureDefinition placing = placement.Placing;
+            if (placing.GetPowerSupply(1) > 0) return " · <color=#ff8a80>연결되지 않음</color>";
+
+            return placing.GetPowerUse(1) > 0 ? " · <color=#ff8a80>마력 범위 밖</color>" : "";
         }
 
         private void DrawCategories()
@@ -222,6 +235,8 @@ namespace TowerDefense.UI
             string detail = !unlocked ? "잠김 · 연구에서 해금"
                 : full ? "건설됨"
                 : ResourceAmount.Describe(builder.GetCost(definition));
+            int use = definition.GetPowerUse(1);
+            if (unlocked && !full && use > 0) detail += $" · 마력 {use}";
             // 자원이 모자라면 비용을 붉게 보여준다
             if (unlocked && !full && !builder.CanAfford(definition)) GUI.color = new Color(1f, 0.45f, 0.4f);
             GUI.Label(new Rect(slot.x + 6f, slot.y + 28f, slot.width - 12f, 20f), detail, small);

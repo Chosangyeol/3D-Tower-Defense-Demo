@@ -15,6 +15,8 @@ MonoBehaviour:
   displayName: "\uB9F5 1"
   baseHealth: 100
   baseAreaSize: 16
+  basePowerSupply: 20
+  basePowerRange: 7
   startResources:
   - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
     amount: 100
@@ -78,6 +80,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8eacd61dec437624f8d9c73a51bcfd49, type: 2}
   - {fileID: 11400000, guid: d2600fe882f2a7d43a1729e55b4aae9f, type: 2}
   - {fileID: 11400000, guid: 7c502aa4261dc524d8ad6eaa6b2c5b34, type: 2}
+  - {fileID: 11400000, guid: 21db8c2629f11ee449883217c84e8259, type: 2}
+  - {fileID: 11400000, guid: 26d5e5ab30e276c45b08afc4019d7894, type: 2}
   researchBuilding: {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
   seed: 0
   terrains:

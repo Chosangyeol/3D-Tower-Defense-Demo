@@ -22,6 +22,7 @@ MonoBehaviour:
   maxHealth: 150
   barrier: 0
   dragPlace: 0
+  powerUse: 4
   prefab: {fileID: 7286982645624467633, guid: 6a7f9b762ad86bb428251bed4cfda783, type: 3}
   range: 7
   attack: {fileID: 11400000, guid: 467fc16f2827b364d92b22e4061e7a7a, type: 2}

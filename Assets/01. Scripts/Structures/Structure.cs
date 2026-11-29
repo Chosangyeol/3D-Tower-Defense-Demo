@@ -30,6 +30,15 @@ namespace TowerDefense.Structures
         public Structure Support { get; private set; }
         /// <summary>위에 올라간 설치물. 없으면 null.</summary>
         public Structure Rider { get; private set; }
+        /// <summary>지금 레벨에서 쓰는 마력.</summary>
+        public int PowerUse => Definition != null ? Definition.GetPowerUse(Level) : 0;
+        /// <summary>
+        /// 작동하는 속도. 마력이 필요 없거나 넉넉하면 1, 모자라면 그 비율, 마력이 닿지 않으면 0. 공급망(PowerGrid)이 정한다.
+        /// </summary>
+        public float PowerRatio { get; private set; } = 1f;
+        public bool IsPowered => PowerRatio > 0f;
+        /// <summary>마력 공급원으로서 연결되어 있는지 여부. 공급원이 아니면 false.</summary>
+        public bool IsConnectedSource { get; private set; }
         /// <summary>올라간 높이를 뺀, 설치한 칸의 바닥 위치.</summary>
         public Vector3 GroundPosition => Support != null ? Support.transform.position : transform.position;
 
@@ -48,6 +57,31 @@ namespace TowerDefense.Structures
             if (!TryGetComponent(out Health health)) health = gameObject.AddComponent<Health>();
             health.Initialize(definition.MaxHealth);
             Health = health;
+        }
+
+        public void SetPower(float ratio, bool connectedSource)
+        {
+            PowerRatio = ratio;
+            IsConnectedSource = connectedSource;
+        }
+
+        /// <summary>선택했을 때 보여줄 마력 상태. 마력과 관계없으면 빈 글자.</summary>
+        public string DescribePower()
+        {
+            if (Definition == null) return "";
+
+            int supply = Definition.GetPowerSupply(Level);
+            if (supply > 0)
+            {
+                string state = IsConnectedSource ? "연결됨" : "연결 안 됨 (마력이 닿는 곳에 이어야 함)";
+                return $"마력 공급 {supply} · 범위 {Definition.GetPowerRange(Level)}칸 · {state}";
+            }
+            if (PowerUse <= 0) return "";
+
+            string power = $"마력 소비 {PowerUse}";
+            if (!IsPowered) return power + " · 마력이 닿지 않아 멈춤";
+
+            return PowerRatio < 1f ? $"{power} · 공급 부족 ({Mathf.FloorToInt(PowerRatio * 100f)}% 속도)" : power;
         }
 
         /// <summary>위에 올린다. 올려도 되는지는 부르는 쪽(StructureBuilder)이 확인한다.</summary>

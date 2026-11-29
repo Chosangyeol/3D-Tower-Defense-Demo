@@ -46,6 +46,8 @@ namespace TowerDefense.Placement
         public StructureDefinition Placing { get; private set; }
         /// <summary>선택한 설치물. 없으면 null.</summary>
         public Structure Selected { get; private set; }
+        /// <summary>설치 모드에서 미리보기를 보여주는 칸. 없으면 null.</summary>
+        public Vector2Int? PreviewCell { get; private set; }
         /// <summary>설치 막대에서 펼친 분류. 접혀 있으면 null.</summary>
         public BuildCategory? OpenCategory { get; private set; }
 
@@ -172,6 +174,7 @@ namespace TowerDefense.Placement
         // 화면과 맵의 클릭을 한곳에서 처리해, 한 번의 클릭이 양쪽에 전달되지 않게 한다
         private void Update()
         {
+            PreviewCell = null;
             if (modeController.CurrentMode != GameMode.Build)
             {
                 preview.Hide();
@@ -235,6 +238,7 @@ namespace TowerDefense.Placement
             }
             else
             {
+                PreviewCell = cell;
                 bool buildable = builder.CanPlace(Placing, cell) && builder.CanAfford(Placing);
                 preview.ShowGhost(Placing, grid.CellToWorld(cell), builder.GetPlacePosition(Placing, cell),
                     buildable, builder.GetRange(Placing));

@@ -8,6 +8,7 @@ namespace TowerDefense.Towers
     /// <summary>
     /// 설치된 타워. 사거리 안에서 공격할 수 있는(지상·공중) 앞선 적을 골라 타워 데이터의 공격 방식으로 공격한다.
     /// 배치·전투 모드와 관계없이 동작한다. 적의 능력으로 잠시 멈출 수 있다.
+    /// 마력이 닿아야 작동하며, 모자라면 그만큼 느리게 쏜다.
     /// </summary>
     public class Tower : Structure
     {
@@ -105,7 +106,15 @@ namespace TowerDefense.Towers
                 Tint(false);
             }
 
-            cooldown -= Time.deltaTime;
+            if (!IsPowered)
+            {
+                Target = null;
+                return;
+            }
+
+            // 마력이 모자라면 그 비율만큼 시간이 느리게 흐른 것처럼 공격한다
+            float step = Time.deltaTime * PowerRatio;
+            cooldown -= step;
             TowerAttack attack = Definition.Attack;
             if (attack == null) return;
 
@@ -124,7 +133,7 @@ namespace TowerDefense.Towers
 
             attack.Fire(this, targets, stats);
             // 프레임 때문에 늦게 쏜 만큼은 다음 간격에서 뺀다. 배속이나 프레임 속도가 달라도 발사 횟수가 같다
-            cooldown = Mathf.Max(cooldown, -Time.deltaTime) + stats.FireInterval;
+            cooldown = Mathf.Max(cooldown, -step) + stats.FireInterval;
         }
 
         // 사거리 안의 적을 앞선 순서로 최대 수만큼 고른다

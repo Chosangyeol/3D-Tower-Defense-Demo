@@ -684,6 +684,7 @@ MonoBehaviour:
   baseSelector: {fileID: 265141027}
   generator: {fileID: 1139177281}
   speed: {fileID: 265141021}
+  power: {fileID: 800984609}
 --- !u!4 &265141007
 Transform:
   m_ObjectHideFlags: 0
@@ -897,6 +898,7 @@ MonoBehaviour:
   constraintPanel: {fileID: 265141015}
   speed: {fileID: 265141021}
   baseSelector: {fileID: 265141027}
+  power: {fileID: 800984609}
 --- !u!114 &265141021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1147,6 +1149,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bb4f4e52b5a04da42aadc71b6f891b12, type: 2}
   - {fileID: 11400000, guid: ff12f19050953e74a829c8497e15ca79, type: 2}
   - {fileID: 11400000, guid: 34f2a5cc5cc4d6e4380025adf92c1451, type: 2}
+  - {fileID: 11400000, guid: fa524feca2fd8da44b4549a82a66c117, type: 2}
 --- !u!114 &288478770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1481,6 +1484,54 @@ MonoBehaviour:
       BarrelClipping: 0.25
       Anamorphism: 0
   BlendHint: 0
+--- !u!1 &800984608
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 800984610}
+  - component: {fileID: 800984609}
+  m_Layer: 0
+  m_Name: PowerGrid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &800984609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800984608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13cd9c823f693bd4f8dc94fe59500859, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Power.PowerGrid
+  grid: {fileID: 3070564}
+  navigation: {fileID: 868717938}
+  setup: {fileID: 265141010}
+  registry: {fileID: 288478771}
+--- !u!4 &800984610
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800984608}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &868717937
 GameObject:
   m_ObjectHideFlags: 0
@@ -2234,6 +2285,122 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1634498230
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1634498234}
+  - component: {fileID: 1634498233}
+  - component: {fileID: 1634498232}
+  - component: {fileID: 1634498231}
+  m_Layer: 0
+  m_Name: PowerArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1634498231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634498230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e239b0498627d424c8d4380bbb21ccef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.PowerView
+  power: {fileID: 800984609}
+  grid: {fileID: 3070564}
+  placement: {fileID: 288478766}
+  registry: {fileID: 288478771}
+  modeController: {fileID: 265141003}
+  viewCamera: {fileID: 1602437872}
+  researchPanel: {fileID: 265141013}
+  heightOffset: 0.07
+  tileFill: 0.86
+  labelHeight: 3.3
+  coveredMaterial: {fileID: 2100000, guid: fc3436efe000f1e408f24fa24e7000c7, type: 2}
+  addedMaterial: {fileID: 2100000, guid: 45887f8777d81e545a390e80c5f08bff, type: 2}
+  offMaterial: {fileID: 2100000, guid: 956527c0d41f9244fa29fdaadc30cb72, type: 2}
+--- !u!23 &1634498232
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634498230}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1634498233
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634498230}
+  m_Mesh: {fileID: 0}
+--- !u!4 &1634498234
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634498230}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1748090910 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4658309940564474778, guid: 42717a7d81a9c0146b006d668facac37, type: 3}
@@ -2553,3 +2720,5 @@ SceneRoots:
   - {fileID: 1546775540}
   - {fileID: 1139177283}
   - {fileID: 1442460484}
+  - {fileID: 800984610}
+  - {fileID: 1634498234}

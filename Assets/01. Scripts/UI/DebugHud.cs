@@ -6,6 +6,7 @@ using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Magic;
 using TowerDefense.Player;
+using TowerDefense.Power;
 using TowerDefense.Spawning;
 using TowerDefense.World;
 using UnityEngine;
@@ -38,6 +39,7 @@ namespace TowerDefense.UI
         [SerializeField] private BaseSelector baseSelector;
         [SerializeField] private MapGenerator generator;
         [SerializeField] private GameSpeed speed;
+        [SerializeField] private PowerGrid power;
 
         private GUIStyle banner;
 
@@ -102,6 +104,15 @@ namespace TowerDefense.UI
                 text += $"{kind.DisplayName} {wallet.GetAmount(kind)}";
             }
             return text;
+        }
+
+        // 쓰는 마력과 공급하는 마력. 모자라면 붉게 보여준다
+        private string DescribePower()
+        {
+            string use = $"마력 {power.Demand}/{power.Supply}";
+            return power.Demand > power.Supply
+                ? $"<color=#ff8a80>{use} · 부족: {Mathf.FloorToInt(power.Efficiency * 100f)}% 속도</color>"
+                : use;
         }
 
         private void DrawResult()
@@ -251,6 +262,7 @@ namespace TowerDefense.UI
             if (constraints.Active.Count > 0) text += $"\n제약 {constraints.Active.Count}개 · 난이도 {constraints.Score}";
             if (match.Result == MatchResult.InProgress && constraintPanel.CanOpen) text += "\nC: 제약 선택";
             if (wallet != null) text += "\n" + DescribeResources();
+            if (!baseSelector.IsSelecting) text += "\n" + DescribePower();
             if (augments.Acquired.Count > 0) text += "\n" + DescribeAugments();
             text += $"\n맵 번호 {generator.Seed}";
 

@@ -22,6 +22,7 @@ MonoBehaviour:
   maxHealth: 80
   barrier: 0
   dragPlace: 0
+  powerUse: 2
   prefab: {fileID: 3592482465433727361, guid: b07b2b709c8f03e47aaeaa732cc10b57, type: 3}
   special: 0
   description: 
@@ -32,12 +33,24 @@ MonoBehaviour:
     - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
       amount: 25
     description: 
+    maxHealth: 0
+    powerUse: 3
+    powerSupply: 0
+    powerRange: 0
   - cost:
     - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
       amount: 80
     - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
       amount: 50
     description: 
+    maxHealth: 0
+    powerUse: 4
+    powerSupply: 0
+    powerRange: 0
+  attachments: []
+  towerMountHeight: 0
+  powerSupply: 0
+  powerRange: 0
   buildOn: {fileID: 11400000, guid: cc08d5ce777c68945a854bc6835317f8, type: 2}
   interval: 10
   amountPerLevel: 020000000400000006000000

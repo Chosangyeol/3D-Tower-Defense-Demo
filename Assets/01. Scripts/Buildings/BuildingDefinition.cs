@@ -17,6 +17,12 @@ namespace TowerDefense.Buildings
         [TextArea] public string description;
         [Tooltip("이 레벨의 최대 체력. 0이면 앞 레벨과 같다")]
         [Min(0f)] public float maxHealth;
+        [Tooltip("이 레벨에서 쓰는 마력. 0이면 앞 레벨과 같다")]
+        [Min(0)] public int powerUse;
+        [Tooltip("이 레벨에서 공급하는 마력. 0이면 앞 레벨과 같다")]
+        [Min(0)] public int powerSupply;
+        [Tooltip("이 레벨에서 마력이 닿는 반지름(칸). 0이면 앞 레벨과 같다")]
+        [Min(0)] public int powerRange;
     }
 
     /// <summary>
@@ -37,6 +43,11 @@ namespace TowerDefense.Buildings
         [SerializeField] private AttachmentDefinition[] attachments = new AttachmentDefinition[0];
         [Tooltip("위에 타워를 올릴 때의 높이. 0이면 올릴 수 없다")]
         [SerializeField, Min(0f)] private float towerMountHeight;
+        [Header("마력 공급원 (아니면 0)")]
+        [Tooltip("공급하는 마력. 이미 마력이 닿는 곳에 지어야 연결된다")]
+        [SerializeField, Min(0)] private int powerSupply;
+        [Tooltip("마력이 닿는 반지름(칸)")]
+        [SerializeField, Min(0)] private int powerRange;
 
         public override BuildCategory Category => special ? BuildCategory.Special : BuildCategory.Basic;
         public override Structure Prefab => prefab;
@@ -44,6 +55,36 @@ namespace TowerDefense.Buildings
         public string Description => description;
         public int MaxLevel => 1 + levelUps.Length;
         public IReadOnlyList<AttachmentDefinition> Attachments => attachments;
+
+        public override int GetPowerUse(int level)
+        {
+            int value = base.GetPowerUse(level);
+            for (int i = 0; i < levelUps.Length && i < level - 1; i++)
+            {
+                if (levelUps[i].powerUse > 0) value = levelUps[i].powerUse;
+            }
+            return value;
+        }
+
+        public override int GetPowerSupply(int level)
+        {
+            int value = powerSupply;
+            for (int i = 0; i < levelUps.Length && i < level - 1; i++)
+            {
+                if (levelUps[i].powerSupply > 0) value = levelUps[i].powerSupply;
+            }
+            return value;
+        }
+
+        public override int GetPowerRange(int level)
+        {
+            int value = powerRange;
+            for (int i = 0; i < levelUps.Length && i < level - 1; i++)
+            {
+                if (levelUps[i].powerRange > 0) value = levelUps[i].powerRange;
+            }
+            return value;
+        }
 
         /// <summary>그 레벨의 최대 체력.</summary>
         public float GetMaxHealth(int level)

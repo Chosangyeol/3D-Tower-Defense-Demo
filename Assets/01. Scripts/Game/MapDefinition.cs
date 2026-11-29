@@ -63,6 +63,11 @@ namespace TowerDefense.Game
         [Tooltip("판을 시작할 때 기지를 놓을 수 있는, 맵 가운데의 정사각형 한 변의 칸 수")]
         [SerializeField, Min(1)] private int baseAreaSize = 16;
 
+        [Tooltip("기지가 공급하는 마력")]
+        [SerializeField, Min(0)] private int basePowerSupply = 20;
+        [Tooltip("기지의 마력이 닿는 반지름(칸)")]
+        [SerializeField, Min(0)] private int basePowerRange = 7;
+
         [Header("자원")]
         [Tooltip("시작할 때 지급. 여기 적은 순서대로 화면에 표시한다 (0개도 표시)")]
         [SerializeField] private ResourceAmount[] startResources = new ResourceAmount[0];
@@ -99,6 +104,8 @@ namespace TowerDefense.Game
         [SerializeField, Min(0.1f)] private float nearAttackRange = 0.7f;
 
         public int BaseHealth => baseHealth;
+        public int BasePowerSupply => basePowerSupply;
+        public int BasePowerRange => basePowerRange;
         public IReadOnlyList<ResourceAmount> StartResources => startResources;
         public float RefundRate => refundRate;
         public float FullRefundSeconds => fullRefundSeconds;
