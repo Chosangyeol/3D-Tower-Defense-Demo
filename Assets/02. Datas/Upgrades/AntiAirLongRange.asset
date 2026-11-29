@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc74a7b990b4b1c44abd69fbc47d72fe, type: 3}
+  m_Name: AntiAirLongRange
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Upgrades.UpgradeDefinition
+  displayName: "\uC7A5\uAC70\uB9AC"
+  description: 
+  branch: {fileID: 11400000, guid: 2d4a9e8550ebcc848896b23b0f2787ca, type: 2}
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 60
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 60
+  - resource: {fileID: 11400000, guid: 5ab033ae4dbaa964ea3767365abd5a59, type: 2}
+    amount: 4
+  prerequisites:
+  - {fileID: 11400000, guid: dff41dfa2e2178d4d97651c2209db63e, type: 2}
+  choiceGroup: "\uD2B9\uC218"
+  effects:
+  - {fileID: 11400000, guid: 52f1e439f1eec554c93b7a717ee25efc, type: 2}
+  - {fileID: 11400000, guid: 0bec2407ec250654985127560b2b4ddf, type: 2}
+  unlockStructures: []
+  unlockLevels: []
+  unlockAttachments: []
+  labLevel: 2

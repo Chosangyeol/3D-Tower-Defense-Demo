@@ -24,6 +24,12 @@ namespace TowerDefense.Towers
         [Tooltip("탄이 날아가는 속도")]
         [SerializeField, Min(1f)] private float projectileSpeed = 25f;
 
+        [Header("대상")]
+        [SerializeField] private bool targetsGround = true;
+        [SerializeField] private bool targetsAir;
+        [Tooltip("효과 없이도 한 번에 함께 공격하는 추가 대상 수")]
+        [SerializeField, Min(0)] private int extraTargets;
+
         [Header("특수 (쓰지 않으면 0)")]
         [Tooltip("착탄한 곳에서 피해가 닿는 반경")]
         [SerializeField, Min(0f)] private float splashRadius;
@@ -39,6 +45,9 @@ namespace TowerDefense.Towers
         public float Damage => damage;
         public float FireInterval => fireInterval;
         public float ProjectileSpeed => projectileSpeed;
+        public bool TargetsGround => targetsGround;
+        public bool TargetsAir => targetsAir;
+        public int ExtraTargets => extraTargets;
         public float SplashRadius => splashRadius;
         public float SlowRatio => slowRatio;
         public float SlowSeconds => slowSeconds;

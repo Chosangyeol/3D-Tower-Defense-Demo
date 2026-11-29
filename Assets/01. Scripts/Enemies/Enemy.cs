@@ -17,6 +17,7 @@ namespace TowerDefense.Enemies
     /// <summary>
     /// 기지를 향해 가는 적. 설치물을 돌아서 가고, 바로 옆의 타워와 건물은 멈춰서 부순다.
     /// 벽처럼 길만 막는 것은 길이 완전히 막혔을 때만 부순다. 기지에 닿으면 무너질 때까지 공격한다.
+    /// 비행하는 적은 지형과 설치물에 상관없이 기지로 곧장 날아가고, 지형의 감속과 부착물이 통하지 않는다.
     /// 체력은 같은 오브젝트의 Health가 관리하고, 0이 되면 사라진다. 능력은 적 데이터를, 수치는 출발할 때 받은 값을 따른다.
     /// </summary>
     [RequireComponent(typeof(Health))]
@@ -62,6 +63,7 @@ namespace TowerDefense.Enemies
         public EnemyDefinition Definition { get; private set; }
         public EnemyStats Stats { get; private set; }
         public Health Health { get; private set; }
+        public bool IsFlying => Definition != null && Definition.Flying;
         /// <summary>지금 있는 칸.</summary>
         public Vector2Int Cell => navigation.Grid.WorldToCell(transform.position);
         /// <summary>기지까지 남은 거리. 작을수록 앞선 적이다.</summary>
@@ -70,6 +72,7 @@ namespace TowerDefense.Enemies
             get
             {
                 if (navigation == null) return float.MaxValue;
+                if (IsFlying) return GroundDistance(navigation.Goal);
 
                 Vector2Int cell = moving ? moveCell : Cell;
                 float distance = navigation.Field.GetDistance(cell);
@@ -111,11 +114,13 @@ namespace TowerDefense.Enemies
             Health.Initialize(stats.MaxHealth);
             navigation = enemyNavigation;
             goal = goalTarget;
-            transform.position = new Vector3(position.x, navigation.Grid.transform.position.y, position.z);
+            float height = definition.Flying ? definition.FlightHeight : 0f;
+            transform.position = new Vector3(position.x, navigation.Grid.transform.position.y + height, position.z);
             moving = false;
             Stop();
             gridVersion = navigation.Grid.Version;
-            Decide();
+            if (definition.Flying) Aim(goal, null, navigation.BaseCell);
+            else Decide();
 
             abilities.Clear();
             foreach (EnemyAbility ability in definition.Abilities)
@@ -197,8 +202,15 @@ namespace TowerDefense.Enemies
             UpdateAbilities(Time.deltaTime);
             UpdateSlow(Time.deltaTime);
             UpdateVulnerability(Time.deltaTime);
+            if (IsFlying)
+            {
+                if (IsAttacking) Attack(Time.deltaTime);
+                else Fly(MoveSpeed * Time.deltaTime);
+                return;
+            }
             UpdateAttachments(Time.deltaTime);
             if (!IsAlive) return;
+
             if (gridVersion != navigation.Grid.Version) Reconsider();
             if (IsAttacking) Attack(Time.deltaTime);
             else Advance(MoveSpeed * navigation.Terrain.GetSpeed(Cell) * Time.deltaTime);
@@ -446,6 +458,30 @@ namespace TowerDefense.Enemies
             // 도착하고 한 번의 공격 간격이 지난 뒤에 첫 공격을 한다
             attackCooldown = Definition.AttackInterval;
             return 0f;
+        }
+
+        private float GroundDistance(Vector3 point)
+        {
+            Vector3 offset = point - transform.position;
+            offset.y = 0f;
+            return offset.magnitude;
+        }
+
+        // 높이를 유지한 채 기지 앞까지 곧장 날아간다
+        private void Fly(float amount)
+        {
+            Vector3 over = new Vector3(navigation.Goal.x, transform.position.y, navigation.Goal.z);
+            float walk = Mathf.Max(GroundDistance(over) - navigation.GoalRadius - bodyRadius, 0f);
+            if (walk > amount)
+            {
+                transform.position = Vector3.MoveTowards(transform.position, over, amount);
+                return;
+            }
+
+            transform.position = Vector3.MoveTowards(transform.position, over, walk);
+            IsAttacking = true;
+            // 도착하고 한 번의 공격 간격이 지난 뒤에 첫 공격을 한다
+            attackCooldown = Definition.AttackInterval;
         }
 
         private void Attack(float deltaTime)

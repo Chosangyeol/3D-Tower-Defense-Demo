@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38b13ef4fb27f7240a0c5f994eeb9b36, type: 3}
+  m_Name: AntiAirTower
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Towers.TowerDefinition
+  displayName: "\uB300\uACF5 \uD3EC\uD0D1"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 40
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 30
+  maxCount: 0
+  maxHealth: 100
+  barrier: 0
+  dragPlace: 0
+  prefab: {fileID: 2451113975357622870, guid: abcace605aaab274ba8141dff08f0a60, type: 3}
+  range: 8
+  attack: {fileID: 11400000, guid: 1a328d4ef268674489ae3c715e45b917, type: 2}
+  damage: 5
+  fireInterval: 0.4
+  projectileSpeed: 25
+  targetsGround: 0
+  targetsAir: 1
+  extraTargets: 2
+  splashRadius: 0
+  slowRatio: 0
+  slowSeconds: 0

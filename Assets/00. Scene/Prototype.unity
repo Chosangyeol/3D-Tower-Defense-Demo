@@ -1140,6 +1140,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bbbf8aa8fc74d484ba144d293a6d756e, type: 2}
   - {fileID: 11400000, guid: 7f7360d1b5856e746bcb8d216987febc, type: 2}
   - {fileID: 11400000, guid: 71138426a1c974749b80aa11b96841fc, type: 2}
+  - {fileID: 11400000, guid: 3ce06eee4fd18a64aa9e79927de44eac, type: 2}
   - {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
   - {fileID: 11400000, guid: 7361d0d2cbabda745a720505cd41f86d, type: 2}
   - {fileID: 11400000, guid: bb4f4e52b5a04da42aadc71b6f891b12, type: 2}
@@ -1522,6 +1523,8 @@ MonoBehaviour:
   spawnMaterial: {fileID: 2100000, guid: f895865c442c1e4408802d42b7631a78, type: 2}
   routeMaterial: {fileID: 2100000, guid: 04b7113777fed154fa72ced2c0d2fd80, type: 2}
   breakMaterial: {fileID: 2100000, guid: 4d00a9dc4a1ce9243a0e8c6d4adc451e, type: 2}
+  flightMaterial: {fileID: 2100000, guid: 378019880b5e4d442b28729a16cb9ab4, type: 2}
+  flightFill: 0.25
 --- !u!23 &868717939
 MeshRenderer:
   m_ObjectHideFlags: 0

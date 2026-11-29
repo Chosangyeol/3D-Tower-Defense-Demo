@@ -171,7 +171,7 @@ namespace TowerDefense.Placement
             // 적이나 플레이어가 서 있는 칸에는 설치할 수 없다
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (enemy.IsAlive && grid.WorldToCell(enemy.transform.position) == cell) return false;
+                if (enemy.IsAlive && !enemy.IsFlying && grid.WorldToCell(enemy.transform.position) == cell) return false;
             }
             return player == null || grid.WorldToCell(player.position) != cell;
         }

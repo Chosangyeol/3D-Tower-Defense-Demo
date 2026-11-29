@@ -7,6 +7,7 @@ namespace TowerDefense.Towers
 {
     /// <summary>
     /// 정해진 지점으로 곡선을 그리며 날아가서 폭발하는 포탄. 날아가는 동안에는 아무것에도 부딪히지 않는다.
+    /// 폭발은 타워가 공격할 수 있는 대상(지상·공중)에게만 닿는다.
     /// </summary>
     public class Shell : MonoBehaviour
     {
@@ -48,7 +49,7 @@ namespace TowerDefense.Towers
             // 처치되면서 목록이 바뀌어도 되도록 복사해서 돈다
             foreach (Enemy enemy in new List<Enemy>(Enemy.Active))
             {
-                if (!enemy.IsAlive) continue;
+                if (!enemy.IsAlive || !stats.CanHit(enemy.IsFlying)) continue;
 
                 // 적의 몸이 폭발 범위에 걸치면 맞는다. 높이는 보지 않는다
                 Vector3 offset = enemy.transform.position - landing;

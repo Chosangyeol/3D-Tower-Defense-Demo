@@ -6,8 +6,11 @@ namespace TowerDefense.Towers
     public readonly struct TowerStats
     {
         public TowerStats(float damage, float range, float fireInterval, float projectileSpeed,
-            int extraTargets, float splashRadius, float slowRatio, float slowSeconds, float slowedDamageTaken)
+            int extraTargets, float splashRadius, float slowRatio, float slowSeconds, float slowedDamageTaken,
+            bool targetsGround, bool targetsAir)
         {
+            TargetsGround = targetsGround;
+            TargetsAir = targetsAir;
             Damage = damage;
             Range = range;
             FireInterval = fireInterval;
@@ -34,6 +37,15 @@ namespace TowerDefense.Towers
         /// <summary>감속이 이어지는 동안 적이 받는 피해가 늘어나는 비율. 효과가 없으면 0.</summary>
         public float SlowedDamageTaken { get; }
 
+        public bool TargetsGround { get; }
+        public bool TargetsAir { get; }
+
+        /// <summary>그 적을 공격할 수 있는지 여부.</summary>
+        public bool CanHit(bool flying)
+        {
+            return flying ? TargetsAir : TargetsGround;
+        }
+
         public static TowerStats From(TowerDefinition tower, RunModifiers modifiers)
         {
             return new TowerStats(
@@ -41,13 +53,14 @@ namespace TowerDefense.Towers
                 modifiers.Get(Stat.TowerRange, tower.Range, tower),
                 modifiers.Get(Stat.TowerFireInterval, tower.FireInterval, tower),
                 modifiers.Get(Stat.TowerProjectileSpeed, tower.ProjectileSpeed, tower),
-                // 추가 대상은 타워 데이터에 기본값이 없고 효과로만 생긴다
-                modifiers.GetInt(Stat.TowerExtraTargets, 0f, tower),
+                modifiers.GetInt(Stat.TowerExtraTargets, tower.ExtraTargets, tower),
                 modifiers.Get(Stat.TowerSplashRadius, tower.SplashRadius, tower),
                 modifiers.Get(Stat.TowerSlowRatio, tower.SlowRatio, tower),
                 modifiers.Get(Stat.TowerSlowSeconds, tower.SlowSeconds, tower),
                 // 타워 데이터에 기본값이 없고 효과로만 생긴다
-                modifiers.Get(Stat.TowerSlowedDamageTaken, 0f, tower));
+                modifiers.Get(Stat.TowerSlowedDamageTaken, 0f, tower),
+                tower.TargetsGround,
+                tower.TargetsAir);
         }
     }
 }

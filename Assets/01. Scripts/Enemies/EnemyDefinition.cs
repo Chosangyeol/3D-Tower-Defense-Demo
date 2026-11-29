@@ -17,6 +17,12 @@ namespace TowerDefense.Enemies
         [SerializeField, Min(0.1f)] private float moveSpeed = 3f;
         [SerializeField, Min(1f)] private float maxHealth = 50f;
 
+        [Header("비행")]
+        [Tooltip("켜면 지형과 설치물을 넘어 기지로 곧장 날아와 기지만 공격한다. 공중을 공격하는 타워와 마법만 통한다")]
+        [SerializeField] private bool flying;
+        [Tooltip("지면에서 이만큼 위로 난다")]
+        [SerializeField, Min(0f)] private float flightHeight = 3.5f;
+
         [Header("기지 공격")]
         [FormerlySerializedAs("baseDamage")]
         [Tooltip("기지를 한 번 공격할 때의 피해")]
@@ -33,6 +39,8 @@ namespace TowerDefense.Enemies
         [SerializeField] private ResourceAmount[] reward = new ResourceAmount[0];
 
         public Enemy Prefab => prefab;
+        public bool Flying => flying;
+        public float FlightHeight => flightHeight;
         public float MoveSpeed => moveSpeed;
         public float MaxHealth => maxHealth;
         public int AttackDamage => attackDamage;

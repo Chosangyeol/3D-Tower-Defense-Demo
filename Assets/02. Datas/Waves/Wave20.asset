@@ -19,6 +19,11 @@ MonoBehaviour:
     interval: 0.7
     entrance: "\uBD81"
     withPrevious: 0
+  - enemy: {fileID: 11400000, guid: 5ff6a550528674b45b9a7b55d731adee, type: 2}
+    count: 9
+    interval: 0.75
+    entrance: "\uB3D9"
+    withPrevious: 1
   - enemy: {fileID: 11400000, guid: dd4b9787204602b4e972a1c3bfe2bb0b, type: 2}
     count: 6
     interval: 0.6

@@ -22,7 +22,8 @@ namespace TowerDefense.Enemies
         {
             Spawn, // 다음 웨이브에 적이 나오지 않는 곳
             Route, // 다음 웨이브의 적이 지날 길
-            Break  // 그 길에서 부수고 지나갈 설치물
+            Break, // 그 길에서 부수고 지나갈 설치물
+            Flight // 다음 웨이브의 비행하는 적이 지날 직선
         }
 
         private static readonly int MarkCount = System.Enum.GetValues(typeof(Mark)).Length;
@@ -41,9 +42,13 @@ namespace TowerDefense.Enemies
         [SerializeField] private Material spawnMaterial;
         [SerializeField] private Material routeMaterial;
         [SerializeField] private Material breakMaterial;
+        [SerializeField] private Material flightMaterial;
+        [Tooltip("비행 경로의 점 크기 (칸에 대한 비율)")]
+        [SerializeField, Range(0.05f, 1f)] private float flightFill = 0.25f;
 
         private readonly List<SpawnPoint> spawns = new List<SpawnPoint>();
         private readonly List<SpawnPoint> shown = new List<SpawnPoint>();
+        private readonly List<SpawnPoint> shownFlying = new List<SpawnPoint>();
         private FlowField field;
         // 기지를 놓기 전에 자리를 확인할 때 쓴다
         private FlowField probe;
@@ -139,17 +144,31 @@ namespace TowerDefense.Enemies
             return route;
         }
 
-        /// <summary>그곳들에서 나온 적이 지날 길을 표시한다. 나머지 나오는 곳은 칸만 표시한다.</summary>
-        public void ShowRoutes(IReadOnlyList<SpawnPoint> next)
+        /// <summary>
+        /// 그곳들에서 나온 적이 지날 길을 표시한다. flying의 곳에서는 기지까지의 직선도 표시한다.
+        /// 나머지 나오는 곳은 칸만 표시한다.
+        /// </summary>
+        public void ShowRoutes(IReadOnlyList<SpawnPoint> next, IReadOnlyList<SpawnPoint> flying)
         {
-            bool same = shown.Count == next.Count && shownVersion == grid.Version;
-            for (int i = 0; same && i < next.Count; i++) same = shown[i] == next[i];
-            if (same) return;
+            if (shownVersion == grid.Version && Matches(shown, next) && Matches(shownFlying, flying)) return;
 
             shown.Clear();
             shown.AddRange(next);
+            shownFlying.Clear();
+            shownFlying.AddRange(flying);
             shownVersion = grid.Version;
             DrawMarks();
+        }
+
+        private static bool Matches(List<SpawnPoint> a, IReadOnlyList<SpawnPoint> b)
+        {
+            if (a.Count != b.Count) return false;
+
+            for (int i = 0; i < a.Count; i++)
+            {
+                if (a[i] != b[i]) return false;
+            }
+            return true;
         }
 
         private void Awake()
@@ -168,7 +187,7 @@ namespace TowerDefense.Enemies
 
             var meshRenderer = GetComponent<MeshRenderer>();
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            meshRenderer.sharedMaterials = new[] { spawnMaterial, routeMaterial, breakMaterial };
+            meshRenderer.sharedMaterials = new[] { spawnMaterial, routeMaterial, breakMaterial, flightMaterial };
             mesh = new Mesh { name = "EnemyRoutes" };
             GetComponent<MeshFilter>().sharedMesh = mesh;
         }
@@ -222,15 +241,33 @@ namespace TowerDefense.Enemies
                 // 부술 칸은 설치물 위에 보이도록 띄운다
                 float lift = mark.Value == Mark.Break ? 2.4f : heightOffset;
                 float fill = spawnCells.Contains(mark.Key) || mark.Value == Mark.Break ? tileFill : routeFill;
+                AddTile(grid.CellToWorld(mark.Key) + Vector3.up * lift, fill, triangles[(int)mark.Value]);
+            }
+            if (HasBase)
+            {
+                foreach (SpawnPoint spawn in shownFlying) AddFlight(spawn.Position, triangles[(int)Mark.Flight]);
+            }
+
+            void AddTile(Vector3 center, float fill, List<int> target)
+            {
                 float half = grid.CellSize * fill * 0.5f;
-                Vector3 center = grid.CellToWorld(mark.Key) + Vector3.up * lift;
                 int v = vertices.Count;
                 vertices.Add(transform.InverseTransformPoint(center + new Vector3(-half, 0f, -half)));
                 vertices.Add(transform.InverseTransformPoint(center + new Vector3(-half, 0f, half)));
                 vertices.Add(transform.InverseTransformPoint(center + new Vector3(half, 0f, half)));
                 vertices.Add(transform.InverseTransformPoint(center + new Vector3(half, 0f, -half)));
                 for (int n = 0; n < 4; n++) normals.Add(Vector3.up);
-                triangles[(int)mark.Value].AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3 });
+                target.AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3 });
+            }
+
+            // 지상의 길 위에 겹쳐도 보이게 조금 더 높이, 일정한 간격의 점으로 그린다
+            void AddFlight(Vector3 from, List<int> target)
+            {
+                float length = Vector3.Distance(from, Goal);
+                for (float d = grid.CellSize; d < length - grid.CellSize * 0.5f; d += grid.CellSize)
+                {
+                    AddTile(Vector3.Lerp(from, Goal, d / length) + Vector3.up * (heightOffset + 0.03f), flightFill, target);
+                }
             }
 
             mesh.Clear();

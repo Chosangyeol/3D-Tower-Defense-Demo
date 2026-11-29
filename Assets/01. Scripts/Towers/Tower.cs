@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TowerDefense.Towers
 {
     /// <summary>
-    /// 설치된 타워. 사거리 안에서 앞선 적을 골라 타워 데이터의 공격 방식으로 공격한다.
+    /// 설치된 타워. 사거리 안에서 공격할 수 있는(지상·공중) 앞선 적을 골라 타워 데이터의 공격 방식으로 공격한다.
     /// 배치·전투 모드와 관계없이 동작한다. 적의 능력으로 잠시 멈출 수 있다.
     /// </summary>
     public class Tower : Structure
@@ -43,7 +43,8 @@ namespace TowerDefense.Towers
             if (Definition == null) return "";
 
             TowerStats stats = Stats;
-            string text = $"사거리 {stats.Range:0.##} · 공격 간격 {stats.FireInterval:0.##}초";
+            string targetKind = stats.TargetsGround && stats.TargetsAir ? "지상·공중" : stats.TargetsAir ? "공중" : "지상";
+            string text = $"대상 {targetKind} · 사거리 {stats.Range:0.##} · 공격 간격 {stats.FireInterval:0.##}초";
             if (stats.Damage > 0f) text += $" · 공격력 {stats.Damage:0.##}";
             if (stats.ExtraTargets > 0) text += $" · 추가 대상 {stats.ExtraTargets}";
             if (stats.SplashRadius > 0f) text += $" · 폭발 반경 {stats.SplashRadius:0.##}";
@@ -134,7 +135,7 @@ namespace TowerDefense.Towers
 
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (!enemy.IsAlive) continue;
+                if (!enemy.IsAlive || !(enemy.IsFlying ? Definition.TargetsAir : Definition.TargetsGround)) continue;
 
                 // 사거리 원과 같게 수평 거리만 본다
                 Vector3 offset = enemy.transform.position - transform.position;

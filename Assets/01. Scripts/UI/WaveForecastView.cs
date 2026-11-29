@@ -9,8 +9,8 @@ using UnityEngine.Serialization;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 웨이브 예고. 준비 시간에 다음 웨이브의 적이 지날 길을 보여주고(설치하면 바로 바뀐다),
-    /// 나오는 곳 위에 적의 종류와 수를 보여준다. 정식 UI가 생기면 교체한다.
+    /// 프로토타입용 임시 웨이브 예고. 준비 시간에 다음 웨이브의 적이 지날 길과 비행 경로를 보여주고
+    /// (설치하면 바로 바뀐다), 나오는 곳 위에 적의 종류와 수를 보여준다. 정식 UI가 생기면 교체한다.
     /// </summary>
     public class WaveForecastView : MonoBehaviour
     {
@@ -34,6 +34,7 @@ namespace TowerDefense.UI
 
         private List<SpawnForecast> forecast = new List<SpawnForecast>();
         private readonly List<SpawnPoint> next = new List<SpawnPoint>();
+        private readonly List<SpawnPoint> nextFlying = new List<SpawnPoint>();
         private bool stale = true;
         private int shownWave;
         private bool shownPreparing;
@@ -70,7 +71,7 @@ namespace TowerDefense.UI
         {
             Refresh();
             // 설치하거나 제거하면 길이 바뀐다
-            navigation.ShowRoutes(next);
+            navigation.ShowRoutes(next, nextFlying);
         }
 
         // 효과가 바뀌면 적의 수가 달라질 수 있다
@@ -88,7 +89,12 @@ namespace TowerDefense.UI
             shownPreparing = waveSpawner.IsPreparing;
             forecast = shownPreparing ? waveSpawner.GetNextWaveForecast() : new List<SpawnForecast>();
             next.Clear();
-            foreach (SpawnForecast entrance in forecast) next.Add(entrance.Spawn);
+            nextFlying.Clear();
+            foreach (SpawnForecast entrance in forecast)
+            {
+                if (entrance.HasGround) next.Add(entrance.Spawn);
+                if (entrance.HasFlying) nextFlying.Add(entrance.Spawn);
+            }
         }
 
         private void OnGUI()

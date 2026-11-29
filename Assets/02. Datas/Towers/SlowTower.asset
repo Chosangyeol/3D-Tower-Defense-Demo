@@ -28,6 +28,9 @@ MonoBehaviour:
   damage: 0
   fireInterval: 3
   projectileSpeed: 1
+  targetsGround: 1
+  targetsAir: 0
+  extraTargets: 0
   splashRadius: 0
   slowRatio: 0.5
   slowSeconds: 1.5

@@ -30,6 +30,8 @@ namespace TowerDefense.Waves
         public IReadOnlyList<Entry> Entries => entries;
 
         public bool HasBoss => entries.Exists(entry => entry.Enemy.IsBoss);
+        public bool HasGround => entries.Exists(entry => !entry.Enemy.Flying);
+        public bool HasFlying => entries.Exists(entry => entry.Enemy.Flying);
 
         public void Add(EnemyDefinition enemy, int count)
         {
