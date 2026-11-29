@@ -16,23 +16,23 @@ MonoBehaviour:
   time: 1350
   groups:
   - enemy: {fileID: 11400000, guid: 695226d8cb9e1d9408c77b0d8aac0f04, type: 2}
-    count: 18
-    interval: 1
+    count: 49
+    interval: 0.4
     entrance: "\uBD81"
     withPrevious: 0
   - enemy: {fileID: 11400000, guid: dd4b9787204602b4e972a1c3bfe2bb0b, type: 2}
-    count: 12
-    interval: 1.2
+    count: 32
+    interval: 0.48
     entrance: "\uB3D9"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 6f17dc790334790439bb2252ef462795, type: 2}
-    count: 8
-    interval: 2.2
+    count: 22
+    interval: 0.88
     entrance: "\uB0A8"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 5ff6a550528674b45b9a7b55d731adee, type: 2}
-    count: 12
-    interval: 1.4
+    count: 32
+    interval: 0.56
     entrance: "\uB0A8"
     withPrevious: 1
   clearReward:

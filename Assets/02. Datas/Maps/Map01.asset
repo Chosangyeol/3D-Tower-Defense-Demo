@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Game.StageDefinition
   displayName: "\uB9F5 1"
   baseHealth: 100
-  baseAreaSize: 16
+  baseAreaSize: 24
   basePowerSupply: 20
   basePowerRange: 7
   food: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
@@ -113,16 +113,17 @@ MonoBehaviour:
     maxSize: 12
   nodes:
   - node: {fileID: 11400000, guid: 79a0f89eca4471a47a94b7c3785b37b8, type: 2}
-    count: 12
-    nearCount: 6
+    count: 40
+    nearCount: 10
   - node: {fileID: 11400000, guid: cc08d5ce777c68945a854bc6835317f8, type: 2}
-    count: 8
-    nearCount: 4
+    count: 24
+    nearCount: 6
   - node: {fileID: 11400000, guid: daf3765bbd708b54ab74a474946f88e7, type: 2}
-    count: 4
+    count: 10
     nearCount: 0
-  nearRadius: 12
+  nearRadius: 16
   spawnMargin: 1
+  raidSpawnWidth: 20
   spawns:
   - name: "\uBD81"
     side: 0

@@ -10,7 +10,7 @@ namespace TowerDefense.UI
 {
     /// <summary>
     /// 프로토타입용 임시 습격 예고. 상시 습격의 적이 지날 길을 바닥에 보여주고(설치하면 바로 바뀐다),
-    /// 대습격을 알리는 동안에는 그 적의 길과, 나오는 가장자리 위에 적의 종류와 수를 보여준다.
+    /// 대습격을 알리는 동안에는 그 적의 길과, 몰려나오는 구간 위에 적의 종류와 수를 보여준다.
     /// 정식 UI가 생기면 교체한다.
     /// </summary>
     public class RaidForecastView : MonoBehaviour
@@ -34,7 +34,9 @@ namespace TowerDefense.UI
         [SerializeField] private Camera viewCamera;
         [Tooltip("탑뷰에서 글자가 왼쪽 위의 안내와 그 아래의 버튼을 가리지 않게 피한다")]
         [SerializeField] private JobPanel jobPanel;
-        [Tooltip("나오는 가장자리의 가운데에서 이만큼 위에 글자를 띄운다")]
+        [Tooltip("글자가 미니맵을 가리지 않게 피한다")]
+        [SerializeField] private Minimap minimap;
+        [Tooltip("나오는 구간의 가운데에서 이만큼 위에 글자를 띄운다")]
         [SerializeField, Min(0f)] private float height = 2.5f;
 
         private List<SpawnForecast> forecast = new List<SpawnForecast>();
@@ -96,7 +98,7 @@ namespace TowerDefense.UI
 
             stale = false;
             shown = state;
-            forecast = spawner.GetForecast(raid);
+            forecast = spawner.GetForecast(number);
             routes.Clear();
             foreach (SpawnPoint spawn in spawns)
             {
@@ -168,7 +170,13 @@ namespace TowerDefense.UI
             if (screen.z <= 0f) return false;
 
             area = new Rect(screen.x - width * 0.5f, Screen.height - screen.y - LabelHeight, width, LabelHeight);
-            if (modeController.CurrentMode != GameMode.Build) return area.Overlaps(new Rect(0f, 0f, Screen.width, Screen.height));
+            Rect map = minimap.GetRect();
+            if (modeController.CurrentMode != GameMode.Build)
+            {
+                bool onScreen = area.Overlaps(new Rect(0f, 0f, Screen.width, Screen.height));
+                if (area.Overlaps(map)) area.x = map.x - width - Margin;
+                return onScreen;
+            }
 
             area.x = Mathf.Clamp(area.x, Margin, Screen.width - width - Margin);
             area.y = Mathf.Clamp(area.y, Margin, Screen.height - LabelHeight - Margin);
@@ -176,6 +184,7 @@ namespace TowerDefense.UI
             if (area.Overlaps(hud)) area.y = hud.yMax;
             var banner = new Rect((Screen.width - BannerWidth) * 0.5f, 0f, BannerWidth, BannerBottom);
             if (area.Overlaps(banner)) area.y = banner.yMax;
+            if (area.Overlaps(map)) area.x = map.x - width - Margin;
             return true;
         }
     }

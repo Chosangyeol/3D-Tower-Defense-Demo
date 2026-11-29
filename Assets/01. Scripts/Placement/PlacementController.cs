@@ -34,6 +34,7 @@ namespace TowerDefense.Placement
         [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private JobPanel jobPanel;
         [SerializeField] private BaseSelector baseSelector;
+        [SerializeField] private Minimap minimap;
 
         private static readonly BuildCategory[] Categories =
             { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Special };
@@ -221,6 +222,7 @@ namespace TowerDefense.Placement
             if (window.IsPointerOver(pointer)) return window;
             if (bar.IsPointerOver(pointer)) return bar;
             if (jobPanel.IsPointerOver(pointer)) return jobPanel;
+            if (minimap.IsPointerOver(pointer)) return minimap;
             return researchButton.IsPointerOver(pointer) ? (IMapOverlay)researchButton : null;
         }
 

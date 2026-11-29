@@ -16,43 +16,43 @@ MonoBehaviour:
   time: 2700
   groups:
   - enemy: {fileID: 11400000, guid: 695226d8cb9e1d9408c77b0d8aac0f04, type: 2}
-    count: 40
-    interval: 0.7
+    count: 107
+    interval: 0.28
     entrance: "\uBD81"
     withPrevious: 0
   - enemy: {fileID: 11400000, guid: 6f17dc790334790439bb2252ef462795, type: 2}
-    count: 12
-    interval: 2.2
+    count: 32
+    interval: 0.88
     entrance: "\uBD81"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 695226d8cb9e1d9408c77b0d8aac0f04, type: 2}
-    count: 20
-    interval: 1.2
+    count: 54
+    interval: 0.48
     entrance: "\uB3D9"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: dd4b9787204602b4e972a1c3bfe2bb0b, type: 2}
-    count: 20
-    interval: 1
+    count: 54
+    interval: 0.4
     entrance: "\uB3D9"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: dd4b9787204602b4e972a1c3bfe2bb0b, type: 2}
-    count: 15
-    interval: 1.2
+    count: 40
+    interval: 0.48
     entrance: "\uB0A8"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 6f17dc790334790439bb2252ef462795, type: 2}
-    count: 8
-    interval: 3
+    count: 22
+    interval: 1.2
     entrance: "\uB0A8"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 5ff6a550528674b45b9a7b55d731adee, type: 2}
-    count: 29
-    interval: 0.9
+    count: 78
+    interval: 0.36
     entrance: "\uC11C"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 695226d8cb9e1d9408c77b0d8aac0f04, type: 2}
-    count: 5
-    interval: 3
+    count: 13
+    interval: 1.2
     entrance: "\uC11C"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 838dd1dedc8980f4db797e86a86f3ee2, type: 2}

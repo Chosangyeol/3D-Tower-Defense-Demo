@@ -40,6 +40,8 @@ namespace TowerDefense.Enemies
         private class FieldEntry
         {
             public FlowField Field;
+            // 계산할 때의 칸 상태와 길의 상태
+            public int Cells = -1;
             public int Revision = -1;
         }
 
@@ -73,9 +75,14 @@ namespace TowerDefense.Enemies
         private int cellsVersion = -1;
         // 길을 다시 계산해야 할 때마다 늘어난다
         private int revision;
+        // 체력만 달라진 길을 다시 계산한 프레임, 그리고 지금까지 계산한 횟수
+        private int refreshedFrame = -1;
+        private int computes;
         private float healthSum;
         private float nextHealthCheck;
-        private int shownRevision = -1;
+        private (int revision, int computes) shownState = (-1, -1);
+        // 마지막으로 확인한 기지 자리. 같은 칸을 가리키는 동안 다시 계산하지 않는다
+        private (Vector2Int cell, int cells, bool result) checkedBase = (default, -1, false);
         // 기지를 놓기 전에 자리를 확인할 때 쓴다
         private FlowField probe;
         private EnemyCrowd crowd;
@@ -107,13 +114,17 @@ namespace TowerDefense.Enemies
             if (HasBase || !BaseArea.Contains(cell) || !grid.IsFree(cell)) return false;
 
             RefreshCells();
+            if (checkedBase.cells == cellsVersion && checkedBase.cell == cell) return checkedBase.result;
+
             // 부수지 않는 길이 있으면 반드시 그 길을 고르도록 부수는 수고를 아주 크게 친다
             probe.Compute(cell, GetBreakHealth, 1000000f, GetLength);
+            bool open = true;
             foreach (SpawnPoint spawn in spawns)
             {
-                if (!probe.IsOpen(spawn.Cell)) return false;
+                open &= probe.IsOpen(spawn.Cell);
             }
-            return true;
+            checkedBase = (cell, cellsVersion, open);
+            return open;
         }
 
         public bool TryPlaceBase(Vector2Int cell)
@@ -129,6 +140,8 @@ namespace TowerDefense.Enemies
         /// <summary>
         /// 그 종류의 적이 따르는, 지금의 설치물을 반영한 길. 빠르고 약한 적일수록 멀리 돌아가고,
         /// 느리고 강한 적일수록 부수고 지나간다. 기지를 놓기 전에는 길이 없다.
+        /// 설치물이 놓이거나 치워지면 바로 다시 계산하고, 설치물의 체력만 달라진 경우에는 여러 길의 계산이
+        /// 한 프레임에 몰리지 않게 프레임마다 하나씩 다시 계산한다.
         /// </summary>
         public FlowField GetField(EnemyDefinition enemy)
         {
@@ -139,11 +152,18 @@ namespace TowerDefense.Enemies
                 entry = new FieldEntry { Field = new FlowField(grid.Width, grid.Height) };
                 fields.Add(weight, entry);
             }
-            if (HasBase && entry.Revision != revision)
+            if (!HasBase || entry.Revision == revision) return entry.Field;
+
+            if (entry.Cells == cellsVersion)
             {
-                entry.Revision = revision;
-                entry.Field.Compute(BaseCell, GetBreakHealth, weight, GetLength);
+                if (refreshedFrame == Time.frameCount) return entry.Field;
+
+                refreshedFrame = Time.frameCount;
             }
+            entry.Cells = cellsVersion;
+            entry.Revision = revision;
+            entry.Field.Compute(BaseCell, GetBreakHealth, weight, GetLength);
+            computes++;
             return entry.Field;
         }
 
@@ -153,6 +173,36 @@ namespace TowerDefense.Enemies
             if (spawns.Count == 0) return null;
 
             return spawns[Mathf.Max(setup.Map.FindSpawn(spawnName), 0)];
+        }
+
+        /// <summary>
+        /// 그 가장자리에서 width칸 길이의 구간을 무작위로 골라, 나오는 곳을 만든다. width가 0이거나 가장자리보다
+        /// 길면 가장자리 전체를 그대로 돌려준다.
+        /// </summary>
+        public SpawnPoint CreateSegment(SpawnPoint spawn, int width)
+        {
+            bool horizontal = spawn.Side == MapSide.North || spawn.Side == MapSide.South;
+            int first = int.MaxValue;
+            int last = int.MinValue;
+            foreach (Vector2Int cell in spawn.Cells)
+            {
+                int along = horizontal ? cell.x : cell.y;
+                first = Mathf.Min(first, along);
+                last = Mathf.Max(last, along);
+            }
+            if (width <= 0 || width >= last - first + 1) return spawn;
+
+            int start = UnityEngine.Random.Range(first, last - width + 2);
+            var cells = new List<Vector2Int>();
+            foreach (Vector2Int cell in spawn.Cells)
+            {
+                int along = horizontal ? cell.x : cell.y;
+                if (along >= start && along < start + width) cells.Add(cell);
+            }
+            Vector2Int center = spawn.Cell;
+            if (horizontal) center.x = start + width / 2;
+            else center.y = start + width / 2;
+            return new SpawnPoint(spawn.Name, spawn.Side, cells, center, grid.CellToWorld(center), true);
         }
 
         /// <summary>그 가장자리에서 적이 나올 위치를 무작위로 고른다.</summary>
@@ -324,11 +374,12 @@ namespace TowerDefense.Enemies
         public void ShowRoutes(IReadOnlyList<RouteRequest> routes)
         {
             RefreshCells();
-            if (shownRevision == revision && Matches(routes)) return;
+            if (shownState == (revision, computes) && Matches(routes)) return;
 
             shown.Clear();
             shown.AddRange(routes);
-            shownRevision = revision;
+            // 그리면서 길을 계산했으면 다음에 다시 그려, 아직 계산하지 못했던 길까지 반영한다
+            shownState = (revision, computes);
             DrawMarks();
         }
 
@@ -374,7 +425,7 @@ namespace TowerDefense.Enemies
             {
                 List<Vector2Int> cells = MapLayout.GetSideCells(data.side, grid.Width, grid.Height, band);
                 Vector2Int center = MapLayout.GetSideCenter(data.side, grid.Width, grid.Height);
-                spawns.Add(new SpawnPoint(data.name, cells, center, grid.CellToWorld(center)));
+                spawns.Add(new SpawnPoint(data.name, data.side, cells, center, grid.CellToWorld(center)));
             }
             if (spawns.Count == 0) Debug.LogError("맵에 적이 나오는 곳이 없습니다.", this);
         }
@@ -519,11 +570,14 @@ namespace TowerDefense.Enemies
         {
             var marks = new Dictionary<Vector2Int, Mark>();
             var drawn = new HashSet<SpawnPoint>();
+            // 대습격이 몰려나오는 구간은 점이 아니라 칸을 채워 눈에 띄게 한다
+            var segments = new HashSet<Vector2Int>();
             foreach (RouteRequest request in shown)
             {
                 // 같은 가장자리는 한 번만 표시한다
                 if (drawn.Add(request.Spawn))
                 {
+                    if (request.Spawn.IsSegment) segments.UnionWith(request.Spawn.Cells);
                     foreach (Vector2Int cell in request.Spawn.Cells)
                     {
                         if (!marks.ContainsKey(cell)) marks[cell] = Mark.Spawn;
@@ -556,7 +610,7 @@ namespace TowerDefense.Enemies
                 }
                 else if (mark.Value == Mark.Spawn)
                 {
-                    fill = flightFill;
+                    fill = segments.Contains(mark.Key) ? tileFill : flightFill;
                 }
                 AddTile(grid.CellToWorld(mark.Key) + Vector3.up * lift, fill, triangles[(int)mark.Value]);
             }

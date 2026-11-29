@@ -112,6 +112,9 @@ namespace TowerDefense.Game
         [Header("적이 나오는 곳")]
         [Tooltip("가장자리에서 이 칸 수만큼의 띠에서 적이 나온다. 그 띠에는 지형과 노드가 없고 지을 수 없다")]
         [SerializeField, Min(1)] private int spawnMargin = 1;
+        [Tooltip("대습격의 적은 가장자리에서 이 칸 수만큼의 구간에서 몰려나온다. 구간은 대습격과 가장자리마다 "
+                 + "무작위다. 0이면 가장자리 전체")]
+        [SerializeField, Min(0)] private int raidSpawnWidth = 20;
         [Tooltip("첫 번째가 기본")]
         [SerializeField] private SpawnData[] spawns = new SpawnData[0];
 
@@ -144,6 +147,7 @@ namespace TowerDefense.Game
         public IReadOnlyList<NodePlacement> Nodes => nodes;
         public int NearRadius => nearRadius;
         public int SpawnMargin => spawnMargin;
+        public int RaidSpawnWidth => raidSpawnWidth;
         public float RepairCostRate => repairCostRate;
         public IReadOnlyList<SpawnData> Spawns => spawns;
         public int BreakAttackers => breakAttackers;

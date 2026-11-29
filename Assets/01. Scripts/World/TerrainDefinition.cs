@@ -20,11 +20,14 @@ namespace TowerDefense.World
         [SerializeField] private bool blocksMagic;
         [Tooltip("모형의 높이를 칸마다 이 비율 안에서 다르게 한다")]
         [SerializeField, Range(0f, 0.5f)] private float heightVariation;
+        [Tooltip("미니맵에 칠하는 색")]
+        [SerializeField] private Color mapColor = Color.gray;
 
         public TerrainBlock Prefab => prefab;
         public bool Passable => passable;
         public float Speed => speed;
         public bool BlocksMagic => blocksMagic;
         public float HeightVariation => heightVariation;
+        public Color MapColor => mapColor;
     }
 }

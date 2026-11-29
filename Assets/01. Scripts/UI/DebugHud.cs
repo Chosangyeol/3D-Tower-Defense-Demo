@@ -264,7 +264,7 @@ namespace TowerDefense.UI
 
             bool build = modeController.CurrentMode == GameMode.Build;
             string text = build
-                ? "[배치 모드]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\nZ/X/V: 건물 분류 · 1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소·접기\n설치물 클릭: 선택 · U: 연구 · J: 일자리 · Tab: 전투 모드\nF: 2배속 · Space: 일시정지"
+                ? "[배치 모드]\nWASD/화면 가장자리/미니맵: 이동 · 휠: 줌 · Q/E: 회전\nZ/X/V: 건물 분류 · 1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소·접기\n설치물 클릭: 선택 · U: 연구 · J: 일자리 · Tab: 전투 모드\nF: 2배속 · Space: 일시정지"
                 : "[전투 모드]\nWASD: 이동 · Shift: 달리기 · Space: 점프 · 마우스: 시점\n좌클릭: 마법 · E: 채집 · Tab: 배치 모드";
 
             if (baseSelector.IsSelecting)

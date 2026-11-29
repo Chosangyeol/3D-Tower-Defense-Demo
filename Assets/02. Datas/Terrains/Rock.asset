@@ -18,3 +18,4 @@ MonoBehaviour:
   speed: 1
   blocksMagic: 1
   heightVariation: 0.15
+  mapColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}

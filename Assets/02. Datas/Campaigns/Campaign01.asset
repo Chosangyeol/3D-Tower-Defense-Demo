@@ -15,8 +15,8 @@ MonoBehaviour:
   displayName: "\uAE30\uBCF8 \uC9C4\uD589"
   graceSeconds: 180
   warningSeconds: 60
-  startInterval: 6
-  endInterval: 1
+  startInterval: 3
+  endInterval: 0.4
   rampEndTime: 2700
   directions:
   - time: 0
@@ -43,7 +43,7 @@ MonoBehaviour:
   healthPerMinute: 0.03
   attackPerMinute: 0.007
   rewardPerMinute: 0.013
-  killRewardScale: 0.6
+  killRewardScale: 0.25
   raids:
   - {fileID: 11400000, guid: 15166b9b0de220843bea87d57ae015e6, type: 2}
   - {fileID: 11400000, guid: 2f0c1ca92a9a1c5498c864cd525501da, type: 2}

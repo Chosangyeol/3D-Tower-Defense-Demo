@@ -16,28 +16,28 @@ MonoBehaviour:
   time: 1800
   groups:
   - enemy: {fileID: 11400000, guid: 695226d8cb9e1d9408c77b0d8aac0f04, type: 2}
-    count: 20
-    interval: 1
+    count: 55
+    interval: 0.4
     entrance: "\uBD81"
     withPrevious: 0
   - enemy: {fileID: 11400000, guid: 695226d8cb9e1d9408c77b0d8aac0f04, type: 2}
-    count: 12
-    interval: 1.4
+    count: 33
+    interval: 0.56
     entrance: "\uB3D9"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 6f17dc790334790439bb2252ef462795, type: 2}
-    count: 8
-    interval: 2.2
+    count: 22
+    interval: 0.88
     entrance: "\uB3D9"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: dd4b9787204602b4e972a1c3bfe2bb0b, type: 2}
-    count: 15
-    interval: 1
+    count: 41
+    interval: 0.4
     entrance: "\uB0A8"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: 5ff6a550528674b45b9a7b55d731adee, type: 2}
-    count: 14
-    interval: 1.3
+    count: 39
+    interval: 0.52
     entrance: "\uC11C"
     withPrevious: 1
   - enemy: {fileID: 11400000, guid: f640529aa3fe0964995ad16868555d0a, type: 2}

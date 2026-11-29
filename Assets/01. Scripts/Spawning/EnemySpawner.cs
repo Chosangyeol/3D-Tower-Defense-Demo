@@ -50,6 +50,9 @@ namespace TowerDefense.Spawning
         private readonly List<Raid> raids = new List<Raid>();
         // 나온 적이 속한 대습격. 상시 습격의 적은 없다
         private readonly Dictionary<Enemy, Raid> members = new Dictionary<Enemy, Raid>();
+        // 대습격(번호)과 가장자리마다 정한, 적이 몰려나오는 구간. 처음 물어볼 때 정해 판 동안 유지한다
+        private readonly Dictionary<(int raid, SpawnPoint side), SpawnPoint> segments
+            = new Dictionary<(int, SpawnPoint), SpawnPoint>();
         // 상시 습격에서 다음 적까지 쌓인 양
         private float ambient;
         private bool won;
@@ -112,26 +115,40 @@ namespace TowerDefense.Spawning
         }
 
         /// <summary>
-        /// 그 대습격에서 적이 나올 곳과 수. 효과를 적용한 수이고 소환되는 부하는 포함하지 않는다. 순서는 맵 데이터를 따른다.
+        /// 그 대습격에서 적이 나올 구간과 수. 효과를 적용한 수이고 소환되는 부하는 포함하지 않는다.
+        /// 순서는 맵 데이터를 따른다.
         /// </summary>
-        public List<SpawnForecast> GetForecast(RaidDefinition raid)
+        /// <param name="number">1부터 센 번호. 없는 번호면 빈 목록</param>
+        public List<SpawnForecast> GetForecast(int number)
         {
             var result = new List<SpawnForecast>();
+            RaidDefinition raid = number >= 1 && number <= RaidCount ? Campaign.Raids[number - 1] : null;
             if (raid == null) return result;
 
             foreach (SpawnPoint spawn in navigation.Spawns)
             {
-                var forecast = new SpawnForecast(spawn);
+                SpawnForecast forecast = null;
                 foreach (SpawnGroup group in raid.Groups)
                 {
-                    if (group.enemy != null && navigation.Find(group.entrance) == spawn)
-                    {
-                        forecast.Add(group.enemy, GetCount(group));
-                    }
+                    if (group.enemy == null || navigation.Find(group.entrance) != spawn) continue;
+
+                    // 적이 나오지 않는 가장자리에는 구간을 정하지 않는다
+                    forecast ??= new SpawnForecast(GetRaidSpawn(number, spawn));
+                    forecast.Add(group.enemy, GetCount(group));
                 }
-                if (forecast.Entries.Count > 0) result.Add(forecast);
+                if (forecast != null) result.Add(forecast);
             }
             return result;
+        }
+
+        /// <summary>그 대습격의 적이 그 가장자리에서 몰려나오는 구간.</summary>
+        public SpawnPoint GetRaidSpawn(int number, SpawnPoint side)
+        {
+            if (segments.TryGetValue((number, side), out SpawnPoint segment)) return segment;
+
+            segment = navigation.CreateSegment(side, setup.Map.RaidSpawnWidth);
+            segments.Add((number, side), segment);
+            return segment;
         }
 
         /// <summary>그 시각의 상시 습격에서 적이 나오는 곳.</summary>
@@ -294,7 +311,8 @@ namespace TowerDefense.Spawning
                 {
                     lane.Remaining--;
                     lane.Delay += lane.Group.interval;
-                    SpawnAt(lane.Group.enemy, navigation.Find(lane.Group.entrance), raid);
+                    SpawnPoint side = navigation.Find(lane.Group.entrance);
+                    SpawnAt(lane.Group.enemy, GetRaidSpawn(raid.Number, side), raid);
                 }
                 running |= lane.Remaining > 0 || lane.Delay > 0f;
                 carried = Mathf.Max(carried, lane.Delay);

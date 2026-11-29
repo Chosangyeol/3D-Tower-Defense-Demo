@@ -148,8 +148,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce2fba28138ced747a347d384fb45fe6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Grid.BuildGrid
-  width: 40
-  height: 40
+  width: 96
+  height: 96
   cellSize: 2
 --- !u!4 &3070565
 Transform:
@@ -591,6 +591,7 @@ GameObject:
   - component: {fileID: 265141026}
   - component: {fileID: 265141027}
   - component: {fileID: 265141028}
+  - component: {fileID: 265141029}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -985,6 +986,7 @@ MonoBehaviour:
   modeController: {fileID: 265141003}
   viewCamera: {fileID: 1602437872}
   jobPanel: {fileID: 265141028}
+  minimap: {fileID: 265141029}
   height: 2.5
 --- !u!114 &265141026
 MonoBehaviour:
@@ -1042,6 +1044,31 @@ MonoBehaviour:
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
   baseSelector: {fileID: 265141027}
+--- !u!114 &265141029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfba7dd6d9b6dba49bbc77b6d463c36c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.Minimap
+  input: {fileID: 265141008}
+  modeController: {fileID: 265141003}
+  grid: {fileID: 3070564}
+  terrain: {fileID: 1139177282}
+  generator: {fileID: 1139177281}
+  navigation: {fileID: 868717938}
+  spawner: {fileID: 640471811}
+  registry: {fileID: 288478771}
+  cameraRig: {fileID: 405721701}
+  viewCamera: {fileID: 1602437872}
+  player: {fileID: 1216316828}
+  researchPanel: {fileID: 265141013}
+  constraintPanel: {fileID: 265141015}
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0
@@ -1120,6 +1147,7 @@ MonoBehaviour:
   constraintPanel: {fileID: 265141015}
   jobPanel: {fileID: 265141028}
   baseSelector: {fileID: 265141027}
+  minimap: {fileID: 265141029}
 --- !u!4 &288478767
 Transform:
   m_ObjectHideFlags: 0
@@ -1238,14 +1266,14 @@ MonoBehaviour:
   input: {fileID: 265141008}
   modeController: {fileID: 265141003}
   cameraTransform: {fileID: 779079866}
-  panSpeed: 18
+  panSpeed: 40
   edgeScroll: 1
   edgeSize: 12
-  panLimit: {x: 40, y: 40}
-  distance: 40
+  panLimit: {x: 96, y: 96}
+  distance: 45
   minDistance: 12
-  maxDistance: 75
-  zoomStep: 3
+  maxDistance: 150
+  zoomStep: 6
   pitch: 60
   rotateSpeed: 90
 --- !u!4 &405721702
@@ -1843,7 +1871,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 9, y: 1, z: 9}
+  m_LocalScale: {x: 20, y: 1, z: 20}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
