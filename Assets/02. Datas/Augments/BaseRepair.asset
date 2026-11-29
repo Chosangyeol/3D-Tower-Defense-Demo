@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: BaseRepair
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Augments.AugmentDefinition
   displayName: "\uAE30\uC9C0 \uBCF4\uC218"
-  description: "\uC6E8\uC774\uBE0C\uB97C \uB9C9\uC744 \uB54C\uB9C8\uB2E4 \uAE30\uC9C0
+  description: "\uB300\uC2B5\uACA9\uC744 \uB9C9\uC744 \uB54C\uB9C8\uB2E4 \uAE30\uC9C0
     \uCCB4\uB825 10 \uD68C\uBCF5"
   tier: 1
   maxStacks: 1
+  target: {fileID: 0}
   effects:
   - {fileID: 11400000, guid: a24ad490faaffd642909d8c4d99623ac, type: 2}

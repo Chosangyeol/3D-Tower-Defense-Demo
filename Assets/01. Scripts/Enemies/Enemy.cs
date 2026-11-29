@@ -97,7 +97,7 @@ namespace TowerDefense.Enemies
         /// <summary>능력이 부하를 부를 때 호출된다. (부른 적, 부하의 데이터, 수)</summary>
         public event Action<Enemy, EnemyDefinition, int> SummonRequested;
 
-        /// <param name="stats">웨이브 배율과 효과를 적용한 수치</param>
+        /// <param name="stats">나온 시점의 배율과 효과를 적용한 수치</param>
         /// <param name="goalTarget">도착해서 공격할 대상 (기지)</param>
         /// <param name="position">출발하는 위치. 몸이 걸리지 않는 곳이어야 한다</param>
         public void Initialize(EnemyDefinition definition, EnemyStats stats, EnemyNavigation enemyNavigation,

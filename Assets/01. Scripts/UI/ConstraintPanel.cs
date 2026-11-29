@@ -2,15 +2,16 @@ using System.Collections.Generic;
 using System.Linq;
 using TowerDefense.Controls;
 using TowerDefense.Game;
-using TowerDefense.Waves;
+using TowerDefense.Spawning;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace TowerDefense.UI
 {
     /// <summary>
     /// 프로토타입용 임시 제약 선택 화면. 한 번 클리어하면 열 수 있다.
-    /// 판이 끝나면 자동으로 열리고, 첫 웨이브 전에는 제약 키로 연다. 고른 제약은 새로 시작할 때 적용된다.
+    /// 판이 끝나면 자동으로 열리고, 적이 나오기 전에는 제약 키로 연다. 고른 제약은 새로 시작할 때 적용된다.
     /// </summary>
     public class ConstraintPanel : MonoBehaviour
     {
@@ -24,7 +25,8 @@ namespace TowerDefense.UI
         [SerializeField] private GameSetup setup;
         [SerializeField] private RunConstraints constraints;
         [SerializeField] private MatchController match;
-        [SerializeField] private WaveSpawner waveSpawner;
+        [FormerlySerializedAs("waveSpawner")]
+        [SerializeField] private EnemySpawner spawner;
 
         private List<ConstraintDefinition> selected = new List<ConstraintDefinition>();
         private bool startPressed;
@@ -34,7 +36,7 @@ namespace TowerDefense.UI
         /// <summary>지금 열 수 있는지 여부.</summary>
         public bool CanOpen =>
             RunRecord.IsConstraintUnlocked(setup.Campaign)
-            && (match.Result != MatchResult.InProgress || waveSpawner.StartedWaves == 0);
+            && (match.Result != MatchResult.InProgress || spawner.Elapsed < spawner.SpawnStartTime);
 
         private IReadOnlyList<ConstraintDefinition> All => setup.Campaign.Constraints;
 
@@ -75,8 +77,8 @@ namespace TowerDefense.UI
             IsOpen = open;
             if (open) selected = RunRecord.SelectedConstraints(setup.Campaign);
 
-            // 첫 웨이브 전에 고르는 동안에는 준비 시간이 흐르거나 웨이브가 시작되지 않게 한다
-            if (match.Result == MatchResult.InProgress) waveSpawner.enabled = !open;
+            // 적이 나오기 전에 고르는 동안에는 시간표가 흐르지 않게 한다
+            if (match.Result == MatchResult.InProgress) spawner.enabled = !open;
         }
 
         /// <summary>항목의 선택 버튼 영역. GUI 좌표(왼쪽 위 기준).</summary>

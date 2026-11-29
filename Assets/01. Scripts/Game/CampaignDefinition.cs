@@ -1,51 +1,83 @@
+using System;
 using System.Collections.Generic;
 using TowerDefense.Augments;
 using TowerDefense.Data;
-using TowerDefense.Waves;
+using TowerDefense.Enemies;
+using TowerDefense.Spawning;
 using UnityEngine;
 
 namespace TowerDefense.Game
 {
-    /// <summary>한 웨이브의 강도 배율. 1이 데이터 그대로다.</summary>
-    public readonly struct WaveScale
+    /// <summary>어느 시점의 적의 강도 배율. 1이 데이터 그대로다.</summary>
+    public readonly struct EnemyScale
     {
-        public WaveScale(float count, float health, float attack, float reward)
+        public EnemyScale(float health, float attack, float reward)
         {
-            Count = count;
             Health = health;
             Attack = attack;
             Reward = reward;
         }
 
-        public float Count { get; }
         public float Health { get; }
         public float Attack { get; }
         public float Reward { get; }
     }
 
+    /// <summary>상시 습격에 새로 더해지는 방향.</summary>
+    [Serializable]
+    public class SpawnUnlock
+    {
+        [Tooltip("이 시각(초)부터")]
+        [Min(0f)] public float time;
+        [Tooltip("나오는 곳 이름")]
+        public string entrance = "";
+    }
+
+    /// <summary>상시 습격에 새로 더해지는 적.</summary>
+    [Serializable]
+    public class AmbientEnemy
+    {
+        [Tooltip("이 시각(초)부터")]
+        [Min(0f)] public float time;
+        public EnemyDefinition enemy;
+        [Tooltip("나온 것 중에서 차지하는 비중. 지금 나오는 적끼리 비교한다")]
+        [Min(0f)] public float weight = 1f;
+    }
+
     /// <summary>
-    /// 한 판의 진행: 웨이브 순서, 준비 시간, 웨이브가 갈수록 강해지는 정도, 선택할 수 있는 제약, 증강.
-    /// 마지막 웨이브를 막으면 클리어다.
+    /// 한 판의 시간표: 처음의 평화 시간, 점점 잦아지는 상시 습격, 정해진 시각의 대습격, 시간에 따라 강해지는 정도,
+    /// 선택할 수 있는 제약, 증강. 마지막 대습격의 보스를 처치하면 클리어다.
+    /// 시각은 기지를 놓은 뒤의 게임 시간(초)이다.
     /// </summary>
     [GameDataCategory("진행", "Campaigns", 45)]
     [CreateAssetMenu(menuName = "Tower Defense/Campaign Definition", fileName = "Campaign")]
     public class CampaignDefinition : GameData
     {
-        [Header("준비 시간(초)")]
-        [Tooltip("게임 시작부터 첫 웨이브까지. 마을·타워 배치를 고려해 넉넉하게 둔다")]
-        [SerializeField, Min(1f)] private float firstWaveDelay = 180f;
-        [Tooltip("웨이브가 끝난 뒤 다음 웨이브까지")]
-        [SerializeField, Min(1f)] private float waveInterval = 60f;
+        [Header("시간(초)")]
+        [Tooltip("기지를 놓고 적이 처음 나올 때까지")]
+        [SerializeField, Min(0f)] private float graceSeconds = 180f;
+        [Tooltip("대습격을 이만큼 전에 알린다")]
+        [SerializeField, Min(1f)] private float warningSeconds = 60f;
 
-        [Header("웨이브마다 늘어나는 비율 (0.05 = 웨이브당 +5%)")]
-        [Tooltip("보스의 수는 늘리지 않는다")]
-        [SerializeField, Min(0f)] private float countPerWave = 0.01f;
-        [SerializeField, Min(0f)] private float healthPerWave = 0.05f;
-        [SerializeField, Min(0f)] private float attackPerWave = 0.01f;
-        [SerializeField, Min(0f)] private float rewardPerWave = 0.02f;
+        [Header("상시 습격")]
+        [Tooltip("처음에 적 하나가 나오는 간격(초)")]
+        [SerializeField, Min(0.1f)] private float startInterval = 6f;
+        [Tooltip("마지막에 적 하나가 나오는 간격(초)")]
+        [SerializeField, Min(0.1f)] private float endInterval = 1f;
+        [Tooltip("이 시각에 마지막 간격에 이른다")]
+        [SerializeField, Min(1f)] private float rampEndTime = 2700f;
+        [SerializeField] private SpawnUnlock[] directions = new SpawnUnlock[0];
+        [SerializeField] private AmbientEnemy[] ambientEnemies = new AmbientEnemy[0];
 
-        [Header("웨이브 (순서대로)")]
-        [SerializeField] private WaveDefinition[] waves = new WaveDefinition[0];
+        [Header("분마다 늘어나는 비율 (0.03 = 분당 +3%). 평화 시간이 지난 뒤부터")]
+        [SerializeField, Min(0f)] private float healthPerMinute = 0.03f;
+        [SerializeField, Min(0f)] private float attackPerMinute = 0.007f;
+        [SerializeField, Min(0f)] private float rewardPerMinute = 0.013f;
+        [Tooltip("보스를 뺀 적의 처치 보상에 곱하는 값. 소수점 아래는 모아서 준다")]
+        [SerializeField, Min(0f)] private float killRewardScale = 0.6f;
+
+        [Header("대습격 (시간 순서). 마지막 것의 보스를 처치하면 클리어")]
+        [SerializeField] private RaidDefinition[] raids = new RaidDefinition[0];
 
         [Header("클리어한 뒤 선택할 수 있는 제약")]
         [SerializeField] private ConstraintDefinition[] constraints = new ConstraintDefinition[0];
@@ -64,20 +96,32 @@ namespace TowerDefense.Game
         public IReadOnlyList<AugmentDefinition> Augments => augments;
         public int AugmentChoices => augmentChoices;
         public int AugmentRerolls => augmentRerolls;
-        public float FirstWaveDelay => firstWaveDelay;
-        public float WaveInterval => waveInterval;
-        public IReadOnlyList<WaveDefinition> Waves => waves;
+        public float GraceSeconds => graceSeconds;
+        public float WarningSeconds => warningSeconds;
+        public IReadOnlyList<SpawnUnlock> Directions => directions;
+        public IReadOnlyList<AmbientEnemy> AmbientEnemies => ambientEnemies;
+        public float KillRewardScale => killRewardScale;
+        public IReadOnlyList<RaidDefinition> Raids => raids;
         public IReadOnlyList<ConstraintDefinition> Constraints => constraints;
 
-        /// <param name="wave">1부터 센 웨이브 번호</param>
-        public WaveScale GetScale(int wave)
+        /// <summary>그 시각에 상시 습격에서 초마다 나오는 적의 수. 빈도가 일정하게 늘어난다.</summary>
+        /// <param name="start">상시 습격이 시작하는 시각</param>
+        public float GetSpawnRate(float time, float start)
         {
-            int steps = Mathf.Max(wave - 1, 0);
-            return new WaveScale(
-                1f + countPerWave * steps,
-                1f + healthPerWave * steps,
-                1f + attackPerWave * steps,
-                1f + rewardPerWave * steps);
+            if (time < start) return 0f;
+
+            float progress = Mathf.InverseLerp(start, rampEndTime, time);
+            return Mathf.Lerp(1f / startInterval, 1f / endInterval, progress);
+        }
+
+        /// <summary>그 시각에 나오는 적의 강도.</summary>
+        public EnemyScale GetScale(float time)
+        {
+            float minutes = Mathf.Max(time - graceSeconds, 0f) / 60f;
+            return new EnemyScale(
+                1f + healthPerMinute * minutes,
+                1f + attackPerMinute * minutes,
+                1f + rewardPerMinute * minutes);
         }
     }
 }

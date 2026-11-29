@@ -10,7 +10,7 @@ using UnityEngine;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 하단 설치 막대와 배속 버튼. 평소에는 분류 버튼만 보이고,
+    /// 프로토타입용 임시 하단 설치 막대와 배속·일시정지 버튼. 평소에는 분류 버튼만 보이고,
     /// 분류를 펼치면 그 위에 설치 목록이 나온다. 정식 UI가 생기면 교체한다.
     /// </summary>
     public class BuildBar : MonoBehaviour, IMapOverlay
@@ -77,6 +77,13 @@ namespace TowerDefense.UI
             return new Rect(bar.xMax + Gap, bar.y, SpeedWidth, bar.height);
         }
 
+        /// <summary>일시정지 버튼 영역. GUI 좌표.</summary>
+        public Rect GetPauseRect()
+        {
+            Rect fast = GetSpeedRect();
+            return new Rect(fast.xMax + Gap, fast.y, SpeedWidth, fast.height);
+        }
+
         /// <summary>펼친 분류의 설치 목록 영역. 접혀 있으면 빈 영역. GUI 좌표.</summary>
         public Rect GetListRect()
         {
@@ -102,7 +109,8 @@ namespace TowerDefense.UI
             if (!IsVisible) return false;
 
             Vector2 point = ToGui(screenPoint);
-            return CategoryBarRect.Contains(point) || GetSpeedRect().Contains(point) || GetListRect().Contains(point);
+            return CategoryBarRect.Contains(point) || GetSpeedRect().Contains(point) || GetPauseRect().Contains(point)
+                   || GetListRect().Contains(point);
         }
 
         public void Click(Vector2 screenPoint)
@@ -113,6 +121,11 @@ namespace TowerDefense.UI
             if (GetSpeedRect().Contains(point))
             {
                 speed.Toggle();
+                return;
+            }
+            if (GetPauseRect().Contains(point))
+            {
+                speed.ToggleStop();
                 return;
             }
             foreach (BuildCategory category in Categories)
@@ -221,6 +234,11 @@ namespace TowerDefense.UI
             if (speed.IsFast) Fill(area, new Color(1f, 0.75f, 0.2f, 0.6f));
             GUI.Box(area, GUIContent.none);
             GUI.Label(area, speed.IsFast ? "▶▶ 2배속\n(F)" : "▶ 1배속\n(F)", center);
+
+            Rect stop = GetPauseRect();
+            if (speed.IsStopped) Fill(stop, new Color(1f, 0.45f, 0.4f, 0.6f));
+            GUI.Box(stop, GUIContent.none);
+            GUI.Label(stop, speed.IsStopped ? "계속하기\n(Space)" : "일시정지\n(Space)", center);
         }
 
         private static void Fill(Rect rect, Color color)

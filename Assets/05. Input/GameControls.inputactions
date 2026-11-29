@@ -16,15 +16,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "StartWave",
-                    "type": "Button",
-                    "id": "f3a209e6-e6dc-4100-8148-147ff19dcc42",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "Restart",
                     "type": "Button",
                     "id": "7907ea23-a7d9-4b21-a79d-567c557de391",
@@ -70,28 +61,6 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "ToggleMode",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "5840e934-8289-4e0b-a190-54926aa7ba3c",
-                    "path": "<Keyboard>/enter",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "StartWave",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "facfbca0-0eae-4d82-b511-b00711319f18",
-                    "path": "<Keyboard>/numpadEnter",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "StartWave",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -293,6 +262,15 @@
                     "name": "ToggleSpeed",
                     "type": "Button",
                     "id": "10d0fdf7-c670-4c57-9b59-47fa7573ab35",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "TogglePause",
+                    "type": "Button",
+                    "id": "5bf8a92b-276e-40bf-9bdf-331ad9e90f54",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -608,6 +586,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "ToggleSpeed",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1817b01b-39ef-426c-b919-4c8e759e940f",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "TogglePause",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

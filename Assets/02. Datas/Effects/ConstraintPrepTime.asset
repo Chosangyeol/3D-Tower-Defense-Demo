@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f783f0ff8f957df498e17830ad39fb80, type: 3}
   m_Name: ConstraintPrepTime
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Effects.StatEffect
-  displayName: "\uC900\uBE44 \uC2DC\uAC04 -40%"
+  displayName: "\uD3C9\uD654\xB7\uC608\uACE0 \uC2DC\uAC04 -40%"
   stat: 50
   flat: 0
   percent: -0.4

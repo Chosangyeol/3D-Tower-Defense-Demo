@@ -6,6 +6,7 @@ using TowerDefense.Economy;
 using TowerDefense.Upgrades;
 using TowerDefense.World;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TowerDefense.Game
 {
@@ -22,7 +23,7 @@ namespace TowerDefense.Game
     [Serializable]
     public class SpawnData
     {
-        [Tooltip("이름. 웨이브의 적 묶음이 이 이름으로 나오는 곳을 고른다")]
+        [Tooltip("이름. 시간표와 대습격이 이 이름으로 나오는 곳을 고른다")]
         public string name = "북";
         [Tooltip("이 가장자리의 어느 칸에서나 나온다")]
         public MapSide side;
@@ -65,8 +66,11 @@ namespace TowerDefense.Game
         [Header("자원")]
         [Tooltip("시작할 때 지급. 여기 적은 순서대로 화면에 표시한다 (0개도 표시)")]
         [SerializeField] private ResourceAmount[] startResources = new ResourceAmount[0];
-        [Tooltip("웨이브 진행 중에 타워를 제거하면 돌려받는 비율. 준비 시간에는 전액")]
-        [SerializeField, Range(0f, 1f)] private float combatRefundRate = 0.5f;
+        [Tooltip("설치물을 제거하면 돌려받는 비율. 설치한 직후에는 전액")]
+        [FormerlySerializedAs("combatRefundRate")]
+        [SerializeField, Range(0f, 1f)] private float refundRate = 0.5f;
+        [Tooltip("설치한 뒤 이 시간(게임 시간, 초) 안에 제거하면 전부 돌려받는다")]
+        [SerializeField, Min(0f)] private float fullRefundSeconds = 10f;
         [Tooltip("설치물을 끝까지 수리할 때 드는 비율. 잃은 체력만큼, 지금까지 낸 비용에 곱한다")]
         [SerializeField, Range(0f, 1f)] private float repairCostRate = 0.5f;
 
@@ -96,7 +100,8 @@ namespace TowerDefense.Game
 
         public int BaseHealth => baseHealth;
         public IReadOnlyList<ResourceAmount> StartResources => startResources;
-        public float CombatRefundRate => combatRefundRate;
+        public float RefundRate => refundRate;
+        public float FullRefundSeconds => fullRefundSeconds;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;
         public BuildingDefinition ResearchBuilding => researchBuilding;
         public int BaseAreaSize => baseAreaSize;

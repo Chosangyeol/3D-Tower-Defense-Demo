@@ -15,6 +15,8 @@ namespace TowerDefense.Structures
     {
         public StructureDefinition Definition { get; private set; }
         public Vector2Int Cell { get; private set; }
+        /// <summary>설치한 시각 (게임 시간).</summary>
+        public float PlacedTime { get; private set; }
         /// <summary>설치와 레벨업에 낸 비용. 환급은 이 값을 기준으로 한다.</summary>
         public IReadOnlyList<ResourceAmount> PaidCost { get; private set; }
         /// <summary>레벨이 없는 설치물은 항상 1.</summary>
@@ -42,6 +44,7 @@ namespace TowerDefense.Structures
             Modifiers = modifiers;
             Wallet = wallet;
             PaidCost = paidCost;
+            PlacedTime = Time.time;
             if (!TryGetComponent(out Health health)) health = gameObject.AddComponent<Health>();
             health.Initialize(definition.MaxHealth);
             Health = health;

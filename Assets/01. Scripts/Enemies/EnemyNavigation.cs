@@ -22,10 +22,10 @@ namespace TowerDefense.Enemies
         // 바닥 표시의 종류. 순서는 머티리얼 목록과 같고, 값이 클수록 겹치는 칸에서 우선한다
         private enum Mark
         {
-            Spawn, // 다음 웨이브의 적이 나오는 가장자리
-            Route, // 다음 웨이브의 적이 지날 길
+            Spawn, // 예상하는 적이 나오는 가장자리
+            Route, // 그 적이 지날 길
             Break, // 그 길에서 부수고 지나갈 설치물
-            Flight // 다음 웨이브의 비행하는 적이 지날 직선
+            Flight // 비행하는 적이 지날 직선
         }
 
         private static readonly int MarkCount = System.Enum.GetValues(typeof(Mark)).Length;
@@ -85,7 +85,7 @@ namespace TowerDefense.Enemies
         public IReadOnlyList<SpawnPoint> Spawns => spawns;
         public BuildGrid Grid => grid;
         public TerrainMap Terrain => terrain;
-        /// <summary>기지를 놓았는지 여부. 놓기 전에는 웨이브가 시작하지 않는다.</summary>
+        /// <summary>기지를 놓았는지 여부. 놓기 전에는 시간이 흐르지 않는다.</summary>
         public bool HasBase { get; private set; }
         public Vector2Int BaseCell { get; private set; }
         /// <summary>기지를 놓을 수 있는 구역.</summary>
@@ -319,7 +319,7 @@ namespace TowerDefense.Enemies
         }
 
         /// <summary>
-        /// 다음에 나올 적의 길을 표시한다. 비행하는 적은 기지까지의 직선을, 나머지는 길과 부수고 지나갈 곳을 표시한다.
+        /// 나올 적의 길을 표시한다. 비행하는 적은 기지까지의 직선을, 나머지는 길과 부수고 지나갈 곳을 표시한다.
         /// </summary>
         public void ShowRoutes(IReadOnlyList<RouteRequest> routes)
         {

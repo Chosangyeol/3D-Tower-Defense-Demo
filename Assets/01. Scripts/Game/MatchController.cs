@@ -1,17 +1,18 @@
 using System;
 using TowerDefense.Combat;
 using TowerDefense.Controls;
-using TowerDefense.Waves;
+using TowerDefense.Spawning;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 namespace TowerDefense.Game
 {
     public enum MatchResult
     {
         InProgress,
-        Victory, // 마지막 웨이브까지 막아냄 (클리어)
+        Victory, // 마지막 보스를 처치함 (클리어)
         Defeat   // 기지 체력 0
     }
 
@@ -23,7 +24,8 @@ namespace TowerDefense.Game
         [SerializeField] private GameInput input;
         [SerializeField] private GameSetup setup;
         [SerializeField] private RunConstraints constraints;
-        [SerializeField] private WaveSpawner waveSpawner;
+        [FormerlySerializedAs("waveSpawner")]
+        [SerializeField] private EnemySpawner spawner;
         [SerializeField] private Health baseHealth;
         [SerializeField] private Behaviour[] disableOnEnd = new Behaviour[0];
 
@@ -35,14 +37,14 @@ namespace TowerDefense.Game
         private void OnEnable()
         {
             baseHealth.Died += OnBaseDestroyed;
-            waveSpawner.WaveCleared += OnWaveCleared;
+            spawner.Won += OnWon;
             input.Restart.performed += OnRestart;
         }
 
         private void OnDisable()
         {
             baseHealth.Died -= OnBaseDestroyed;
-            waveSpawner.WaveCleared -= OnWaveCleared;
+            spawner.Won -= OnWon;
             input.Restart.performed -= OnRestart;
         }
 
@@ -64,9 +66,9 @@ namespace TowerDefense.Game
             End(MatchResult.Defeat);
         }
 
-        private void OnWaveCleared(int wave)
+        private void OnWon()
         {
-            if (waveSpawner.IsAllCleared && baseHealth.IsAlive) End(MatchResult.Victory);
+            if (baseHealth.IsAlive) End(MatchResult.Victory);
         }
 
         private void End(MatchResult result)
@@ -74,7 +76,8 @@ namespace TowerDefense.Game
             if (Result != MatchResult.InProgress) return;
 
             Result = result;
-            RunRecord.Register(setup.Campaign, result == MatchResult.Victory, waveSpawner.StartedWaves, constraints.Score);
+            RunRecord.Register(setup.Campaign, result == MatchResult.Victory, Mathf.FloorToInt(spawner.Elapsed),
+                constraints.Score);
             foreach (Behaviour behaviour in disableOnEnd)
             {
                 if (behaviour != null) behaviour.enabled = false;

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TowerDefense.Game
 {
     /// <summary>
-    /// 판과 판 사이에 남는 기록: 클리어 횟수, 최고 도달 웨이브, 최고 난이도 클리어, 선택한 제약.
+    /// 판과 판 사이에 남는 기록: 클리어 횟수, 가장 오래 버틴 시간, 최고 난이도 클리어, 선택한 제약.
     /// 진행 데이터(에셋 이름)별로 저장한다. 영구 성장은 아직 정해지지 않아 저장하지 않는다.
     /// </summary>
     public static class RunRecord
@@ -15,9 +15,10 @@ namespace TowerDefense.Game
             return PlayerPrefs.GetInt(Key(campaign, "clearCount"), 0);
         }
 
-        public static int BestWave(CampaignDefinition campaign)
+        /// <summary>가장 오래 버틴 시간(초).</summary>
+        public static int BestSeconds(CampaignDefinition campaign)
         {
-            return PlayerPrefs.GetInt(Key(campaign, "bestWave"), 0);
+            return PlayerPrefs.GetInt(Key(campaign, "bestSeconds"), 0);
         }
 
         /// <summary>클리어한 판 중 가장 높은 난이도 점수.</summary>
@@ -32,9 +33,9 @@ namespace TowerDefense.Game
             return ClearCount(campaign) > 0;
         }
 
-        public static void Register(CampaignDefinition campaign, bool cleared, int reachedWave, int score)
+        public static void Register(CampaignDefinition campaign, bool cleared, int survivedSeconds, int score)
         {
-            PlayerPrefs.SetInt(Key(campaign, "bestWave"), Mathf.Max(BestWave(campaign), reachedWave));
+            PlayerPrefs.SetInt(Key(campaign, "bestSeconds"), Mathf.Max(BestSeconds(campaign), survivedSeconds));
             if (cleared)
             {
                 PlayerPrefs.SetInt(Key(campaign, "bestScore"), Mathf.Max(BestScore(campaign), score));
@@ -60,7 +61,8 @@ namespace TowerDefense.Game
 
         public static void Reset(CampaignDefinition campaign)
         {
-            foreach (string field in new[] { "clearCount", "bestWave", "bestScore", "constraints" })
+            // bestWave는 웨이브 방식이던 때의 기록이다
+            foreach (string field in new[] { "clearCount", "bestSeconds", "bestWave", "bestScore", "constraints" })
             {
                 PlayerPrefs.DeleteKey(Key(campaign, field));
             }

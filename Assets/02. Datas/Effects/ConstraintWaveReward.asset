@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f783f0ff8f957df498e17830ad39fb80, type: 3}
   m_Name: ConstraintWaveReward
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Effects.StatEffect
-  displayName: "\uC6E8\uC774\uBE0C \uBCF4\uC0C1 -30%"
+  displayName: "\uB300\uC2B5\uACA9 \uBCF4\uC0C1 -30%"
   stat: 41
   flat: 0
   percent: -0.3

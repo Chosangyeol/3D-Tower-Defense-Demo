@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ScarceRewards
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Game.ConstraintDefinition
   displayName: "\uBE48\uC57D\uD55C \uBCF4\uC0C1"
-  description: "\uCC98\uCE58\xB7\uC6E8\uC774\uBE0C \uBCF4\uC0C1 -30%"
+  description: "\uCC98\uCE58\xB7\uB300\uC2B5\uACA9 \uBCF4\uC0C1 -30%"
   score: 2
   effects:
   - {fileID: 11400000, guid: 035c463c7ab2c12419adf31d4192b1ff, type: 2}

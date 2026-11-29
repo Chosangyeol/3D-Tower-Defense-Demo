@@ -4,8 +4,9 @@ using TowerDefense.Economy;
 using TowerDefense.Effects;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
-using TowerDefense.Waves;
+using TowerDefense.Spawning;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 namespace TowerDefense.Augments
@@ -20,7 +21,8 @@ namespace TowerDefense.Augments
         [SerializeField] private GameSetup setup;
         [SerializeField] private RunModifiers modifiers;
         [SerializeField] private ResourceWallet wallet;
-        [SerializeField] private WaveSpawner waveSpawner;
+        [FormerlySerializedAs("waveSpawner")]
+        [SerializeField] private EnemySpawner spawner;
         [SerializeField] private MatchController match;
         [SerializeField] private GamePause pause;
 
@@ -35,9 +37,6 @@ namespace TowerDefense.Augments
         public event Action OfferShown;
 
         public ResourceWallet Wallet => wallet;
-        /// <summary>지금 웨이브가 마지막 웨이브인지 여부.</summary>
-        public bool IsFinalWave => waveSpawner.StartedWaves >= waveSpawner.WaveCount;
-
         /// <summary>지금 고를 수 있는 후보. 고르는 중이 아니면 비어 있다.</summary>
         public IReadOnlyList<AugmentDefinition> Choices => choices;
         public bool IsOffering => choices.Count > 0;
@@ -129,14 +128,14 @@ namespace TowerDefense.Augments
 
         private void OnEnable()
         {
-            waveSpawner.EnemyKilled += OnEnemyKilled;
-            waveSpawner.WaveCleared += OnWaveCleared;
+            spawner.EnemyKilled += OnEnemyKilled;
+            spawner.RaidCleared += OnRaidCleared;
         }
 
         private void OnDisable()
         {
-            waveSpawner.EnemyKilled -= OnEnemyKilled;
-            waveSpawner.WaveCleared -= OnWaveCleared;
+            spawner.EnemyKilled -= OnEnemyKilled;
+            spawner.RaidCleared -= OnRaidCleared;
         }
 
         // 요청은 피해를 처리하는 도중에도 들어오므로, 그 프레임의 처리가 끝난 뒤에 연다
@@ -168,9 +167,9 @@ namespace TowerDefense.Augments
             foreach (AugmentSourceRuntime source in sources) source.OnEnemyKilled(enemy);
         }
 
-        private void OnWaveCleared(int wave)
+        private void OnRaidCleared(int raid)
         {
-            foreach (AugmentSourceRuntime source in sources) source.OnWaveCleared(wave);
+            foreach (AugmentSourceRuntime source in sources) source.OnRaidCleared(raid);
         }
 
         // 등급이 맞고 중첩이 가득 차지 않은 증강

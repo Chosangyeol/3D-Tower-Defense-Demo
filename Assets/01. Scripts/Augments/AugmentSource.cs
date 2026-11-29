@@ -30,8 +30,8 @@ namespace TowerDefense.Augments
 
         protected AugmentSystem System { get; }
 
-        /// <param name="wave">막아낸 웨이브 번호 (1부터)</param>
-        public virtual void OnWaveCleared(int wave) { }
+        /// <param name="raid">막아낸 대습격 번호 (1부터)</param>
+        public virtual void OnRaidCleared(int raid) { }
 
         public virtual void OnEnemyKilled(Enemy enemy) { }
     }

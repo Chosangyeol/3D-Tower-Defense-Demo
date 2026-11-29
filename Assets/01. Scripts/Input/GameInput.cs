@@ -33,7 +33,6 @@ namespace TowerDefense.Controls
 
         // 공통
         public InputAction ToggleMode { get; private set; }
-        public InputAction StartWave { get; private set; }
         public InputAction Restart { get; private set; }
         public InputAction Point { get; private set; }
         public InputAction Click { get; private set; }
@@ -50,6 +49,8 @@ namespace TowerDefense.Controls
         public InputAction KeepPlacing { get; private set; }
         public InputAction Research { get; private set; }
         public InputAction ToggleSpeed { get; private set; }
+        /// <summary>일시정지하거나 다시 진행한다.</summary>
+        public InputAction TogglePause { get; private set; }
         /// <summary>열려 있는 화면을 닫는다.</summary>
         public InputAction Back { get; private set; }
 
@@ -80,7 +81,6 @@ namespace TowerDefense.Controls
             combatMap = actions.FindActionMap("Combat", true);
 
             ToggleMode = globalMap.FindAction("ToggleMode", true);
-            StartWave = globalMap.FindAction("StartWave", true);
             Restart = globalMap.FindAction("Restart", true);
             Point = globalMap.FindAction("Point", true);
             Click = globalMap.FindAction("Click", true);
@@ -94,6 +94,7 @@ namespace TowerDefense.Controls
             KeepPlacing = buildMap.FindAction("KeepPlacing", true);
             Research = buildMap.FindAction("Research", true);
             ToggleSpeed = buildMap.FindAction("ToggleSpeed", true);
+            TogglePause = buildMap.FindAction("TogglePause", true);
             Back = buildMap.FindAction("Back", true);
             foreach (BuildCategory category in System.Enum.GetValues(typeof(BuildCategory)))
             {
@@ -139,7 +140,7 @@ namespace TowerDefense.Controls
             if (IsMenuOnly == menuOnly) return;
 
             IsMenuOnly = menuOnly;
-            foreach (InputAction action in new[] { ToggleMode, StartWave, Restart, Constraints })
+            foreach (InputAction action in new[] { ToggleMode, Restart, Constraints })
             {
                 if (menuOnly) action.Disable();
                 else action.Enable();

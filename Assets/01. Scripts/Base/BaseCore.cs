@@ -2,7 +2,7 @@ using TowerDefense.Combat;
 using TowerDefense.Effects;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
-using TowerDefense.Waves;
+using TowerDefense.Spawning;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -11,7 +11,7 @@ namespace TowerDefense.Base
     /// <summary>
     /// 지켜야 할 기지. 도착한 적들이 같은 오브젝트의 Health를 직접 공격한다.
     /// 최대 체력은 맵 데이터를 따르고, 위치는 판을 시작할 때 고른 칸이다. 놓기 전에는 보이지 않는다.
-    /// 회복 효과가 있으면 웨이브를 막을 때마다 체력을 되찾는다.
+    /// 회복 효과가 있으면 대습격을 막을 때마다 체력을 되찾는다.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class BaseCore : MonoBehaviour
@@ -20,7 +20,8 @@ namespace TowerDefense.Base
         [SerializeField] private RunModifiers modifiers;
         [FormerlySerializedAs("paths")]
         [SerializeField] private EnemyNavigation navigation;
-        [SerializeField] private WaveSpawner waveSpawner;
+        [FormerlySerializedAs("waveSpawner")]
+        [SerializeField] private EnemySpawner spawner;
 
         private Health health;
 
@@ -32,19 +33,19 @@ namespace TowerDefense.Base
 
         private void OnEnable()
         {
-            waveSpawner.WaveCleared += OnWaveCleared;
+            spawner.RaidCleared += OnRaidCleared;
             navigation.BasePlaced += OnPlaced;
         }
 
         private void OnDisable()
         {
-            waveSpawner.WaveCleared -= OnWaveCleared;
+            spawner.RaidCleared -= OnRaidCleared;
             navigation.BasePlaced -= OnPlaced;
         }
 
-        private void OnWaveCleared(int wave)
+        private void OnRaidCleared(int raid)
         {
-            health.Heal(modifiers.GetInt(Stat.BaseHealPerWave, 0f));
+            health.Heal(modifiers.GetInt(Stat.BaseHealPerRaid, 0f));
         }
 
         private void Start()

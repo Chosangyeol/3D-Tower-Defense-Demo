@@ -1,0 +1,423 @@
+using System;
+using System.Collections.Generic;
+using TowerDefense.Combat;
+using TowerDefense.Effects;
+using TowerDefense.Enemies;
+using TowerDefense.Game;
+using UnityEngine;
+using UnityEngine.Serialization;
+using Random = UnityEngine.Random;
+
+namespace TowerDefense.Spawning
+{
+    /// <summary>
+    /// 진행 데이터의 시간표에 따라 적을 내보낸다. 기지를 놓으면 시간이 흐르기 시작하고, 처음의 평화 시간이 지나면
+    /// 상시 습격이 점점 잦아지며 정해진 시각마다 대습격이 온다. 적은 시간이 지날수록 강해진다.
+    /// 마지막 대습격의 보스를 처치하면 이긴다.
+    /// 시간은 게임 시간이라 일시정지하면 멈추고 배속을 따른다.
+    /// </summary>
+    public class EnemySpawner : MonoBehaviour
+    {
+        // 동시에 내보내는 묶음 하나의 진행 상태
+        private class Lane
+        {
+            public SpawnGroup Group;
+            public int Remaining;
+            // 다음 적까지 남은 시간
+            public float Delay;
+        }
+
+        // 시작한 대습격 하나의 진행 상태
+        private class Raid
+        {
+            public int Number;
+            public bool IsFinal;
+            public readonly Queue<List<Lane>> Waiting = new Queue<List<Lane>>();
+            public List<Lane> Batch;
+            public int Alive;
+            // 마지막 대습격에서 아직 처치하지 않은 보스
+            public int Bosses;
+            public bool IsSpawning => Batch != null;
+        }
+
+        [SerializeField] private GameSetup setup;
+        [SerializeField] private RunModifiers modifiers;
+        [FormerlySerializedAs("paths")]
+        [SerializeField] private EnemyNavigation navigation;
+        [Tooltip("적이 도착해서 공격할 기지")]
+        [SerializeField] private Health goal;
+
+        private readonly List<Raid> raids = new List<Raid>();
+        // 나온 적이 속한 대습격. 상시 습격의 적은 없다
+        private readonly Dictionary<Enemy, Raid> members = new Dictionary<Enemy, Raid>();
+        // 상시 습격에서 다음 적까지 쌓인 양
+        private float ambient;
+        private bool won;
+
+        private CampaignDefinition Campaign => setup.Campaign;
+
+        /// <summary>기지를 놓은 뒤 흐른 게임 시간(초).</summary>
+        public float Elapsed { get; private set; }
+        public int RaidCount => Campaign.Raids.Count;
+        /// <summary>지금까지 시작한 대습격 수.</summary>
+        public int StartedRaids { get; private set; }
+        public int AliveCount { get; private set; }
+        /// <summary>처치한 적 수.</summary>
+        public int KilledCount { get; private set; }
+        /// <summary>적이 나오기 시작하는 시각. 효과를 적용한 평화 시간이다.</summary>
+        public float SpawnStartTime => modifiers.Get(Stat.PrepSeconds, Campaign.GraceSeconds);
+        /// <summary>대습격을 이만큼 전에 알린다.</summary>
+        public float WarningSeconds => modifiers.Get(Stat.PrepSeconds, Campaign.WarningSeconds);
+        /// <summary>다음 대습격. 남은 것이 없으면 null.</summary>
+        public RaidDefinition NextRaid => StartedRaids < RaidCount ? Campaign.Raids[StartedRaids] : null;
+        /// <summary>다음 대습격까지 남은 시간(초). 남은 것이 없으면 0.</summary>
+        public float TimeUntilNextRaid => NextRaid != null ? Mathf.Max(NextRaid.Time - Elapsed, 0f) : 0f;
+
+        /// <summary>대습격이 오기 시작할 때. 번호는 1부터.</summary>
+        public event Action<int> RaidStarted;
+        /// <summary>대습격의 적을 모두 처치했을 때. 번호는 1부터.</summary>
+        public event Action<int> RaidCleared;
+        public event Action<Enemy> EnemyKilled;
+        /// <summary>마지막 대습격의 보스를 모두 처치했을 때 한 번. 보스가 없으면 마지막 대습격을 모두 처치했을 때.</summary>
+        public event Action Won;
+
+        /// <summary>
+        /// 알려야 하는 대습격: 예고 시간 안에 든 다음 대습격이거나, 지금 나오고 있는 대습격.
+        /// </summary>
+        /// <param name="number">1부터 센 번호</param>
+        /// <param name="secondsLeft">오기까지 남은 시간. 나오는 중이면 0</param>
+        public bool TryGetAlert(out int number, out RaidDefinition raid, out float secondsLeft)
+        {
+            raid = won ? null : NextRaid;
+            if (raid != null && navigation.HasBase && TimeUntilNextRaid <= WarningSeconds)
+            {
+                number = StartedRaids + 1;
+                secondsLeft = TimeUntilNextRaid;
+                return true;
+            }
+
+            secondsLeft = 0f;
+            // 이긴 뒤에는 알릴 것이 없다
+            for (int i = raids.Count - 1; i >= 0 && !won; i--)
+            {
+                if (!raids[i].IsSpawning) continue;
+
+                number = raids[i].Number;
+                raid = Campaign.Raids[number - 1];
+                return true;
+            }
+            number = 0;
+            raid = null;
+            return false;
+        }
+
+        /// <summary>
+        /// 그 대습격에서 적이 나올 곳과 수. 효과를 적용한 수이고 소환되는 부하는 포함하지 않는다. 순서는 맵 데이터를 따른다.
+        /// </summary>
+        public List<SpawnForecast> GetForecast(RaidDefinition raid)
+        {
+            var result = new List<SpawnForecast>();
+            if (raid == null) return result;
+
+            foreach (SpawnPoint spawn in navigation.Spawns)
+            {
+                var forecast = new SpawnForecast(spawn);
+                foreach (SpawnGroup group in raid.Groups)
+                {
+                    if (group.enemy != null && navigation.Find(group.entrance) == spawn)
+                    {
+                        forecast.Add(group.enemy, GetCount(group));
+                    }
+                }
+                if (forecast.Entries.Count > 0) result.Add(forecast);
+            }
+            return result;
+        }
+
+        /// <summary>그 시각의 상시 습격에서 적이 나오는 곳.</summary>
+        public List<SpawnPoint> GetAmbientSpawns(float time)
+        {
+            var result = new List<SpawnPoint>();
+            foreach (SpawnUnlock unlock in Campaign.Directions)
+            {
+                if (unlock.time > time) continue;
+
+                SpawnPoint spawn = navigation.Find(unlock.entrance);
+                if (spawn != null && !result.Contains(spawn)) result.Add(spawn);
+            }
+            return result;
+        }
+
+        /// <summary>그 시각의 상시 습격에 나오는 적의 종류.</summary>
+        public List<EnemyDefinition> GetAmbientEnemies(float time)
+        {
+            var result = new List<EnemyDefinition>();
+            foreach (AmbientEnemy entry in Campaign.AmbientEnemies)
+            {
+                if (entry.time <= time && entry.enemy != null && !result.Contains(entry.enemy)) result.Add(entry.enemy);
+            }
+            return result;
+        }
+
+        // 데이터를 고치다 생긴 문제는 판을 시작할 때 알려준다
+        private void Start()
+        {
+            float previous = 0f;
+            foreach (RaidDefinition raid in Campaign.Raids)
+            {
+                if (raid == null)
+                {
+                    Debug.LogError("[진행 데이터] 비어 있는 대습격이 있습니다.", Campaign);
+                    continue;
+                }
+                if (raid.Time < previous)
+                {
+                    Debug.LogError($"[진행 데이터] 대습격은 시간 순서로 넣어야 합니다: {raid.name}", raid);
+                }
+                previous = raid.Time;
+                foreach (SpawnGroup group in raid.Groups)
+                {
+                    CheckEntrance(group.entrance, raid);
+                }
+            }
+            foreach (SpawnUnlock unlock in Campaign.Directions)
+            {
+                CheckEntrance(unlock.entrance, Campaign);
+            }
+        }
+
+        private void CheckEntrance(string entrance, UnityEngine.Object source)
+        {
+            if (setup.Map.FindSpawn(entrance) >= 0) return;
+
+            Debug.LogWarning($"[진행 데이터] {source.name}: 맵에 없는 나오는 곳 '{entrance}'라서 첫 번째를 씁니다", source);
+        }
+
+        private void Update()
+        {
+            float deltaTime = Time.deltaTime;
+            // 기지를 놓기 전과 시간이 멈춘 동안에는 흐르지 않는다
+            if (!navigation.HasBase || deltaTime <= 0f) return;
+
+            Elapsed += deltaTime;
+            UpdateAmbient(deltaTime);
+            foreach (Raid raid in raids.ToArray())
+            {
+                Advance(raid, deltaTime);
+            }
+            while (StartedRaids < RaidCount && NextRaid != null && Elapsed >= NextRaid.Time)
+            {
+                StartRaid(NextRaid);
+            }
+        }
+
+        // 프레임이 늦어도 같은 수가 나오도록, 지난 시간만큼 쌓아서 하나가 차면 내보낸다
+        private void UpdateAmbient(float deltaTime)
+        {
+            float active = Mathf.Min(deltaTime, Elapsed - SpawnStartTime);
+            if (active <= 0f) return;
+
+            var choices = new List<(EnemyDefinition enemy, float weight)>();
+            float total = 0f;
+            float adjusted = 0f;
+            foreach (AmbientEnemy entry in Campaign.AmbientEnemies)
+            {
+                if (entry.time > Elapsed || entry.enemy == null || entry.weight <= 0f) continue;
+
+                // 적의 수를 바꾸는 효과는 나오는 빈도와 그 종류의 비중에 함께 적용한다
+                float weight = entry.weight * modifiers.Get(Stat.EnemyCount, 100f, entry.enemy) / 100f;
+                choices.Add((entry.enemy, weight));
+                total += entry.weight;
+                adjusted += weight;
+            }
+            List<SpawnPoint> spawns = GetAmbientSpawns(Elapsed);
+            if (choices.Count == 0 || spawns.Count == 0) return;
+
+            ambient += Campaign.GetSpawnRate(Elapsed, SpawnStartTime) * (adjusted / total) * active;
+            while (ambient >= 1f)
+            {
+                ambient -= 1f;
+                float roll = Random.value * adjusted;
+                EnemyDefinition picked = choices[choices.Count - 1].enemy;
+                foreach ((EnemyDefinition enemy, float weight) in choices)
+                {
+                    roll -= weight;
+                    if (roll >= 0f) continue;
+
+                    picked = enemy;
+                    break;
+                }
+                SpawnAt(picked, spawns[Random.Range(0, spawns.Count)], null);
+            }
+        }
+
+        private void StartRaid(RaidDefinition data)
+        {
+            StartedRaids++;
+            var raid = new Raid { Number = StartedRaids, IsFinal = StartedRaids == RaidCount };
+            foreach (List<Lane> batch in CreateBatches(data))
+            {
+                raid.Waiting.Enqueue(batch);
+                if (!raid.IsFinal) continue;
+
+                foreach (Lane lane in batch)
+                {
+                    if (lane.Group.enemy.IsBoss) raid.Bosses += lane.Remaining;
+                }
+            }
+            raids.Add(raid);
+            RaidStarted?.Invoke(raid.Number);
+            // 늦게 시작한 만큼은 첫 간격에서 뺀다
+            NextBatch(raid, data.Time - Elapsed);
+            Advance(raid, 0f);
+        }
+
+        private void NextBatch(Raid raid, float carried)
+        {
+            raid.Batch = raid.Waiting.Count > 0 ? raid.Waiting.Dequeue() : null;
+            if (raid.Batch == null) return;
+
+            foreach (Lane lane in raid.Batch) lane.Delay = carried;
+        }
+
+        private void Advance(Raid raid, float deltaTime)
+        {
+            if (!raid.IsSpawning) return;
+
+            // 마지막 적의 간격까지 지나야 다음 묶음들이 출발한다
+            bool running = false;
+            float carried = float.MinValue;
+            foreach (Lane lane in raid.Batch)
+            {
+                lane.Delay -= deltaTime;
+                while (lane.Remaining > 0 && lane.Delay <= 0f)
+                {
+                    lane.Remaining--;
+                    lane.Delay += lane.Group.interval;
+                    SpawnAt(lane.Group.enemy, navigation.Find(lane.Group.entrance), raid);
+                }
+                running |= lane.Remaining > 0 || lane.Delay > 0f;
+                carried = Mathf.Max(carried, lane.Delay);
+            }
+            if (running) return;
+
+            NextBatch(raid, Mathf.Max(carried, -deltaTime));
+            if (raid.IsSpawning) Advance(raid, 0f);
+            else CheckCleared(raid);
+        }
+
+        // 함께 출발하는 묶음끼리 모은다
+        private List<List<Lane>> CreateBatches(RaidDefinition data)
+        {
+            var batches = new List<List<Lane>>();
+            foreach (SpawnGroup group in data.Groups)
+            {
+                if (group.enemy == null || group.enemy.Prefab == null)
+                {
+                    Debug.LogError($"{data.name}에 적 데이터가 비어 있습니다.", data);
+                    continue;
+                }
+
+                if (!group.withPrevious || batches.Count == 0) batches.Add(new List<Lane>());
+                batches[batches.Count - 1].Add(new Lane { Group = group, Remaining = GetCount(group) });
+            }
+            return batches;
+        }
+
+        // 보스의 수는 효과로 늘리지 않는다
+        private int GetCount(SpawnGroup group)
+        {
+            return group.enemy.IsBoss
+                ? group.count
+                : modifiers.GetInt(Stat.EnemyCount, group.count, group.enemy);
+        }
+
+        private EnemyStats CreateStats(EnemyDefinition definition)
+        {
+            EnemyScale scale = Campaign.GetScale(Elapsed);
+            // 처치 보상은 줄이되, 보스는 그대로 준다
+            float reward = scale.Reward * (definition.IsBoss ? 1f : Campaign.KillRewardScale);
+            return new EnemyStats(
+                modifiers.Get(Stat.EnemyHealth, definition.MaxHealth * scale.Health, definition),
+                modifiers.Get(Stat.EnemyMoveSpeed, definition.MoveSpeed, definition),
+                modifiers.GetInt(Stat.EnemyAttackDamage, definition.AttackDamage * scale.Attack, definition),
+                reward);
+        }
+
+        private void SpawnAt(EnemyDefinition definition, SpawnPoint spawn, Raid raid)
+        {
+            float radius = definition.Prefab.CollisionRadius;
+            Spawn(definition, navigation.GetSpawnPosition(spawn, radius), raid);
+        }
+
+        private void Spawn(EnemyDefinition definition, Vector3 position, Raid raid)
+        {
+            Enemy enemy = Instantiate(definition.Prefab, transform);
+            enemy.name = definition.name;
+            enemy.Initialize(definition, CreateStats(definition), navigation, goal, position);
+            enemy.Finished += OnEnemyFinished;
+            enemy.SummonRequested += OnSummonRequested;
+            AliveCount++;
+            if (raid == null) return;
+
+            members.Add(enemy, raid);
+            raid.Alive++;
+        }
+
+        // 부하는 부른 적의 둘레에 나타나고, 부른 적의 대습격에 속한다
+        private void OnSummonRequested(Enemy summoner, EnemyDefinition definition, int count)
+        {
+            if (definition.Prefab == null) return;
+
+            members.TryGetValue(summoner, out Raid raid);
+            float radius = definition.Prefab.CollisionRadius;
+            for (int i = 0; i < count; i++)
+            {
+                float angle = i * Mathf.PI * 2f / count;
+                Vector3 position = summoner.transform.position
+                                   + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * summoner.CollisionRadius;
+                // 설치물 속에 나타날 자리면, 부른 적의 위치에서 시작해 서로 벌어지게 한다
+                if (navigation.IsSolid(navigation.Grid.WorldToCell(position))) position = summoner.transform.position;
+                Spawn(definition, navigation.Resolve(position, radius), raid);
+            }
+        }
+
+        private void OnEnemyFinished(Enemy enemy, EnemyOutcome outcome)
+        {
+            enemy.Finished -= OnEnemyFinished;
+            enemy.SummonRequested -= OnSummonRequested;
+            AliveCount--;
+            bool inRaid = members.TryGetValue(enemy, out Raid raid);
+            if (inRaid)
+            {
+                members.Remove(enemy);
+                raid.Alive--;
+            }
+            if (outcome != EnemyOutcome.Killed) return;
+
+            KilledCount++;
+            EnemyKilled?.Invoke(enemy);
+            if (!inRaid) return;
+
+            // 상시 습격에는 보스가 없으므로, 마지막 대습격의 보스만 센다. 부하는 보스로 세지 않는다
+            if (raid.IsFinal && enemy.Definition.IsBoss && raid.Bosses > 0 && --raid.Bosses == 0) Win();
+            CheckCleared(raid);
+        }
+
+        private void CheckCleared(Raid raid)
+        {
+            if (raid.IsSpawning || raid.Alive > 0 || !raids.Remove(raid)) return;
+
+            RaidCleared?.Invoke(raid.Number);
+            if (raid.IsFinal) Win();
+        }
+
+        private void Win()
+        {
+            if (won) return;
+
+            won = true;
+            Won?.Invoke();
+        }
+    }
+}

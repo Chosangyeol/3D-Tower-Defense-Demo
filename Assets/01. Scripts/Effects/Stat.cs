@@ -35,16 +35,16 @@ namespace TowerDefense.Effects
         [InspectorName("적/이동 속도")] EnemyMoveSpeed = 33,
 
         [InspectorName("보상/처치")] KillReward = 40,
-        [InspectorName("보상/웨이브 완료")] WaveReward = 41,
+        [InspectorName("보상/대습격 완료")] RaidReward = 41,
         [InspectorName("보상/채집량")] GatherAmount = 42,
         [InspectorName("보상/채집 시간")] GatherSeconds = 43,
 
         [InspectorName("시설/생산량")] FacilityAmount = 44,
         [InspectorName("시설/생산 주기")] FacilityInterval = 45,
 
-        [InspectorName("게임/준비 시간")] PrepSeconds = 50,
+        [InspectorName("게임/평화·예고 시간")] PrepSeconds = 50,
         [InspectorName("게임/시작 자원")] StartResources = 51,
         [InspectorName("게임/기지 체력")] BaseHealth = 52,
-        [InspectorName("게임/웨이브 완료 시 기지 회복")] BaseHealPerWave = 53
+        [InspectorName("게임/대습격 완료 시 기지 회복")] BaseHealPerRaid = 53
     }
 }

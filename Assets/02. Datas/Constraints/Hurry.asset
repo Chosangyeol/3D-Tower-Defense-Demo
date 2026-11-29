@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Hurry
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Game.ConstraintDefinition
   displayName: "\uCD09\uBC15\uD55C \uC900\uBE44"
-  description: "\uC900\uBE44 \uC2DC\uAC04 -40%"
+  description: "\uCC98\uC74C\uC758 \uD3C9\uD654 \uC2DC\uAC04\uACFC \uB300\uC2B5\uACA9
+    \uC608\uACE0 -40%"
   score: 1
   effects:
   - {fileID: 11400000, guid: 5453bb131be7f584cb43c870e636ebf0, type: 2}

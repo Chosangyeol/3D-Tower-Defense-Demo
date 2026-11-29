@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace TowerDefense.Augments
 {
-    /// <summary>보스를 처치하면 바로 증강을 고른다. 마지막 웨이브의 보스는 제외한다.</summary>
+    /// <summary>보스를 처치하면 바로 증강을 고른다. 마지막 보스는 처치하는 순간 클리어라 나오지 않는다.</summary>
     [CreateAssetMenu(menuName = "Tower Defense/Augment Source/Boss", fileName = "BossAugmentSource")]
     public class BossAugmentSource : AugmentSource
     {
@@ -23,7 +23,7 @@ namespace TowerDefense.Augments
 
             public override void OnEnemyKilled(Enemy enemy)
             {
-                if (enemy.Definition.IsBoss && !System.IsFinalWave) System.RequestOffer(data.TierChances);
+                if (enemy.Definition.IsBoss) System.RequestOffer(data.TierChances);
             }
         }
     }

@@ -626,7 +626,7 @@ MonoBehaviour:
   input: {fileID: 265141008}
   setup: {fileID: 265141010}
   constraints: {fileID: 265141016}
-  waveSpawner: {fileID: 640471811}
+  spawner: {fileID: 640471811}
   baseHealth: {fileID: 1981162859}
   disableOnEnd:
   - {fileID: 265141003}
@@ -669,7 +669,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Core.DebugHud
   modeController: {fileID: 265141003}
-  waveSpawner: {fileID: 640471811}
+  spawner: {fileID: 640471811}
   playerMana: {fileID: 1216316830}
   baseHealth: {fileID: 1981162859}
   match: {fileID: 265141004}
@@ -683,6 +683,7 @@ MonoBehaviour:
   forecast: {fileID: 265141025}
   baseSelector: {fileID: 265141027}
   generator: {fileID: 1139177281}
+  speed: {fileID: 265141021}
 --- !u!4 &265141007
 Transform:
   m_ObjectHideFlags: 0
@@ -769,7 +770,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Economy.RewardDispenser
   wallet: {fileID: 265141011}
-  waveSpawner: {fileID: 640471811}
+  spawner: {fileID: 640471811}
   setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
 --- !u!114 &265141013
@@ -816,7 +817,7 @@ MonoBehaviour:
   setup: {fileID: 265141010}
   constraints: {fileID: 265141016}
   match: {fileID: 265141004}
-  waveSpawner: {fileID: 640471811}
+  spawner: {fileID: 640471811}
 --- !u!114 &265141016
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -846,7 +847,7 @@ MonoBehaviour:
   setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
   wallet: {fileID: 265141011}
-  waveSpawner: {fileID: 640471811}
+  spawner: {fileID: 640471811}
   match: {fileID: 265141004}
   pause: {fileID: 265141018}
 --- !u!114 &265141018
@@ -973,7 +974,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 289c772102c7bfe4aa92003b0298ff5f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.WaveForecastView
-  waveSpawner: {fileID: 640471811}
+  spawner: {fileID: 640471811}
   navigation: {fileID: 868717938}
   modifiers: {fileID: 265141014}
   modeController: {fileID: 265141003}
@@ -1161,7 +1162,6 @@ MonoBehaviour:
   grid: {fileID: 3070564}
   player: {fileID: 1216316828}
   wallet: {fileID: 265141011}
-  waveSpawner: {fileID: 640471811}
   setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
   research: {fileID: 265141009}
@@ -1369,7 +1369,7 @@ GameObject:
   - component: {fileID: 640471812}
   - component: {fileID: 640471811}
   m_Layer: 0
-  m_Name: WaveSpawner
+  m_Name: EnemySpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1387,7 +1387,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3baac33b3e68083489f6a6581c17ecd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Enemies.WaveSpawner
-  input: {fileID: 265141008}
   setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
   navigation: {fileID: 868717938}
@@ -2371,7 +2370,7 @@ MonoBehaviour:
   setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
   navigation: {fileID: 868717938}
-  waveSpawner: {fileID: 640471811}
+  spawner: {fileID: 640471811}
 --- !u!23 &1981162856
 MeshRenderer:
   m_ObjectHideFlags: 0

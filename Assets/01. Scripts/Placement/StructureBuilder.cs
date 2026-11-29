@@ -8,14 +8,13 @@ using TowerDefense.Game;
 using TowerDefense.Grid;
 using TowerDefense.Structures;
 using TowerDefense.Upgrades;
-using TowerDefense.Waves;
 using UnityEngine;
 
 namespace TowerDefense.Placement
 {
     /// <summary>
     /// 설치물(타워, 건물)의 설치·제거·수리 규칙. 입력이나 화면 표시는 다루지 않는다.
-    /// 설치할 때 비용을 내고, 제거하면 준비 시간에는 전액, 웨이브 진행 중에는 일부를 돌려받으며 잃은 체력만큼 줄어든다.
+    /// 설치할 때 비용을 내고, 제거하면 설치한 직후에는 전액, 그 뒤에는 일부를 돌려받으며 잃은 체력만큼 줄어든다.
     /// 부서진 설치물은 돌려받는 것 없이 사라진다.
     /// 타워는 벽 위에도 올린다. 적은 벽만 공격하고, 벽을 팔거나 벽이 부서지면 위의 타워도 함께 사라진다.
     /// </summary>
@@ -24,7 +23,6 @@ namespace TowerDefense.Placement
         [SerializeField] private BuildGrid grid;
         [SerializeField] private Transform player;
         [SerializeField] private ResourceWallet wallet;
-        [SerializeField] private WaveSpawner waveSpawner;
         [SerializeField] private GameSetup setup;
         [SerializeField] private RunModifiers modifiers;
         [SerializeField] private ResearchState research;
@@ -120,18 +118,23 @@ namespace TowerDefense.Placement
         /// <summary>지금 제거하면 돌려받는 자원. 위에 올린 것이 있으면 함께 제거하므로 합친다.</summary>
         public List<ResourceAmount> GetRefund(Structure structure)
         {
-            float rate = waveSpawner.IsWaveRunning ? setup.Map.CombatRefundRate : 1f;
             // 부서지기 직전에 팔아 전부 돌려받지 못하게 남은 체력만큼만 준다
-            float own = rate * GetHealthRatio(structure);
+            float own = GetRefundRate(structure) * GetHealthRatio(structure);
             var refund = new List<ResourceAmount>();
             // 올라간 것은 받치는 것이 부서지면 함께 사라지므로, 받치는 것의 체력도 곱한다
             AddRefund(refund, structure, structure.Support != null ? own * GetHealthRatio(structure.Support) : own);
             if (structure.Rider != null)
             {
                 AddRefund(refund, structure.Rider,
-                    rate * GetHealthRatio(structure.Rider) * GetHealthRatio(structure));
+                    GetRefundRate(structure.Rider) * GetHealthRatio(structure.Rider) * GetHealthRatio(structure));
             }
             return refund;
+        }
+
+        // 설치한 직후에는 잘못 놓은 것을 고칠 수 있게 전부 돌려준다. 일시정지한 동안은 시간이 흐르지 않는다
+        private float GetRefundRate(Structure structure)
+        {
+            return Time.time - structure.PlacedTime <= setup.Map.FullRefundSeconds ? 1f : setup.Map.RefundRate;
         }
 
         private static float GetHealthRatio(Structure structure)

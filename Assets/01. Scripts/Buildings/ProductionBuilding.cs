@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TowerDefense.Buildings
 {
     /// <summary>
-    /// 설치된 채집 시설. 게임 시간으로 주기마다 자원을 공용 창고에 넣는다. 준비 시간과 웨이브를 가리지 않는다.
+    /// 설치된 채집 시설. 게임 시간으로 주기마다 자원을 공용 창고에 넣는다. 습격 중에도 멈추지 않는다.
     /// </summary>
     public class ProductionBuilding : Building
     {

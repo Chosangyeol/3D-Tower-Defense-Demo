@@ -6,9 +6,10 @@ using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Magic;
 using TowerDefense.Player;
-using TowerDefense.Waves;
+using TowerDefense.Spawning;
 using TowerDefense.World;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TowerDefense.UI
 {
@@ -21,7 +22,8 @@ namespace TowerDefense.UI
         public float Bottom { get; private set; } = 200f;
 
         [SerializeField] private GameModeController modeController;
-        [SerializeField] private WaveSpawner waveSpawner;
+        [FormerlySerializedAs("waveSpawner")]
+        [SerializeField] private EnemySpawner spawner;
         [SerializeField] private PlayerMana playerMana;
         [SerializeField] private Health baseHealth;
         [SerializeField] private MatchController match;
@@ -32,9 +34,12 @@ namespace TowerDefense.UI
         [SerializeField] private PlayerGatherer gatherer;
         [SerializeField] private AugmentSystem augments;
         [SerializeField] private PlayerAltarUser altarUser;
-        [SerializeField] private WaveForecastView forecast;
+        [SerializeField] private RaidForecastView forecast;
         [SerializeField] private BaseSelector baseSelector;
         [SerializeField] private MapGenerator generator;
+        [SerializeField] private GameSpeed speed;
+
+        private GUIStyle banner;
 
         // 조준한 자원 노드의 안내와 채집 진행도
         private void DrawGathering()
@@ -105,10 +110,11 @@ namespace TowerDefense.UI
             var area = new Rect(Screen.width * 0.5f - 170f, 110f, 340f, 160f);
             bool victory = match.Result == MatchResult.Victory;
             CampaignDefinition campaign = setup.Campaign;
+            string time = Clock(spawner.Elapsed);
             string message = victory
-                ? $"클리어!\n남은 기지 체력 {baseHealth.Current}/{baseHealth.Max} · 난이도 {constraints.Score}"
-                : $"패배 · 웨이브 {waveSpawner.StartedWaves}\n기지가 파괴되었습니다";
-            message += $"\n최고 웨이브 {RunRecord.BestWave(campaign)} · 클리어 {RunRecord.ClearCount(campaign)}회"
+                ? $"클리어! · {time}\n남은 기지 체력 {baseHealth.Current}/{baseHealth.Max} · 난이도 {constraints.Score}"
+                : $"패배 · {time} 버팀\n기지가 파괴되었습니다";
+            message += $"\n가장 오래 버틴 시간 {Clock(RunRecord.BestSeconds(campaign))} · 클리어 {RunRecord.ClearCount(campaign)}회"
                        + $" · 최고 난이도 {RunRecord.BestScore(campaign)}";
             if (victory && RunRecord.ClearCount(campaign) == 1) message += "\n제약이 해금되었습니다";
             GUI.Box(area, message);
@@ -134,32 +140,73 @@ namespace TowerDefense.UI
             GUI.Label(new Rect(area.x + 8f, area.y + 2f, area.width, area.height), $"마나 {Mathf.FloorToInt(playerMana.Current)}/{playerMana.Max}");
         }
 
-        private string DescribeWave()
+        /// <summary>"12:05"처럼 분과 초.</summary>
+        private static string Clock(float seconds)
         {
-            string progress = $"웨이브 {waveSpawner.StartedWaves}/{waveSpawner.WaveCount}";
-            string state = waveSpawner.IsWaveRunning ? $"남은 적 {waveSpawner.AliveCount}"
-                : waveSpawner.IsAllCleared ? "모든 웨이브 종료"
-                : "준비 시간";
-            string health = baseHealth != null ? $" · 기지 체력 {baseHealth.Current}/{baseHealth.Max}" : "";
-            string text = $"{progress} · {state} · 처치 {waveSpawner.KilledCount}{health}";
+            int total = Mathf.Max(Mathf.CeilToInt(seconds), 0);
+            return $"{total / 60}:{total % 60:00}";
+        }
 
-            if (waveSpawner.IsPreparing)
+        private string DescribeProgress()
+        {
+            string health = baseHealth != null ? $" · 기지 체력 {baseHealth.Current}/{baseHealth.Max}" : "";
+            int elapsed = Mathf.FloorToInt(spawner.Elapsed);
+            string text = $"시간 {elapsed / 60}:{elapsed % 60:00} · 적 {spawner.AliveCount} · 처치 {spawner.KilledCount}{health}";
+            if (baseSelector.IsSelecting) return text;
+
+            if (spawner.Elapsed < spawner.SpawnStartTime)
             {
-                foreach (SpawnForecast entrance in forecast.Forecast)
+                text += $"\n적이 나오기까지 {Clock(spawner.SpawnStartTime - spawner.Elapsed)}";
+            }
+            else
+            {
+                string directions = "";
+                foreach (SpawnPoint spawn in spawner.GetAmbientSpawns(spawner.Elapsed))
                 {
-                    text += $"\n다음 웨이브 {entrance.Spawn.Name}: {entrance.DescribeEnemies()}";
+                    directions += (directions.Length > 0 ? ", " : "") + spawn.Name;
                 }
-                int seconds = Mathf.CeilToInt(waveSpawner.TimeUntilNextWave);
-                if (!baseSelector.IsSelecting)
+                string kinds = "";
+                foreach (EnemyDefinition enemy in spawner.GetAmbientEnemies(spawner.Elapsed))
                 {
-                    text += $"\n다음 웨이브까지 {seconds / 60}:{seconds % 60:00} · Enter: 바로 시작";
+                    kinds += (kinds.Length > 0 ? ", " : "") + enemy.DisplayName;
                 }
+                text += $"\n상시 습격: {directions} · {kinds}";
+            }
+            if (spawner.NextRaid != null)
+            {
+                text += $"\n다음 대습격 {spawner.StartedRaids + 1}/{spawner.RaidCount} · {Clock(spawner.TimeUntilNextRaid)} 뒤";
+            }
+            foreach (SpawnForecast entrance in forecast.Forecast)
+            {
+                text += $"\n대습격 {entrance.Spawn.Name}: {entrance.DescribeEnemies()}";
             }
             return text;
         }
 
+        // 대습격 예고와 일시정지는 두 모드에서 모두 화면 위 가운데에 보여준다
+        private void DrawBanner(float y)
+        {
+            string message = "";
+            if (speed.IsStopped) message = "일시정지";
+            else if (spawner.TryGetAlert(out int number, out _, out float secondsLeft))
+            {
+                string name = number == spawner.RaidCount ? "마지막 대습격" : $"대습격 {number}";
+                string directions = "";
+                foreach (SpawnForecast entrance in forecast.Forecast)
+                {
+                    directions += (directions.Length > 0 ? ", " : "") + entrance.Spawn.Name;
+                }
+                message = secondsLeft > 0f ? $"{name} · {Clock(secondsLeft)} 뒤 · {directions}" : $"{name} 진행 중 · {directions}";
+            }
+            if (message.Length == 0) return;
+
+            banner ??= new GUIStyle(GUI.skin.box) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            float width = banner.CalcSize(new GUIContent(message)).x + 32f;
+            GUI.Box(new Rect((Screen.width - width) * 0.5f, y, width, 34f), message, banner);
+        }
+
         // 살아 있는 보스의 이름과 체력 막대를 화면 위 가운데에 보여준다
-        private void DrawBosses()
+        private float DrawBosses()
         {
             float width = Mathf.Min(520f, Screen.width * 0.4f);
             float y = 10f;
@@ -183,6 +230,7 @@ namespace TowerDefense.UI
                 GUI.color = previous;
                 y += 46f;
             }
+            return y;
         }
 
         private void OnGUI()
@@ -191,7 +239,7 @@ namespace TowerDefense.UI
 
             bool build = modeController.CurrentMode == GameMode.Build;
             string text = build
-                ? "[배치 모드]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\nZ/X/V: 건물 분류 · 1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소·접기\n설치물 클릭: 선택 · U: 연구 · F: 2배속 · Tab: 전투 모드"
+                ? "[배치 모드]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\nZ/X/V: 건물 분류 · 1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소·접기\n설치물 클릭: 선택 · U: 연구 · F: 2배속 · Space: 일시정지 · Tab: 전투 모드"
                 : "[전투 모드]\nWASD: 이동 · Shift: 달리기 · Space: 점프 · 마우스: 시점\n좌클릭: 마법 · E: 채집 · Tab: 배치 모드";
 
             if (baseSelector.IsSelecting)
@@ -199,9 +247,9 @@ namespace TowerDefense.UI
                 text = "[기지 놓기]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\n밝게 표시한 구역에서 기지를 놓을 칸을 클릭하세요";
             }
 
-            if (waveSpawner != null) text += "\n" + DescribeWave();
+            if (spawner != null) text += "\n" + DescribeProgress();
             if (constraints.Active.Count > 0) text += $"\n제약 {constraints.Active.Count}개 · 난이도 {constraints.Score}";
-            if (waveSpawner.StartedWaves == 0 && constraintPanel.CanOpen) text += "\nC: 제약 선택";
+            if (match.Result == MatchResult.InProgress && constraintPanel.CanOpen) text += "\nC: 제약 선택";
             if (wallet != null) text += "\n" + DescribeResources();
             if (augments.Acquired.Count > 0) text += "\n" + DescribeAugments();
             text += $"\n맵 번호 {generator.Seed}";
@@ -211,13 +259,14 @@ namespace TowerDefense.UI
             GUI.Box(new Rect(10, 10, 460f, height + 4f), text);
             Bottom = 14f + height;
 
-            DrawBosses();
+            float below = DrawBosses();
 
             if (match != null && match.Result != MatchResult.InProgress)
             {
                 DrawResult();
                 return;
             }
+            DrawBanner(below);
 
             if (!build)
             {
