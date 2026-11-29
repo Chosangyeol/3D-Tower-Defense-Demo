@@ -40,6 +40,8 @@ namespace TowerDefense.Towers
 
         public override BuildCategory Category => BuildCategory.Tower;
         public override Structure Prefab => prefab;
+        public override bool Mountable => true;
+        public override string PlacementHint => "벽 위에도 설치";
         public float Range => range;
         public TowerAttack Attack => attack;
         public float Damage => damage;

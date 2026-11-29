@@ -238,8 +238,13 @@ namespace TowerDefense.Enemies
 
             foreach (KeyValuePair<Vector2Int, Mark> mark in marks)
             {
-                // 부술 칸은 설치물 위에 보이도록 띄운다
-                float lift = mark.Value == Mark.Break ? 2.4f : heightOffset;
+                // 부술 칸은 설치물 위에 보이도록 띄운다. 위에 타워가 있으면 그 높이만큼 더 띄운다
+                float lift = heightOffset;
+                if (mark.Value == Mark.Break)
+                {
+                    Structure broken = GetStructure(mark.Key);
+                    lift = 2.4f + (broken.Rider != null ? broken.Definition.MountHeight : 0f);
+                }
                 float fill = spawnCells.Contains(mark.Key) || mark.Value == Mark.Break ? tileFill : routeFill;
                 AddTile(grid.CellToWorld(mark.Key) + Vector3.up * lift, fill, triangles[(int)mark.Value]);
             }

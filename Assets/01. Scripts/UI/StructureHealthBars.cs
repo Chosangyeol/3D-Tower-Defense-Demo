@@ -28,7 +28,9 @@ namespace TowerDefense.UI
             {
                 if (!structure.IsDamaged) continue;
 
-                Vector3 screen = viewCamera.WorldToScreenPoint(structure.transform.position + Vector3.up * height);
+                // 위에 타워가 있으면 타워에 가리지 않게 그만큼 높이 띄운다
+                float lift = height + (structure.Rider != null ? structure.Definition.MountHeight : 0f);
+                Vector3 screen = viewCamera.WorldToScreenPoint(structure.transform.position + Vector3.up * lift);
                 if (screen.z <= 0f) continue;
 
                 var area = new Rect(screen.x - Width * 0.5f, Screen.height - screen.y, Width, Height);

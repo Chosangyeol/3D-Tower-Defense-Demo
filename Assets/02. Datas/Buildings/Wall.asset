@@ -23,7 +23,8 @@ MonoBehaviour:
   prefab: {fileID: 512091109195327160, guid: 487afaa4ec177424f9a5ec0c3f4ead3b, type: 3}
   special: 0
   description: "\uC801\uC758 \uAE38\uC744 \uB9C9\uB294\uB2E4. \uAE38\uC774 \uC644\uC804\uD788
-    \uB9C9\uD788\uBA74 \uC801\uC774 \uBD80\uC21C\uB2E4. \uB9C8\uBC95\uC740 \uD1B5\uACFC\uD55C\uB2E4"
+    \uB9C9\uD788\uBA74 \uC801\uC774 \uBD80\uC21C\uB2E4. \uB9C8\uBC95\uC740 \uD1B5\uACFC\uD55C\uB2E4.
+    \uC704\uC5D0 \uD0C0\uC6CC\uB97C \uC62C\uB9B4 \uC218 \uC788\uB2E4"
   levelUps:
   - cost:
     - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
@@ -42,3 +43,4 @@ MonoBehaviour:
   attachments:
   - {fileID: 11400000, guid: 8ae6bc8d460c0e74a85f0e974776f764, type: 2}
   - {fileID: 11400000, guid: a921bda4ca273fb499aa5b15a97fc1f0, type: 2}
+  towerMountHeight: 1.42

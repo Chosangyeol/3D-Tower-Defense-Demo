@@ -17,14 +17,17 @@ namespace TowerDefense.Placement
         private StructureDefinition ghostDefinition;
         private Renderer[] ghostRenderers;
 
-        /// <summary>빈 칸에 고스트와 범위를 보여준다.</summary>
-        public void ShowGhost(StructureDefinition definition, Vector3 position, bool canPlace, float range)
+        /// <summary>설치할 칸에 고스트와 범위를 보여준다.</summary>
+        /// <param name="ground">칸의 바닥 위치. 범위는 바닥에 그린다</param>
+        /// <param name="position">설치물이 놓일 위치. 벽 위에 올리면 바닥보다 높다</param>
+        public void ShowGhost(StructureDefinition definition, Vector3 ground, Vector3 position, bool canPlace,
+            float range)
         {
             EnsureGhost(definition);
             ghost.transform.position = position;
             ghost.gameObject.SetActive(true);
             SetGhostMaterial(canPlace ? validMaterial : invalidMaterial);
-            ShowIndicator(position, range);
+            ShowIndicator(ground, range);
         }
 
         /// <summary>설치된 것의 범위만 보여준다.</summary>

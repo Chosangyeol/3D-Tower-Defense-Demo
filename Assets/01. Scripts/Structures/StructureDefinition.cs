@@ -40,6 +40,11 @@ namespace TowerDefense.Structures
         /// <summary>설치할 수 있는 곳이 따로 있으면 안내 문구. 빈 칸이면 어디든 되는 것은 빈 글자.</summary>
         public virtual string PlacementHint => "";
 
+        /// <summary>벽처럼 받쳐 주는 설치물 위에 올려 놓을 수 있는지 여부.</summary>
+        public virtual bool Mountable => false;
+        /// <summary>위에 다른 설치물을 올릴 때의 높이. 0이면 올릴 수 없다.</summary>
+        public virtual float MountHeight => 0f;
+
         /// <summary>그 칸의 땅에 놓을 수 있는지 확인한다. 기본은 빈 칸.</summary>
         public virtual bool FitsCell(BuildGrid grid, Vector2Int cell)
         {

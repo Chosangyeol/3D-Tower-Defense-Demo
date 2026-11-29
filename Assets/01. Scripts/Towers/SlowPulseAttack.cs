@@ -30,7 +30,8 @@ namespace TowerDefense.Towers
 
             if (pulsePrefab == null) return;
 
-            Vector3 center = tower.transform.position + Vector3.up * pulseHeight;
+            // 벽 위의 타워도 적이 있는 바닥에 파동을 보여준다
+            Vector3 center = tower.GroundPosition + Vector3.up * pulseHeight;
             Instantiate(pulsePrefab, center, Quaternion.identity).Show(stats.Range);
         }
     }

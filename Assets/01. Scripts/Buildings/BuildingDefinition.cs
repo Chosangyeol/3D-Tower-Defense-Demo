@@ -35,9 +35,12 @@ namespace TowerDefense.Buildings
         [SerializeField] private BuildingLevelUp[] levelUps = new BuildingLevelUp[0];
         [Tooltip("이 건물에 붙일 수 있는 부착물. 건물마다 하나만 붙인다")]
         [SerializeField] private AttachmentDefinition[] attachments = new AttachmentDefinition[0];
+        [Tooltip("위에 타워를 올릴 때의 높이. 0이면 올릴 수 없다")]
+        [SerializeField, Min(0f)] private float towerMountHeight;
 
         public override BuildCategory Category => special ? BuildCategory.Special : BuildCategory.Basic;
         public override Structure Prefab => prefab;
+        public override float MountHeight => towerMountHeight;
         public string Description => description;
         public int MaxLevel => 1 + levelUps.Length;
         public IReadOnlyList<AttachmentDefinition> Attachments => attachments;

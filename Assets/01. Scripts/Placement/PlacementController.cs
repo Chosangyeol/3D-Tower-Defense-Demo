@@ -104,10 +104,16 @@ namespace TowerDefense.Placement
         /// <summary>선택한 설치물을 제거하고 환급받는다.</summary>
         public bool RemoveSelected()
         {
-            if (Selected == null || !builder.TryRemove(Selected.Cell)) return false;
+            if (Selected == null || !builder.TryRemove(Selected)) return false;
 
             Selected = null;
             return true;
+        }
+
+        /// <summary>선택을 다른 설치물로 바꾼다. 같은 칸의 벽과 그 위의 타워를 오갈 때 쓴다.</summary>
+        public void Select(Structure structure)
+        {
+            if (Selected != null && structure != null) Selected = structure;
         }
 
         private void OnEnable()
@@ -221,14 +227,17 @@ namespace TowerDefense.Placement
                 return;
             }
 
-            if (builder.TryGetStructure(cell, out Structure occupied))
+            // 이미 설치한 칸에서는 그것의 범위를 보여준다. 그 위에 올릴 수 있으면 고스트를 보여준다
+            if (!builder.TryGetSupport(Placing, cell, out _)
+                && builder.TryGetTopStructure(cell, out Structure occupied))
             {
                 preview.ShowRange(grid.CellToWorld(cell), occupied.Range);
             }
             else
             {
                 bool buildable = builder.CanPlace(Placing, cell) && builder.CanAfford(Placing);
-                preview.ShowGhost(Placing, grid.CellToWorld(cell), buildable, builder.GetRange(Placing));
+                preview.ShowGhost(Placing, grid.CellToWorld(cell), builder.GetPlacePosition(Placing, cell),
+                    buildable, builder.GetRange(Placing));
             }
 
             if (Placing.DragPlace)
@@ -274,7 +283,7 @@ namespace TowerDefense.Placement
         private void UpdateSelecting(bool onGrid, Vector2Int cell, bool pressed)
         {
             Structure hovered = null;
-            if (onGrid) builder.TryGetStructure(cell, out hovered);
+            if (onGrid) builder.TryGetTopStructure(cell, out hovered);
             // 빈 곳을 클릭하면 선택이 풀린다. 설치물을 선택하면 창이 가려지지 않게 목록을 접는다
             if (pressed)
             {
@@ -297,8 +306,11 @@ namespace TowerDefense.Placement
             cell = default;
             if (!viewCamera.pixelRect.Contains(pointer)) return false;
 
-            // 콜라이더 대신 그리드 높이의 평면과 교차시켜 타워에 가려지지 않게 한다
             Ray ray = viewCamera.ScreenPointToRay(pointer);
+            // 고르거나 타워를 놓을 때는, 벽 위에 보이는 것을 가리키면 뒤쪽 칸이 아니라 그 벽의 칸으로 본다
+            if ((Placing == null || Placing.Mountable) && builder.TryGetElevatedCell(ray, out cell)) return true;
+
+            // 그 밖에는 콜라이더 대신 그리드 높이의 평면과 교차시켜 타워에 가려지지 않게 한다
             var plane = new Plane(Vector3.up, grid.transform.position);
             if (!plane.Raycast(ray, out float distance)) return false;
 

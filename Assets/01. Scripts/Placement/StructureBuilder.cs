@@ -17,6 +17,7 @@ namespace TowerDefense.Placement
     /// 설치물(타워, 건물)의 설치·제거·수리 규칙. 입력이나 화면 표시는 다루지 않는다.
     /// 설치할 때 비용을 내고, 제거하면 준비 시간에는 전액, 웨이브 진행 중에는 일부를 돌려받으며 잃은 체력만큼 줄어든다.
     /// 부서진 설치물은 돌려받는 것 없이 사라진다.
+    /// 타워는 벽 위에도 올린다. 적은 벽만 공격하고, 벽을 팔거나 벽이 부서지면 위의 타워도 함께 사라진다.
     /// </summary>
     public class StructureBuilder : MonoBehaviour
     {
@@ -116,19 +117,38 @@ namespace TowerDefense.Placement
             return definition != null && wallet.CanAfford(GetCost(definition));
         }
 
-        /// <summary>지금 제거하면 돌려받는 자원.</summary>
+        /// <summary>지금 제거하면 돌려받는 자원. 위에 올린 것이 있으면 함께 제거하므로 합친다.</summary>
         public List<ResourceAmount> GetRefund(Structure structure)
         {
             float rate = waveSpawner.IsWaveRunning ? setup.Map.CombatRefundRate : 1f;
             // 부서지기 직전에 팔아 전부 돌려받지 못하게 남은 체력만큼만 준다
-            if (structure.Health != null) rate *= structure.Health.Current / structure.Health.Max;
+            float own = rate * GetHealthRatio(structure);
             var refund = new List<ResourceAmount>();
+            // 올라간 것은 받치는 것이 부서지면 함께 사라지므로, 받치는 것의 체력도 곱한다
+            AddRefund(refund, structure, structure.Support != null ? own * GetHealthRatio(structure.Support) : own);
+            if (structure.Rider != null)
+            {
+                AddRefund(refund, structure.Rider,
+                    rate * GetHealthRatio(structure.Rider) * GetHealthRatio(structure));
+            }
+            return refund;
+        }
+
+        private static float GetHealthRatio(Structure structure)
+        {
+            return structure.Health != null ? structure.Health.Current / structure.Health.Max : 1f;
+        }
+
+        private static void AddRefund(List<ResourceAmount> total, Structure structure, float rate)
+        {
             foreach (ResourceAmount item in structure.PaidCost)
             {
                 // 소수점은 버린다. 0.0001은 실수 계산 오차로 1이 깎이는 것을 막는다
-                refund.Add(new ResourceAmount(item.resource, Mathf.FloorToInt(item.amount * rate + 0.0001f)));
+                int amount = Mathf.FloorToInt(item.amount * rate + 0.0001f);
+                int index = total.FindIndex(entry => entry.resource == item.resource);
+                if (index < 0) total.Add(new ResourceAmount(item.resource, amount));
+                else total[index] = new ResourceAmount(item.resource, total[index].amount + amount);
             }
-            return refund;
         }
 
         /// <summary>끝까지 수리하는 비용. 온전하면 비어 있다.</summary>
@@ -163,10 +183,36 @@ namespace TowerDefense.Placement
             return true;
         }
 
+        /// <summary>
+        /// 그 칸에 놓으면 이미 있는 설치물(벽) 위에 올라가는지 확인하고, 받쳐 줄 설치물을 찾는다.
+        /// 올릴 수 있는 것이어야 하고 위가 비어 있어야 한다.
+        /// </summary>
+        public bool TryGetSupport(StructureDefinition definition, Vector2Int cell, out Structure support)
+        {
+            support = null;
+            if (definition == null || !definition.Mountable || !TryGetStructure(cell, out Structure ground)
+                || ground.Definition.MountHeight <= 0f || ground.Rider != null) return false;
+
+            support = ground;
+            return true;
+        }
+
+        /// <summary>그 칸에 놓을 때의 위치. 벽 위에 올라가면 그 높이만큼 위다.</summary>
+        public Vector3 GetPlacePosition(StructureDefinition definition, Vector2Int cell)
+        {
+            Vector3 position = grid.CellToWorld(cell);
+            if (TryGetSupport(definition, cell, out Structure support))
+            {
+                position += Vector3.up * support.Definition.MountHeight;
+            }
+            return position;
+        }
+
         /// <summary>그것을 설치할 수 있는 칸인지 확인한다. 비용은 따로 확인한다.</summary>
         public bool CanPlace(StructureDefinition definition, Vector2Int cell)
         {
-            if (definition == null || !definition.FitsCell(grid, cell)) return false;
+            if (definition == null
+                || (!TryGetSupport(definition, cell, out _) && !definition.FitsCell(grid, cell))) return false;
 
             // 적이나 플레이어가 서 있는 칸에는 설치할 수 없다
             foreach (Enemy enemy in Enemy.Active)
@@ -183,18 +229,30 @@ namespace TowerDefense.Placement
             List<ResourceAmount> cost = GetCost(definition);
             if (!wallet.TrySpend(cost)) return false;
 
-            Structure structure = Instantiate(definition.Prefab, grid.CellToWorld(cell), Quaternion.identity, transform);
+            bool mounted = TryGetSupport(definition, cell, out Structure support);
+            Structure structure = Instantiate(definition.Prefab, GetPlacePosition(definition, cell),
+                Quaternion.identity, transform);
             structure.name = $"{definition.name} {cell}";
             structure.Initialize(definition, cell, modifiers, wallet, cost);
-            grid.TryOccupy(cell, structure.gameObject);
+            if (mounted)
+            {
+                // 칸은 받치는 것이 이미 차지하고 있다. 바닥 표시를 다시 그리도록 알린다
+                support.Carry(structure);
+                grid.MarkChanged();
+            }
+            else
+            {
+                grid.TryOccupy(cell, structure.gameObject);
+            }
             registry.Add(structure);
             structure.Health.Died += _ => Demolish(structure);
             return true;
         }
 
-        public bool TryRemove(Vector2Int cell)
+        /// <summary>제거하고 환급한다. 위에 올린 것이 있으면 함께 제거한다.</summary>
+        public bool TryRemove(Structure structure)
         {
-            if (!TryGetStructure(cell, out Structure structure)) return false;
+            if (!IsPlaced(structure)) return false;
 
             if (structure.Definition != null) wallet.Add(GetRefund(structure));
             Clear(structure);
@@ -204,26 +262,86 @@ namespace TowerDefense.Placement
         private void Demolish(Structure structure)
         {
             // 이미 팔았거나 치운 것은 다시 처리하지 않는다
-            if (structure == null || !TryGetStructure(structure.Cell, out Structure placed) || placed != structure) return;
+            if (!IsPlaced(structure)) return;
 
+            Structure rider = structure.Rider;
             Clear(structure);
             Destroyed?.Invoke(structure);
+            if (!ReferenceEquals(rider, null)) Destroyed?.Invoke(rider);
+        }
+
+        private bool IsPlaced(Structure structure)
+        {
+            return structure != null && TryGetStructure(structure.Cell, out Structure ground)
+                   && (ground == structure || ground.Rider == structure);
         }
 
         private void Clear(Structure structure)
         {
-            grid.Release(structure.Cell);
+            if (structure.Rider != null) Clear(structure.Rider);
+
+            if (structure.Support != null)
+            {
+                structure.Dismount();
+                grid.MarkChanged();
+            }
+            else
+            {
+                grid.Release(structure.Cell);
+            }
             registry.Remove(structure);
             // 같은 프레임의 다른 처리에서 쓰이지 않게 먼저 끈다
             structure.gameObject.SetActive(false);
             Destroy(structure.gameObject);
         }
 
-        /// <summary>칸에 설치된 것을 찾는다.</summary>
+        /// <summary>칸을 차지한 설치물을 찾는다. 벽 위에 타워가 있으면 벽이다.</summary>
         public bool TryGetStructure(Vector2Int cell, out Structure structure)
         {
             structure = null;
             return grid.TryGetOccupant(cell, out GameObject occupant) && occupant.TryGetComponent(out structure);
+        }
+
+        /// <summary>칸에서 가장 위에 있는 설치물을 찾는다. 벽 위에 타워가 있으면 타워다.</summary>
+        public bool TryGetTopStructure(Vector2Int cell, out Structure structure)
+        {
+            if (!TryGetStructure(cell, out structure)) return false;
+
+            if (structure.Rider != null) structure = structure.Rider;
+            return true;
+        }
+
+        /// <summary>
+        /// 시선이 바닥보다 높은 곳의 설치물을 가리키는지 확인하고 그 칸을 찾는다.
+        /// 올라간 타워의 몸이나, 타워를 올릴 수 있는 설치물의 윗면이 해당한다.
+        /// </summary>
+        public bool TryGetElevatedCell(Ray ray, out Vector2Int cell)
+        {
+            cell = default;
+            float nearest = float.MaxValue;
+            foreach (RaycastHit hit in Physics.RaycastAll(ray))
+            {
+                Structure rider = hit.collider.GetComponentInParent<Structure>();
+                if (rider == null || rider.Support == null || hit.distance >= nearest) continue;
+
+                nearest = hit.distance;
+                cell = rider.Cell;
+            }
+            if (nearest < float.MaxValue) return true;
+
+            foreach (Structure structure in registry.Placed)
+            {
+                float height = structure.Definition.MountHeight;
+                if (height <= 0f) continue;
+
+                var top = new Plane(Vector3.up, structure.transform.position + Vector3.up * height);
+                if (!top.Raycast(ray, out float distance)
+                    || grid.WorldToCell(ray.GetPoint(distance)) != structure.Cell) continue;
+
+                cell = structure.Cell;
+                return true;
+            }
+            return false;
         }
     }
 }
