@@ -13,6 +13,7 @@
 | 플랫폼 | PC 전용 (키보드·마우스 기준) |
 | 인원 | 싱글 전용 (멀티플레이 제외) |
 | 적 경로 | 고정 경로 (메이즈 방식 아님). 경로 칸에는 타워 설치 불가 |
+| 입구 | 입구 여러 개(맵 1은 A·B·C)·기지 1개, 중간 합류. 웨이브의 적 묶음마다 입구를 직접 지정하고 동시 출발 가능. 모든 경로는 처음부터 표시(아직 안 쓴 경로는 흐리게), 준비 시간에 다음 웨이브의 입구와 적 수를 예고. 타워는 기지까지 남은 거리가 짧은 적 우선 |
 | 적의 기지 공격 | 모든 적은 기지 앞에 겹쳐 서서 기지가 무너질 때까지 공격. 웨이브는 모두 처치해야 끝남 |
 | 보스 | 10웨이브마다. 웨이브 데이터로 지정, 능력은 `EnemyAbility`로 확장. 소환 군주(10), 파쇄 거인(20), 강화판 최종 보스(30) |
 | 한 판의 구성 | 스테이지 없이 30웨이브. 최종 보스 처치로 클리어, 이후 플레이어가 제약을 골라 처음부터 재도전 |
@@ -116,9 +117,9 @@
 | 적 능력 | `EnemyAbility` | `Enemy`. 새 능력은 `EnemyAbility`와 `EnemyAbilityRuntime`을 상속하고, 실행 상태는 Runtime에 둔다 |
 | 마법 | `SpellDefinition` | `PlayerSpellCaster` |
 | 플레이어 능력치 | `PlayerStatsDefinition` | 이동, 마나 |
-| 웨이브 | `WaveDefinition` | 진행 데이터 |
+| 웨이브 | `WaveDefinition` | 진행 데이터. 묶음마다 입구 이름(`entrance`, 비우면 첫 입구)과 앞 묶음과 함께 출발(`withPrevious`) |
 | 진행 | `CampaignDefinition` | `GameSetup`을 통해 웨이브 순서, 준비 시간, 웨이브 배율, 제약 목록 |
-| 맵 | `MapDefinition` | `GameSetup`을 통해 경로, 기지, 시작 자원, 연구 목록, 연구소 건물 |
+| 맵 | `MapDefinition` | `GameSetup`을 통해 입구별 경로, 기지, 시작 자원, 연구 목록, 연구소 건물 |
 | 제약 | `ConstraintDefinition` | `RunConstraints`, 제약 화면 |
 | 연구 | `UpgradeDefinition` | `ResearchState`, 연구 화면. 맵 데이터의 연구 목록에 넣어야 나온다 |
 | 연구 갈래 | `ResearchBranchDefinition` | 연구 화면의 탭과 세로 줄, 효과를 적용할 타워 |
@@ -128,6 +129,7 @@
 | 자원 | `ResourceDefinition` | `ResourceWallet` |
 | 자원 노드 | `ResourceNodeDefinition` | `ResourceNode`, `PlayerGatherer` |
 
+- 맵의 경로는 모두 같은 칸(기지)에서 끝나야 한다. 경로의 칸 표시와 건설 금지는 `EnemyPathNetwork`가 맡고, 적은 `EnemyPath` 하나를 따라간다. 적끼리 앞뒤를 비교할 때는 `Enemy.RemainingDistance`를 쓴다.
 - 실행 중에는 데이터 에셋의 값을 바꾸지 않는다.
   - 판 안의 모든 수치 변화(연구, 제약, 증강)는 `RunModifiers`에 더하고, 값을 쓰는 쪽은 `RunModifiers.Get`으로 읽는다.
   - 새로 조정 가능한 수치는 `Stat`에 **새 번호**로 추가한다. (기존 번호는 데이터에 저장되어 있어 바꾸지 않는다)

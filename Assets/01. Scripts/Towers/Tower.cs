@@ -142,7 +142,7 @@ namespace TowerDefense.Towers
                 if (offset.sqrMagnitude > rangeSquared) continue;
 
                 int index = 0;
-                while (index < targets.Count && targets[index].DistanceTravelled >= enemy.DistanceTravelled) index++;
+                while (index < targets.Count && targets[index].RemainingDistance <= enemy.RemainingDistance) index++;
                 if (index >= maxCount) continue;
 
                 targets.Insert(index, enemy);

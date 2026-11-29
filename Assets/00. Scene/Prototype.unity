@@ -587,6 +587,7 @@ GameObject:
   - component: {fileID: 265141023}
   - component: {fileID: 265141024}
   - component: {fileID: 265141022}
+  - component: {fileID: 265141025}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -677,6 +678,7 @@ MonoBehaviour:
   gatherer: {fileID: 1216316833}
   augments: {fileID: 265141017}
   altarUser: {fileID: 1216316834}
+  forecast: {fileID: 265141025}
 --- !u!4 &265141007
 Transform:
   m_ObjectHideFlags: 0
@@ -953,6 +955,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.ResearchTabView
   research: {fileID: 265141009}
   panel: {fileID: 265141013}
+--- !u!114 &265141025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 289c772102c7bfe4aa92003b0298ff5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.WaveForecastView
+  waveSpawner: {fileID: 640471811}
+  paths: {fileID: 868717938}
+  modifiers: {fileID: 265141014}
+  modeController: {fileID: 265141003}
+  viewCamera: {fileID: 1602437872}
+  researchButton: {fileID: 265141022}
+  height: 2.5
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0
@@ -1394,7 +1415,7 @@ MonoBehaviour:
   input: {fileID: 265141008}
   setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
-  path: {fileID: 868717938}
+  paths: {fileID: 868717938}
   goal: {fileID: 1981162859}
 --- !u!4 &640471812
 Transform:
@@ -1522,6 +1543,9 @@ MonoBehaviour:
   heightOffset: 0.01
   tileFill: 0.9
   goalRadius: 0.9
+  unusedMaterial: {fileID: 2100000, guid: f895865c442c1e4408802d42b7631a78, type: 2}
+  usedMaterial: {fileID: 2100000, guid: 4d00a9dc4a1ce9243a0e8c6d4adc451e, type: 2}
+  nextMaterial: {fileID: 2100000, guid: 04b7113777fed154fa72ced2c0d2fd80, type: 2}
 --- !u!23 &868717939
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2409,7 +2433,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Core.BaseHealth
   setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
-  path: {fileID: 868717938}
+  paths: {fileID: 868717938}
   waveSpawner: {fileID: 640471811}
 --- !u!23 &1981162856
 MeshRenderer:

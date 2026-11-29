@@ -65,10 +65,30 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 38549844e47950a429096dcb01d85cc1, type: 2}
   - {fileID: 11400000, guid: 44bcde8fcdc99ce44b020a5de9ce8196, type: 2}
   researchBuilding: {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
-  pathWaypoints:
-  - {x: 0, y: 16}
-  - {x: 15, y: 16}
-  - {x: 15, y: 11}
-  - {x: 4, y: 11}
-  - {x: 4, y: 3}
-  - {x: 19, y: 3}
+  paths:
+  - name: A
+    waypoints:
+    - {x: 0, y: 16}
+    - {x: 15, y: 16}
+    - {x: 15, y: 11}
+    - {x: 4, y: 11}
+    - {x: 4, y: 3}
+    - {x: 19, y: 3}
+  - name: B
+    waypoints:
+    - {x: 19, y: 6}
+    - {x: 15, y: 6}
+    - {x: 15, y: 9}
+    - {x: 11, y: 9}
+    - {x: 11, y: 11}
+    - {x: 4, y: 11}
+    - {x: 4, y: 3}
+    - {x: 19, y: 3}
+  - name: C
+    waypoints:
+    - {x: 0, y: 14}
+    - {x: 2, y: 14}
+    - {x: 2, y: 7}
+    - {x: 4, y: 7}
+    - {x: 4, y: 3}
+    - {x: 19, y: 3}

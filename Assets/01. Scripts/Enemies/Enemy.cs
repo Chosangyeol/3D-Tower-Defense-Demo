@@ -49,8 +49,12 @@ namespace TowerDefense.Enemies
         public EnemyDefinition Definition { get; private set; }
         public EnemyStats Stats { get; private set; }
         public Health Health { get; private set; }
-        /// <summary>경로를 따라 이동한 거리. 클수록 기지에 가깝다.</summary>
+        /// <summary>따라가는 경로.</summary>
+        public EnemyPath Path => path;
+        /// <summary>경로를 따라 이동한 거리.</summary>
         public float DistanceTravelled { get; private set; }
+        /// <summary>기지까지 남은 거리. 경로가 달라도 작을수록 앞선 적이다.</summary>
+        public float RemainingDistance => path != null ? path.Length - DistanceTravelled : float.MaxValue;
         /// <summary>기지 앞에 도착해서 공격 중인지 여부.</summary>
         public bool IsAttacking { get; private set; }
         public bool IsAlive => path != null && !finished && Health.IsAlive;

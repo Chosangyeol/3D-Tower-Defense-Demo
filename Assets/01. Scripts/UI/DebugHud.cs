@@ -30,6 +30,7 @@ namespace TowerDefense.UI
         [SerializeField] private PlayerGatherer gatherer;
         [SerializeField] private AugmentSystem augments;
         [SerializeField] private PlayerAltarUser altarUser;
+        [SerializeField] private WaveForecastView forecast;
 
         // 조준한 자원 노드의 안내와 채집 진행도
         private void DrawGathering()
@@ -140,6 +141,10 @@ namespace TowerDefense.UI
 
             if (waveSpawner.IsPreparing)
             {
+                foreach (PathForecast entrance in forecast.Forecast)
+                {
+                    text += $"\n다음 웨이브 {entrance.Path.Name}: {entrance.DescribeEnemies()}";
+                }
                 int seconds = Mathf.CeilToInt(waveSpawner.TimeUntilNextWave);
                 text += $"\n다음 웨이브까지 {seconds / 60}:{seconds % 60:00} · Enter: 바로 시작";
             }
