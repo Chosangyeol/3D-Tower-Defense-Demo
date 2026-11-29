@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54d4addbf1aca42469193359b000ab96, type: 3}
+  m_Name: House
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Buildings.BuildingDefinition
+  displayName: "\uC9D1"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 30
+  maxCount: 0
+  maxHealth: 80
+  barrier: 0
+  dragPlace: 0
+  powerUse: 0
+  workers: 0
+  prefab: {fileID: 4316283472439083495, guid: ccd522793577f56418d21107ae5227ec, type: 3}
+  special: 0
+  description: "\uC8FC\uBBFC\uC774 \uC0B4 \uC790\uB9AC\uB97C \uB298\uB9B0\uB2E4.
+    \uC815\uC6D0 +4"
+  levelUps: []
+  attachments: []
+  towerMountHeight: 0
+  housing: 4
+  powerSupply: 0
+  powerRange: 0

@@ -23,6 +23,7 @@ MonoBehaviour:
   barrier: 0
   dragPlace: 0
   powerUse: 2
+  workers: 2
   prefab: {fileID: 5880670582331744553, guid: 1af52bb649c839d4d8c38548ed90b616, type: 3}
   special: 0
   description: 
@@ -49,8 +50,10 @@ MonoBehaviour:
     powerRange: 0
   attachments: []
   towerMountHeight: 0
+  housing: 0
   powerSupply: 0
   powerRange: 0
   buildOn: {fileID: 11400000, guid: 79a0f89eca4471a47a94b7c3785b37b8, type: 2}
+  product: {fileID: 0}
   interval: 10
   amountPerLevel: 030000000500000008000000

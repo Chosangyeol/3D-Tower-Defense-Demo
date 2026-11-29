@@ -19,7 +19,7 @@ namespace TowerDefense.UI
         private const float Gap = 2f;
         private const float Padding = 16f;
         private const float LabelHeight = 24f;
-        // 왼쪽 위의 안내와 연구 버튼이 차지하는 폭
+        // 왼쪽 위의 안내와 버튼이 차지하는 폭
         private const float HudWidth = 478f;
         // 화면 위 가운데의 대습격 알림이 차지하는 크기
         private const float BannerWidth = 520f;
@@ -32,8 +32,8 @@ namespace TowerDefense.UI
         [SerializeField] private RunModifiers modifiers;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private Camera viewCamera;
-        [Tooltip("탑뷰에서 글자가 왼쪽 위의 안내와 이 버튼을 가리지 않게 피한다")]
-        [SerializeField] private ResearchButton researchButton;
+        [Tooltip("탑뷰에서 글자가 왼쪽 위의 안내와 그 아래의 버튼을 가리지 않게 피한다")]
+        [SerializeField] private JobPanel jobPanel;
         [Tooltip("나오는 가장자리의 가운데에서 이만큼 위에 글자를 띄운다")]
         [SerializeField, Min(0f)] private float height = 2.5f;
 
@@ -172,7 +172,7 @@ namespace TowerDefense.UI
 
             area.x = Mathf.Clamp(area.x, Margin, Screen.width - width - Margin);
             area.y = Mathf.Clamp(area.y, Margin, Screen.height - LabelHeight - Margin);
-            var hud = new Rect(0f, 0f, HudWidth, researchButton.GetRect().yMax + Margin);
+            var hud = new Rect(0f, 0f, HudWidth, jobPanel.GetButtonRect().yMax + Margin);
             if (area.Overlaps(hud)) area.y = hud.yMax;
             var banner = new Rect((Screen.width - BannerWidth) * 0.5f, 0f, BannerWidth, BannerBottom);
             if (area.Overlaps(banner)) area.y = banner.yMax;

@@ -43,6 +43,8 @@ namespace TowerDefense.Buildings
         [SerializeField] private AttachmentDefinition[] attachments = new AttachmentDefinition[0];
         [Tooltip("위에 타워를 올릴 때의 높이. 0이면 올릴 수 없다")]
         [SerializeField, Min(0f)] private float towerMountHeight;
+        [Tooltip("이 건물이 늘려 주는 주민의 정원. 집이 아니면 0")]
+        [SerializeField, Min(0)] private int housing;
         [Header("마력 공급원 (아니면 0)")]
         [Tooltip("공급하는 마력. 이미 마력이 닿는 곳에 지어야 연결된다")]
         [SerializeField, Min(0)] private int powerSupply;
@@ -52,6 +54,7 @@ namespace TowerDefense.Buildings
         public override BuildCategory Category => special ? BuildCategory.Special : BuildCategory.Basic;
         public override Structure Prefab => prefab;
         public override float MountHeight => towerMountHeight;
+        public override int Housing => housing;
         public string Description => description;
         public int MaxLevel => 1 + levelUps.Length;
         public IReadOnlyList<AttachmentDefinition> Attachments => attachments;

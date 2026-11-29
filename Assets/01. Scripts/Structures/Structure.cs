@@ -39,6 +39,16 @@ namespace TowerDefense.Structures
         public bool IsPowered => PowerRatio > 0f;
         /// <summary>마력 공급원으로서 연결되어 있는지 여부. 공급원이 아니면 false.</summary>
         public bool IsConnectedSource { get; private set; }
+        /// <summary>필요한 일손.</summary>
+        public int Workers => Definition != null ? Definition.Workers : 0;
+        /// <summary>지금 일하는 주민. 일손이 필요한 것에만 정해진다.</summary>
+        public int AssignedWorkers { get; private set; }
+        /// <summary>일손과 식량에 따른 속도. 일손이 필요 없으면 1. 주민 관리(PopulationSystem)가 정한다.</summary>
+        public float WorkRatio { get; private set; } = 1f;
+        /// <summary>플레이어가 꺼 두었는지 여부.</summary>
+        public bool IsSwitchedOff { get; private set; }
+        /// <summary>마력, 일손, 식량을 모두 반영한 작동 속도.</summary>
+        public float Speed => PowerRatio * WorkRatio;
         /// <summary>올라간 높이를 뺀, 설치한 칸의 바닥 위치.</summary>
         public Vector3 GroundPosition => Support != null ? Support.transform.position : transform.position;
 
@@ -63,6 +73,28 @@ namespace TowerDefense.Structures
         {
             PowerRatio = ratio;
             IsConnectedSource = connectedSource;
+        }
+
+        public void SetStaff(int count, float workRatio)
+        {
+            AssignedWorkers = count;
+            WorkRatio = workRatio;
+        }
+
+        public void SetSwitchedOff(bool off)
+        {
+            IsSwitchedOff = off;
+        }
+
+        /// <summary>선택했을 때 보여줄 일손 상태. 일손이 필요 없으면 빈 글자.</summary>
+        public string DescribeWork()
+        {
+            if (Workers <= 0) return "";
+            if (IsSwitchedOff) return "꺼 둠";
+
+            string text = $"일손 {AssignedWorkers}/{Workers}";
+            // 들어간 인원의 몫보다 느리면 식량이 모자란 것이다
+            return WorkRatio + 0.001f < (float)AssignedWorkers / Workers ? text + " · 식량 부족" : text;
         }
 
         /// <summary>선택했을 때 보여줄 마력 상태. 마력과 관계없으면 빈 글자.</summary>

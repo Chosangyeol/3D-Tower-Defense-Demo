@@ -24,6 +24,8 @@ namespace TowerDefense.Structures
         [SerializeField] private bool dragPlace;
         [Tooltip("작동하는 데 쓰는 마력. 0이면 마력이 필요 없다")]
         [SerializeField, Min(0)] private int powerUse;
+        [Tooltip("최대 속도로 작동하는 데 필요한 주민. 0이면 일손이 필요 없다")]
+        [SerializeField, Min(0)] private int workers;
 
         /// <summary>하단 설치 막대에서 속하는 분류.</summary>
         public abstract BuildCategory Category { get; }
@@ -38,6 +40,13 @@ namespace TowerDefense.Structures
         /// <summary>길만 막는 것인지 여부. 적은 길이 막혔을 때만 부순다.</summary>
         public bool IsBarrier => barrier;
         public bool DragPlace => dragPlace;
+
+        /// <summary>필요한 일손. 0이면 일손이 필요 없다.</summary>
+        public int Workers => workers;
+        /// <summary>일손을 보내는 순서를 정하는, 만들어 내는 자원. 없으면 null.</summary>
+        public virtual ResourceDefinition JobProduct => null;
+        /// <summary>늘려 주는 주민의 정원.</summary>
+        public virtual int Housing => 0;
 
         /// <summary>그 레벨에서 쓰는 마력. 0이면 마력이 필요 없다.</summary>
         public virtual int GetPowerUse(int level) => powerUse;

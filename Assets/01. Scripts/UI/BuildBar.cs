@@ -19,7 +19,7 @@ namespace TowerDefense.UI
         private const float CategoryWidth = 130f;
         private const float CategoryHeight = 40f;
         private const float SlotWidth = 180f;
-        private const float SlotHeight = 52f;
+        private const float SlotHeight = 62f;
         private const float Gap = 6f;
         private const float Padding = 6f;
         // 화면 가장자리 스크롤 영역에 막대가 걸치지 않도록 띄운다
@@ -237,9 +237,11 @@ namespace TowerDefense.UI
                 : ResourceAmount.Describe(builder.GetCost(definition));
             int use = definition.GetPowerUse(1);
             if (unlocked && !full && use > 0) detail += $" · 마력 {use}";
+            if (unlocked && !full && definition.Workers > 0) detail += $" · 일손 {definition.Workers}";
+            if (unlocked && !full && definition.Housing > 0) detail += $" · 정원 +{definition.Housing}";
             // 자원이 모자라면 비용을 붉게 보여준다
             if (unlocked && !full && !builder.CanAfford(definition)) GUI.color = new Color(1f, 0.45f, 0.4f);
-            GUI.Label(new Rect(slot.x + 6f, slot.y + 28f, slot.width - 12f, 20f), detail, small);
+            GUI.Label(new Rect(slot.x + 6f, slot.y + 27f, slot.width - 12f, 32f), detail, small);
             GUI.color = previous;
         }
 

@@ -17,6 +17,18 @@ MonoBehaviour:
   baseAreaSize: 16
   basePowerSupply: 20
   basePowerRange: 7
+  food: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
+  jobOrder:
+  - {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
+  - {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+  - {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+  baseHousing: 6
+  startResidents: 6
+  residentSeconds: 10
+  foodSeconds: 10
+  foodPerResident: 1
+  foodToRecover: 10
+  hungrySpeed: 0.5
   startResources:
   - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
     amount: 100
@@ -24,6 +36,8 @@ MonoBehaviour:
     amount: 50
   - resource: {fileID: 11400000, guid: 5ab033ae4dbaa964ea3767365abd5a59, type: 2}
     amount: 0
+  - resource: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
+    amount: 100
   refundRate: 0.5
   fullRefundSeconds: 10
   repairCostRate: 0.5

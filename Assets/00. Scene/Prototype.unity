@@ -590,6 +590,7 @@ GameObject:
   - component: {fileID: 265141025}
   - component: {fileID: 265141026}
   - component: {fileID: 265141027}
+  - component: {fileID: 265141028}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -685,6 +686,7 @@ MonoBehaviour:
   generator: {fileID: 1139177281}
   speed: {fileID: 265141021}
   power: {fileID: 800984609}
+  population: {fileID: 1812760975}
 --- !u!4 &265141007
 Transform:
   m_ObjectHideFlags: 0
@@ -948,6 +950,7 @@ MonoBehaviour:
   placement: {fileID: 288478766}
   builder: {fileID: 288478770}
   bar: {fileID: 265141020}
+  population: {fileID: 1812760975}
   tabs:
   - {fileID: 265141024}
 --- !u!114 &265141024
@@ -981,7 +984,7 @@ MonoBehaviour:
   modifiers: {fileID: 265141014}
   modeController: {fileID: 265141003}
   viewCamera: {fileID: 1602437872}
-  researchButton: {fileID: 265141022}
+  jobPanel: {fileID: 265141028}
   height: 2.5
 --- !u!114 &265141026
 MonoBehaviour:
@@ -1020,6 +1023,25 @@ MonoBehaviour:
   validMaterial: {fileID: 2100000, guid: 6d983b4188171d049acbe080a6aa2526, type: 2}
   invalidMaterial: {fileID: 2100000, guid: 6168ebb865616fc43a63b8b4f3ccb64e, type: 2}
   area: {fileID: 1397526280}
+--- !u!114 &265141028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2df9f700040717549bf46a38863f98d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.JobPanel
+  input: {fileID: 265141008}
+  modeController: {fileID: 265141003}
+  population: {fileID: 1812760975}
+  researchButton: {fileID: 265141022}
+  researchPanel: {fileID: 265141013}
+  constraintPanel: {fileID: 265141015}
+  baseSelector: {fileID: 265141027}
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0
@@ -1096,6 +1118,7 @@ MonoBehaviour:
   researchButton: {fileID: 265141022}
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
+  jobPanel: {fileID: 265141028}
   baseSelector: {fileID: 265141027}
 --- !u!4 &288478767
 Transform:
@@ -1150,6 +1173,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ff12f19050953e74a829c8497e15ca79, type: 2}
   - {fileID: 11400000, guid: 34f2a5cc5cc4d6e4380025adf92c1451, type: 2}
   - {fileID: 11400000, guid: fa524feca2fd8da44b4549a82a66c117, type: 2}
+  - {fileID: 11400000, guid: 6df12d3a47ae7984da297a9ec5dcc512, type: 2}
+  - {fileID: 11400000, guid: 03a4641d2b57e9d4fbd2c1234079b18e, type: 2}
 --- !u!114 &288478770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2502,6 +2527,56 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1799821647}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1812760974
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1812760976}
+  - component: {fileID: 1812760975}
+  m_Layer: 0
+  m_Name: Population
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1812760975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1812760974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab14cc23383539144a1b2e9d0ec66d09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Population.PopulationSystem
+  setup: {fileID: 265141010}
+  wallet: {fileID: 265141011}
+  grid: {fileID: 3070564}
+  navigation: {fileID: 868717938}
+  registry: {fileID: 288478771}
+  power: {fileID: 800984609}
+--- !u!4 &1812760976
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1812760974}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1981162854
 GameObject:
   m_ObjectHideFlags: 0
@@ -2722,3 +2797,4 @@ SceneRoots:
   - {fileID: 1442460484}
   - {fileID: 800984610}
   - {fileID: 1634498234}
+  - {fileID: 1812760976}

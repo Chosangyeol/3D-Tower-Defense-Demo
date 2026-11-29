@@ -3,6 +3,7 @@ using TowerDefense.Buildings;
 using TowerDefense.Combat;
 using TowerDefense.Economy;
 using TowerDefense.Placement;
+using TowerDefense.Population;
 using TowerDefense.Structures;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace TowerDefense.UI
     /// 다친 설치물은 제거 버튼 옆에 수리 버튼이 나온다. 부착물을 붙일 수 있는 건물은 레벨업 버튼 위에 부착 버튼이 나온다.
     /// 정보 탭에서는 설명(타워는 능력치)을 보여주고, 레벨이 있는 건물은 레벨업한다.
     /// 벽 위에 타워가 있으면 탭 왼쪽의 버튼으로 타워와 벽의 창을 오간다.
+    /// 일손이 필요한 시설은 정보 탭 아래에서 켜고 끈다.
     /// </summary>
     public class StructureWindow : MonoBehaviour, IMapOverlay
     {
@@ -23,10 +25,13 @@ namespace TowerDefense.UI
         private const float HeaderHeight = 36f;
         private const float ButtonHeight = 28f;
         private const float SwitchWidth = 112f;
+        // 레벨업 버튼과 나란히 놓일 때 켜고 끄는 버튼의 비율
+        private const float WorkFill = 0.28f;
 
         [SerializeField] private PlacementController placement;
         [SerializeField] private StructureBuilder builder;
         [SerializeField] private BuildBar bar;
+        [SerializeField] private PopulationSystem population;
         [Tooltip("정보 탭 다음에 붙는 기능 탭")]
         [SerializeField] private StructureTab[] tabs = new StructureTab[0];
 
@@ -111,11 +116,35 @@ namespace TowerDefense.UI
 
         private bool CanRepair => placement.Selected != null && placement.Selected.IsDamaged;
 
-        /// <summary>레벨업 버튼 영역. 정보 탭의 아래쪽. GUI 좌표.</summary>
+        /// <summary>레벨업 버튼 영역. 정보 탭의 아래쪽. 일손이 필요한 건물은 오른쪽 부분. GUI 좌표.</summary>
         public Rect GetLevelUpRect()
         {
-            Rect content = GetContentRect();
-            return new Rect(content.x, content.yMax - ButtonHeight, content.width, ButtonHeight);
+            Rect row = InfoRow;
+            if (placement.Selected == null || placement.Selected.Workers <= 0) return row;
+
+            float taken = row.width * WorkFill + 4f;
+            return new Rect(row.x + taken, row.y, row.width - taken, row.height);
+        }
+
+        /// <summary>켜고 끄는 버튼 영역. 일손이 필요 없으면 빈 영역. GUI 좌표.</summary>
+        public Rect GetWorkRect()
+        {
+            Structure selected = placement.Selected;
+            if (selected == null || selected.Workers <= 0) return default;
+
+            Rect row = InfoRow;
+            bool leveled = selected is Building building && building.Definition.MaxLevel > 1;
+            return leveled ? new Rect(row.x, row.y, row.width * WorkFill, row.height) : row;
+        }
+
+        // 정보 탭의 맨 아래 버튼 줄
+        private Rect InfoRow
+        {
+            get
+            {
+                Rect content = GetContentRect();
+                return new Rect(content.x, content.yMax - ButtonHeight, content.width, ButtonHeight);
+            }
         }
 
         /// <summary>부착 버튼 영역. 건물 데이터의 부착물 순서다. 붙였거나 붙일 것이 없으면 빈 영역. GUI 좌표.</summary>
@@ -170,6 +199,11 @@ namespace TowerDefense.UI
             if (tab > 0)
             {
                 functions[tab - 1].Click(point, GetContentRect(), shown);
+                return;
+            }
+            if (GetWorkRect().Contains(point))
+            {
+                population.SetSwitchedOff(shown, !shown.IsSwitchedOff);
                 return;
             }
             if (!(shown is Building building)) return;
@@ -279,9 +313,15 @@ namespace TowerDefense.UI
         private void DrawInfo()
         {
             string description = shown.Describe();
-            string power = shown.DescribePower();
-            if (power.Length > 0) description += $"\n{power}";
+            string state = shown.DescribePower();
+            string work = shown.DescribeWork();
+            if (work.Length > 0) state += state.Length > 0 ? $" · {work}" : work;
+            if (state.Length > 0) description += $"\n{state}";
             GUI.Label(GetContentRect(), description, small);
+            if (shown.Workers > 0)
+            {
+                GUI.Box(GetWorkRect(), shown.IsSwitchedOff ? "켜기" : "끄기", GUI.skin.button);
+            }
 
             if (!(shown is Building building)) return;
 

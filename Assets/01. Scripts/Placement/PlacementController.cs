@@ -32,6 +32,7 @@ namespace TowerDefense.Placement
         [SerializeField] private ResearchButton researchButton;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
+        [SerializeField] private JobPanel jobPanel;
         [SerializeField] private BaseSelector baseSelector;
 
         private static readonly BuildCategory[] Categories =
@@ -219,6 +220,7 @@ namespace TowerDefense.Placement
         {
             if (window.IsPointerOver(pointer)) return window;
             if (bar.IsPointerOver(pointer)) return bar;
+            if (jobPanel.IsPointerOver(pointer)) return jobPanel;
             return researchButton.IsPointerOver(pointer) ? (IMapOverlay)researchButton : null;
         }
 

@@ -68,6 +68,24 @@ namespace TowerDefense.Game
         [Tooltip("기지의 마력이 닿는 반지름(칸)")]
         [SerializeField, Min(0)] private int basePowerRange = 7;
 
+        [Header("주민과 식량")]
+        [SerializeField] private ResourceDefinition food;
+        [Tooltip("주민을 먼저 보내는 자원의 순서. 판 중에 바꿀 수 있다")]
+        [SerializeField] private ResourceDefinition[] jobOrder = new ResourceDefinition[0];
+        [Tooltip("기지에 살 수 있는 주민")]
+        [SerializeField, Min(0)] private int baseHousing = 6;
+        [Tooltip("기지를 놓을 때의 주민")]
+        [SerializeField, Min(0)] private int startResidents = 6;
+        [Tooltip("빈자리와 식량이 있을 때 주민 하나가 늘어나는 시간(초)")]
+        [SerializeField, Min(0.1f)] private float residentSeconds = 10f;
+        [Tooltip("이 시간(초)마다 주민 하나가 먹는 식량이 아래의 양이다")]
+        [SerializeField, Min(0.1f)] private float foodSeconds = 10f;
+        [SerializeField, Min(0f)] private float foodPerResident = 1f;
+        [Tooltip("식량이 이만큼 쌓여 있어야 주민이 늘고, 부족 상태가 풀린다")]
+        [SerializeField, Min(1)] private int foodToRecover = 10;
+        [Tooltip("부족 상태에서 식량을 만들지 않는 시설의 속도")]
+        [SerializeField, Range(0f, 1f)] private float hungrySpeed = 0.5f;
+
         [Header("자원")]
         [Tooltip("시작할 때 지급. 여기 적은 순서대로 화면에 표시한다 (0개도 표시)")]
         [SerializeField] private ResourceAmount[] startResources = new ResourceAmount[0];
@@ -106,6 +124,15 @@ namespace TowerDefense.Game
         public int BaseHealth => baseHealth;
         public int BasePowerSupply => basePowerSupply;
         public int BasePowerRange => basePowerRange;
+        public ResourceDefinition Food => food;
+        public IReadOnlyList<ResourceDefinition> JobOrder => jobOrder;
+        public int BaseHousing => baseHousing;
+        public int StartResidents => startResidents;
+        public float ResidentSeconds => residentSeconds;
+        public float FoodSeconds => foodSeconds;
+        public float FoodPerResident => foodPerResident;
+        public int FoodToRecover => foodToRecover;
+        public float HungrySpeed => hungrySpeed;
         public IReadOnlyList<ResourceAmount> StartResources => startResources;
         public float RefundRate => refundRate;
         public float FullRefundSeconds => fullRefundSeconds;

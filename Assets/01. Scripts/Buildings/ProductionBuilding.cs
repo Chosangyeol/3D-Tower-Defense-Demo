@@ -5,7 +5,7 @@ namespace TowerDefense.Buildings
 {
     /// <summary>
     /// 설치된 채집 시설. 게임 시간으로 주기마다 자원을 공용 창고에 넣는다. 습격 중에도 멈추지 않는다.
-    /// 마력이 닿아야 생산하며, 모자라면 그만큼 느리게 생산한다.
+    /// 마력이 닿고 일손이 있어야 생산하며, 마력·일손·식량이 모자라면 그만큼 느리게 생산한다.
     /// </summary>
     public class ProductionBuilding : Building
     {
@@ -33,7 +33,7 @@ namespace TowerDefense.Buildings
         {
             if (Definition == null) return "";
 
-            string next = IsPowered ? $"다음 생산까지 {Mathf.CeilToInt(TimeUntilNext / PowerRatio)}초" : "생산 멈춤";
+            string next = Speed > 0f ? $"다음 생산까지 {Mathf.CeilToInt(TimeUntilNext / Speed)}초" : "생산 멈춤";
             return $"{base.Describe()}\n{next}";
         }
 
@@ -47,7 +47,7 @@ namespace TowerDefense.Buildings
         {
             if (Definition == null || Time.deltaTime <= 0f) return;
 
-            elapsed += Time.deltaTime * PowerRatio;
+            elapsed += Time.deltaTime * Speed;
             float interval = Interval;
             // 넘친 시간은 다음 주기에 이어서, 배속이나 프레임 속도에 생산량이 달라지지 않게 한다
             while (elapsed >= interval)

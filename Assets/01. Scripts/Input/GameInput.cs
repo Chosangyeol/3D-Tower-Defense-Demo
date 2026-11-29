@@ -48,6 +48,8 @@ namespace TowerDefense.Controls
         /// <summary>누른 채 설치하면 설치 모드를 유지한다.</summary>
         public InputAction KeepPlacing { get; private set; }
         public InputAction Research { get; private set; }
+        /// <summary>일자리 창을 여닫는다.</summary>
+        public InputAction Jobs { get; private set; }
         public InputAction ToggleSpeed { get; private set; }
         /// <summary>일시정지하거나 다시 진행한다.</summary>
         public InputAction TogglePause { get; private set; }
@@ -93,6 +95,7 @@ namespace TowerDefense.Controls
             Cancel = buildMap.FindAction("Cancel", true);
             KeepPlacing = buildMap.FindAction("KeepPlacing", true);
             Research = buildMap.FindAction("Research", true);
+            Jobs = buildMap.FindAction("Jobs", true);
             ToggleSpeed = buildMap.FindAction("ToggleSpeed", true);
             TogglePause = buildMap.FindAction("TogglePause", true);
             Back = buildMap.FindAction("Back", true);

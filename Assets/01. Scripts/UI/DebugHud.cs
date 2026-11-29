@@ -6,6 +6,7 @@ using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Magic;
 using TowerDefense.Player;
+using TowerDefense.Population;
 using TowerDefense.Power;
 using TowerDefense.Spawning;
 using TowerDefense.World;
@@ -40,6 +41,7 @@ namespace TowerDefense.UI
         [SerializeField] private MapGenerator generator;
         [SerializeField] private GameSpeed speed;
         [SerializeField] private PowerGrid power;
+        [SerializeField] private PopulationSystem population;
 
         private GUIStyle banner;
 
@@ -100,6 +102,8 @@ namespace TowerDefense.UI
             string text = "";
             foreach (ResourceDefinition kind in wallet.Kinds)
             {
+                // 식량은 주민과 함께 아래 줄에 보여준다
+                if (kind == population.Food) continue;
                 if (text.Length > 0) text += " · ";
                 text += $"{kind.DisplayName} {wallet.GetAmount(kind)}";
             }
@@ -113,6 +117,16 @@ namespace TowerDefense.UI
             return power.Demand > power.Supply
                 ? $"<color=#ff8a80>{use} · 부족: {Mathf.FloorToInt(power.Efficiency * 100f)}% 속도</color>"
                 : use;
+        }
+
+        // 주민, 일손, 식량. 식량이 모자라면 붉게 보여준다
+        private string DescribePopulation()
+        {
+            float balance = population.GetFoodBalance();
+            string change = balance.ToString("+0.#;-0.#;0", System.Globalization.CultureInfo.InvariantCulture);
+            string text = $"주민 {population.Residents}/{population.Capacity} · 일손 {population.Working}/{population.Needed}"
+                          + $" · 식량 {population.FoodStock} ({change}/{population.FoodSeconds:0.#}초)";
+            return population.IsHungry ? $"<color=#ff8a80>{text}\n식량 부족: 생산 절반, 주민 증가 중단</color>" : text;
         }
 
         private void DrawResult()
@@ -250,7 +264,7 @@ namespace TowerDefense.UI
 
             bool build = modeController.CurrentMode == GameMode.Build;
             string text = build
-                ? "[배치 모드]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\nZ/X/V: 건물 분류 · 1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소·접기\n설치물 클릭: 선택 · U: 연구 · F: 2배속 · Space: 일시정지 · Tab: 전투 모드"
+                ? "[배치 모드]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\nZ/X/V: 건물 분류 · 1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소·접기\n설치물 클릭: 선택 · U: 연구 · J: 일자리 · Tab: 전투 모드\nF: 2배속 · Space: 일시정지"
                 : "[전투 모드]\nWASD: 이동 · Shift: 달리기 · Space: 점프 · 마우스: 시점\n좌클릭: 마법 · E: 채집 · Tab: 배치 모드";
 
             if (baseSelector.IsSelecting)
@@ -262,7 +276,7 @@ namespace TowerDefense.UI
             if (constraints.Active.Count > 0) text += $"\n제약 {constraints.Active.Count}개 · 난이도 {constraints.Score}";
             if (match.Result == MatchResult.InProgress && constraintPanel.CanOpen) text += "\nC: 제약 선택";
             if (wallet != null) text += "\n" + DescribeResources();
-            if (!baseSelector.IsSelecting) text += "\n" + DescribePower();
+            if (!baseSelector.IsSelecting) text += "\n" + DescribePower() + "\n" + DescribePopulation();
             if (augments.Acquired.Count > 0) text += "\n" + DescribeAugments();
             text += $"\n맵 번호 {generator.Seed}";
 

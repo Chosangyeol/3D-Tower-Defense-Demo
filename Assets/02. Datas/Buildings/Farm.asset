@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 078c659c1d4a6e0479ec2d7ba1b5502d, type: 3}
+  m_Name: Farm
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Buildings.ProductionBuildingDefinition
+  displayName: "\uB18D\uC7A5"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 25
+  maxCount: 0
+  maxHealth: 60
+  barrier: 0
+  dragPlace: 0
+  powerUse: 0
+  workers: 2
+  prefab: {fileID: 6718486630381070559, guid: 51a7c76dcf9a9c64f8cf0eaa3490e060, type: 3}
+  special: 0
+  description: 
+  levelUps: []
+  attachments: []
+  towerMountHeight: 0
+  housing: 0
+  powerSupply: 0
+  powerRange: 0
+  buildOn: {fileID: 0}
+  product: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
+  interval: 10
+  amountPerLevel: 08000000

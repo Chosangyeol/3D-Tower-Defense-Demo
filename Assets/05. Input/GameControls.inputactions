@@ -259,6 +259,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Jobs",
+                    "type": "Button",
+                    "id": "94c9af15-07d5-4de4-8ec9-c9fd5c571873",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "ToggleSpeed",
                     "type": "Button",
                     "id": "10d0fdf7-c670-4c57-9b59-47fa7573ab35",
@@ -575,6 +584,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "Research",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "235b8f9b-4874-4cd8-8f4d-a060c0ad61a7",
+                    "path": "<Keyboard>/j",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Jobs",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
