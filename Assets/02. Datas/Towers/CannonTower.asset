@@ -18,6 +18,10 @@ MonoBehaviour:
     amount: 30
   - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
     amount: 40
+  maxCount: 0
+  maxHealth: 150
+  barrier: 0
+  dragPlace: 0
   prefab: {fileID: 7286982645624467633, guid: 6a7f9b762ad86bb428251bed4cfda783, type: 3}
   range: 7
   attack: {fileID: 11400000, guid: 467fc16f2827b364d92b22e4061e7a7a, type: 2}

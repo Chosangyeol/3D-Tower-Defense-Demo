@@ -3,8 +3,8 @@ using TowerDefense.Enemies;
 
 namespace TowerDefense.Waves
 {
-    /// <summary>한 입구에서 나올 적의 종류와 수.</summary>
-    public class PathForecast
+    /// <summary>한 곳에서 나올 적의 종류와 수.</summary>
+    public class SpawnForecast
     {
         public readonly struct Entry
         {
@@ -20,12 +20,12 @@ namespace TowerDefense.Waves
 
         private readonly List<Entry> entries = new List<Entry>();
 
-        public PathForecast(EnemyPath path)
+        public SpawnForecast(SpawnPoint spawn)
         {
-            Path = path;
+            Spawn = spawn;
         }
 
-        public EnemyPath Path { get; }
+        public SpawnPoint Spawn { get; }
         /// <summary>처음 나오는 순서. 같은 적은 합친다.</summary>
         public IReadOnlyList<Entry> Entries => entries;
 

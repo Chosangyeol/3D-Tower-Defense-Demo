@@ -4,12 +4,13 @@ using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Waves;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 웨이브 예고. 준비 시간에 다음 웨이브가 올 길을 강조하고 입구 위에 적의 종류와 수를 보여준다.
-    /// 아직 적이 나온 적 없는 길은 흐리게 보여준다. 정식 UI가 생기면 교체한다.
+    /// 프로토타입용 임시 웨이브 예고. 준비 시간에 다음 웨이브의 적이 지날 길을 보여주고(설치하면 바로 바뀐다),
+    /// 나오는 곳 위에 적의 종류와 수를 보여준다. 정식 UI가 생기면 교체한다.
     /// </summary>
     public class WaveForecastView : MonoBehaviour
     {
@@ -21,23 +22,25 @@ namespace TowerDefense.UI
         private const float HudWidth = 478f;
 
         [SerializeField] private WaveSpawner waveSpawner;
-        [SerializeField] private EnemyPathNetwork paths;
+        [FormerlySerializedAs("paths")]
+        [SerializeField] private EnemyNavigation navigation;
         [SerializeField] private RunModifiers modifiers;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private Camera viewCamera;
         [Tooltip("탑뷰에서 글자가 왼쪽 위의 안내와 이 버튼을 가리지 않게 피한다")]
         [SerializeField] private ResearchButton researchButton;
-        [Tooltip("입구 칸에서 이만큼 위에 글자를 띄운다")]
+        [Tooltip("나오는 칸에서 이만큼 위에 글자를 띄운다")]
         [SerializeField, Min(0f)] private float height = 2.5f;
 
-        private List<PathForecast> forecast = new List<PathForecast>();
+        private List<SpawnForecast> forecast = new List<SpawnForecast>();
+        private readonly List<SpawnPoint> next = new List<SpawnPoint>();
         private bool stale = true;
         private int shownWave;
         private bool shownPreparing;
         private GUIStyle label;
 
-        /// <summary>준비 시간에는 다음 웨이브의 입구별 적. 웨이브 중에는 비어 있다.</summary>
-        public IReadOnlyList<PathForecast> Forecast
+        /// <summary>준비 시간에는 다음 웨이브의 곳별 적. 웨이브 중에는 비어 있다.</summary>
+        public IReadOnlyList<SpawnForecast> Forecast
         {
             get
             {
@@ -46,10 +49,10 @@ namespace TowerDefense.UI
             }
         }
 
-        /// <summary>입구 위 글자.</summary>
-        public static string Describe(PathForecast entrance)
+        /// <summary>나오는 곳 위의 글자.</summary>
+        public static string Describe(SpawnForecast entrance)
         {
-            return $"{entrance.Path.Name} · {entrance.DescribeEnemies()}";
+            return $"{entrance.Spawn.Name} · {entrance.DescribeEnemies()}";
         }
 
         private void OnEnable()
@@ -66,6 +69,8 @@ namespace TowerDefense.UI
         private void Update()
         {
             Refresh();
+            // 설치하거나 제거하면 길이 바뀐다
+            navigation.ShowRoutes(next);
         }
 
         // 효과가 바뀌면 적의 수가 달라질 수 있다
@@ -81,17 +86,9 @@ namespace TowerDefense.UI
             stale = false;
             shownWave = waveSpawner.StartedWaves;
             shownPreparing = waveSpawner.IsPreparing;
-            forecast = shownPreparing ? waveSpawner.GetNextWaveForecast() : new List<PathForecast>();
-
-            var styles = new PathStyle[paths.Paths.Count];
-            for (int i = 0; i < styles.Length; i++)
-            {
-                EnemyPath path = paths.Paths[i];
-                styles[i] = forecast.Exists(entrance => entrance.Path == path) ? PathStyle.Next
-                    : waveSpawner.IsPathUsed(path) ? PathStyle.Used
-                    : PathStyle.Unused;
-            }
-            paths.Show(styles);
+            forecast = shownPreparing ? waveSpawner.GetNextWaveForecast() : new List<SpawnForecast>();
+            next.Clear();
+            foreach (SpawnForecast entrance in forecast) next.Add(entrance.Spawn);
         }
 
         private void OnGUI()
@@ -103,12 +100,12 @@ namespace TowerDefense.UI
             // 다른 화면과 안내보다 뒤에 그린다
             GUI.depth = 10;
             var placed = new List<Rect>();
-            foreach (PathForecast entrance in forecast)
+            foreach (SpawnForecast entrance in forecast)
             {
                 var content = new GUIContent(Describe(entrance));
-                if (!TryGetLabelRect(entrance.Path, label.CalcSize(content).x + Padding, out Rect area)) continue;
+                if (!TryGetLabelRect(entrance.Spawn, label.CalcSize(content).x + Padding, out Rect area)) continue;
 
-                // 가까운 입구의 글자가 겹치면 아래로 민다
+                // 가까운 글자끼리 겹치면 아래로 민다
                 for (int i = 0; i < placed.Count; i++)
                 {
                     if (!area.Overlaps(placed[i])) continue;
@@ -142,11 +139,11 @@ namespace TowerDefense.UI
             label.hover.textColor = text;
         }
 
-        // 탑뷰에서는 화면 밖의 입구도 가장자리에 보여주고, 1인칭에서는 보이는 방향일 때만 보여준다
-        private bool TryGetLabelRect(EnemyPath path, float width, out Rect area)
+        // 탑뷰에서는 화면 밖의 것도 가장자리에 보여주고, 1인칭에서는 보이는 방향일 때만 보여준다
+        private bool TryGetLabelRect(SpawnPoint spawn, float width, out Rect area)
         {
             area = default;
-            Vector3 screen = viewCamera.WorldToScreenPoint(path.GetPoint(0) + Vector3.up * height);
+            Vector3 screen = viewCamera.WorldToScreenPoint(spawn.Position + Vector3.up * height);
             if (screen.z <= 0f) return false;
 
             area = new Rect(screen.x - width * 0.5f, Screen.height - screen.y - LabelHeight, width, LabelHeight);

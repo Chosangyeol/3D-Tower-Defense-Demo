@@ -16,6 +16,12 @@ namespace TowerDefense.Structures
         [SerializeField] private ResourceAmount[] cost = new ResourceAmount[0];
         [Tooltip("동시에 설치할 수 있는 수. 0이면 제한 없음")]
         [SerializeField, Min(0)] private int maxCount;
+        [Tooltip("적에게 이만큼 피해를 받으면 부서져 사라진다")]
+        [SerializeField, Min(1f)] private float maxHealth = 100f;
+        [Tooltip("벽·성문처럼 길만 막는 것. 적은 길이 완전히 막혔을 때만 부수고, 마법은 통과한다")]
+        [SerializeField] private bool barrier;
+        [Tooltip("누른 채 끌어서 여러 칸에 이어 설치한다")]
+        [SerializeField] private bool dragPlace;
 
         /// <summary>하단 설치 막대에서 속하는 분류.</summary>
         public abstract BuildCategory Category { get; }
@@ -25,6 +31,11 @@ namespace TowerDefense.Structures
         public IReadOnlyList<ResourceAmount> Cost => cost;
         /// <summary>동시에 설치할 수 있는 수. 0이면 제한 없음.</summary>
         public int MaxCount => maxCount;
+
+        public float MaxHealth => maxHealth;
+        /// <summary>길만 막는 것인지 여부. 적은 길이 막혔을 때만 부순다.</summary>
+        public bool IsBarrier => barrier;
+        public bool DragPlace => dragPlace;
 
         /// <summary>설치할 수 있는 곳이 따로 있으면 안내 문구. 빈 칸이면 어디든 되는 것은 빈 글자.</summary>
         public virtual string PlacementHint => "";

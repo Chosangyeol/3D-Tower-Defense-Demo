@@ -141,9 +141,9 @@ namespace TowerDefense.UI
 
             if (waveSpawner.IsPreparing)
             {
-                foreach (PathForecast entrance in forecast.Forecast)
+                foreach (SpawnForecast entrance in forecast.Forecast)
                 {
-                    text += $"\n다음 웨이브 {entrance.Path.Name}: {entrance.DescribeEnemies()}";
+                    text += $"\n다음 웨이브 {entrance.Spawn.Name}: {entrance.DescribeEnemies()}";
                 }
                 int seconds = Mathf.CeilToInt(waveSpawner.TimeUntilNextWave);
                 text += $"\n다음 웨이브까지 {seconds / 60}:{seconds % 60:00} · Enter: 바로 시작";
@@ -165,7 +165,7 @@ namespace TowerDefense.UI
                 string state = enemy.Health.DamageMultiplier < 1f ? "  [보호막]" : "";
                 if (enemy.IsSlowed) state += "  [감속]";
                 if (enemy.Health.DamageBonus > 0f) state += "  [취약]";
-                if (enemy.IsAttacking) state += "  [기지 공격 중]";
+                if (enemy.IsAttackingBase) state += "  [기지 공격 중]";
                 GUI.Label(new Rect(area.x + 8f, area.y + 2f, area.width, 20f),
                     $"{enemy.Definition.DisplayName}  {Mathf.CeilToInt(enemy.Health.Current)}/{enemy.Health.Max}{state}");
 

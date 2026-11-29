@@ -119,6 +119,12 @@ namespace TowerDefense.UI
             IsOpen = false;
         }
 
+        // 열어 둔 동안 연구소가 부서지면 닫는다
+        private void Update()
+        {
+            if (IsOpen && !research.HasLab) SetOpen(false);
+        }
+
         private void OnToggle(InputAction.CallbackContext context)
         {
             if (!IsOpen && !research.HasLab) noticeUntil = Time.unscaledTime + NoticeSeconds;

@@ -15,7 +15,7 @@ namespace TowerDefense.Waves
     /// <summary>
     /// 진행 데이터의 웨이브를 하나씩 내보낸다. 모두 내보냈고 부하를 포함한 적을 모두 처치하면 웨이브가 끝난다.
     /// 준비 시간이 지나면 다음 웨이브가 자동으로 시작되고, 단축키로 바로 시작할 수도 있다.
-    /// 적 묶음마다 입구가 정해져 있고, 함께 출발하도록 정한 묶음은 동시에 내보낸다.
+    /// 적 묶음마다 나오는 곳이 정해져 있고, 함께 출발하도록 정한 묶음은 동시에 내보낸다.
     /// </summary>
     public class WaveSpawner : MonoBehaviour
     {
@@ -31,14 +31,13 @@ namespace TowerDefense.Waves
         [SerializeField] private GameInput input;
         [SerializeField] private GameSetup setup;
         [SerializeField] private RunModifiers modifiers;
-        [FormerlySerializedAs("path")]
-        [SerializeField] private EnemyPathNetwork paths;
+        [FormerlySerializedAs("paths")]
+        [SerializeField] private EnemyNavigation navigation;
         [Tooltip("적이 도착해서 공격할 기지")]
         [SerializeField] private Health goal;
 
         private bool spawning;
         private WaveScale scale;
-        private readonly HashSet<EnemyPath> usedPaths = new HashSet<EnemyPath>();
 
         private CampaignDefinition Campaign => setup.Campaign;
 
@@ -59,31 +58,25 @@ namespace TowerDefense.Waves
         public event Action<int> WaveCleared;
         public event Action<Enemy> EnemyKilled;
 
-        /// <summary>시작한 웨이브에서 그 입구로 적이 나온 적이 있는지 여부.</summary>
-        public bool IsPathUsed(EnemyPath path)
-        {
-            return usedPaths.Contains(path);
-        }
-
         /// <summary>
-        /// 다음 웨이브에서 적이 나올 입구와 수. 배율과 효과를 적용한 수이고 소환되는 부하는 포함하지 않는다.
-        /// 입구의 순서는 맵 데이터를 따른다. 남은 웨이브가 없으면 비어 있다.
+        /// 다음 웨이브에서 적이 나올 곳과 수. 배율과 효과를 적용한 수이고 소환되는 부하는 포함하지 않는다.
+        /// 순서는 맵 데이터를 따른다. 남은 웨이브가 없으면 비어 있다.
         /// </summary>
-        public List<PathForecast> GetNextWaveForecast()
+        public List<SpawnForecast> GetNextWaveForecast()
         {
-            var result = new List<PathForecast>();
+            var result = new List<SpawnForecast>();
             if (StartedWaves >= WaveCount) return result;
 
             WaveDefinition wave = Campaign.Waves[StartedWaves];
             if (wave == null) return result;
 
             WaveScale nextScale = Campaign.GetScale(StartedWaves + 1);
-            foreach (EnemyPath path in paths.Paths)
+            foreach (SpawnPoint spawn in navigation.Spawns)
             {
-                var forecast = new PathForecast(path);
+                var forecast = new SpawnForecast(spawn);
                 foreach (SpawnGroup group in wave.Groups)
                 {
-                    if (group.enemy != null && paths.Find(group.entrance) == path)
+                    if (group.enemy != null && navigation.Find(group.entrance) == spawn)
                     {
                         forecast.Add(group.enemy, GetCount(group, nextScale));
                     }
@@ -107,10 +100,10 @@ namespace TowerDefense.Waves
 
                 foreach (SpawnGroup group in wave.Groups)
                 {
-                    if (setup.Map.FindPath(group.entrance) >= 0) continue;
+                    if (setup.Map.FindSpawn(group.entrance) >= 0) continue;
 
-                    Debug.LogWarning($"[웨이브 데이터] {wave.name}: 맵에 없는 입구 '{group.entrance}'라서 "
-                                     + "첫 번째 입구를 씁니다", wave);
+                    Debug.LogWarning($"[웨이브 데이터] {wave.name}: 맵에 없는 나오는 곳 '{group.entrance}'라서 "
+                                     + "첫 번째를 씁니다", wave);
                 }
             }
         }
@@ -143,10 +136,6 @@ namespace TowerDefense.Waves
             IsWaveRunning = true;
             spawning = true;
             TimeUntilNextWave = 0f;
-            if (wave != null)
-            {
-                foreach (SpawnGroup group in wave.Groups) usedPaths.Add(paths.Find(group.entrance));
-            }
             WaveStarted?.Invoke(StartedWaves);
             StartCoroutine(Spawn(wave));
             return true;
@@ -175,7 +164,7 @@ namespace TowerDefense.Waves
                     {
                         if (lane.Remaining <= 0 || lane.Delay > 0f) continue;
 
-                        SpawnEnemy(lane.Group.enemy, paths.Find(lane.Group.entrance));
+                        SpawnEnemy(lane.Group.enemy, navigation.Find(lane.Group.entrance).Position);
                         lane.Remaining--;
                         lane.Delay += lane.Group.interval;
                     }
@@ -240,25 +229,32 @@ namespace TowerDefense.Waves
                 scale.Reward);
         }
 
-        private void SpawnEnemy(EnemyDefinition definition, EnemyPath path, float startDistance = 0f)
+        private void SpawnEnemy(EnemyDefinition definition, Vector3 position)
         {
             Enemy enemy = Instantiate(definition.Prefab, transform);
             enemy.name = definition.name;
-            enemy.Initialize(definition, CreateStats(definition), path, goal, startDistance);
+            enemy.Initialize(definition, CreateStats(definition), navigation, goal, position);
             enemy.Finished += OnEnemyFinished;
             enemy.SummonRequested += OnSummonRequested;
             AliveCount++;
         }
 
-        // 부하는 부른 적의 경로에서, 조금 뒤에 한 마리씩 간격을 두고 나타난다
+        // 부하는 부른 적의 둘레에 나타난다
         private void OnSummonRequested(Enemy summoner, EnemyDefinition definition, int count)
         {
             if (definition.Prefab == null) return;
 
+            Vector3 center = navigation.Grid.CellToWorld(summoner.Cell);
+            // 옆 칸의 설치물 속에 나타나지 않게 부른 적의 칸 안에 둔다
+            float limit = navigation.Grid.CellSize * 0.4f;
             for (int i = 0; i < count; i++)
             {
-                float distance = Mathf.Max(summoner.DistanceTravelled - 1f - 0.8f * i, 0f);
-                SpawnEnemy(definition, summoner.Path, distance);
+                float angle = i * Mathf.PI * 2f / count;
+                Vector3 position = summoner.transform.position
+                                   + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.5f;
+                position.x = Mathf.Clamp(position.x, center.x - limit, center.x + limit);
+                position.z = Mathf.Clamp(position.z, center.z - limit, center.z + limit);
+                SpawnEnemy(definition, position);
             }
         }
 

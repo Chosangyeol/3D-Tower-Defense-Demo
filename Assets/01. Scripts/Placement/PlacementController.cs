@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TowerDefense.Controls;
 using TowerDefense.Game;
@@ -13,6 +14,7 @@ namespace TowerDefense.Placement
     /// 배치 모드의 조작 흐름. 평소에는 설치한 것을 클릭해 선택한다. 하단 막대에서 분류를 펼친 뒤
     /// 칸이나 숫자 키로 설치 모드에 들어간다.
     /// 설치 모드에서는 가리킨 칸에 미리보기를 보여주며, 설치하면 설치 모드가 풀린다 (연속 설치 키를 누르면 유지).
+    /// 벽처럼 이어 짓는 것은 누른 채 끌면 지나는 칸에 설치하고, 손을 떼면 설치 모드가 풀린다.
     /// 타워와 건물처럼 설치물이면 모두 같은 흐름을 쓴다.
     /// </summary>
     public class PlacementController : MonoBehaviour
@@ -32,6 +34,11 @@ namespace TowerDefense.Placement
 
         private static readonly BuildCategory[] Categories =
             { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Special };
+
+        // 끌어서 설치하는 중의 상태
+        private StructureDefinition dragging;
+        private Vector2Int dragCell;
+        private bool dragPlaced;
 
         /// <summary>설치하려고 고른 것. 설치 모드가 아니면 null.</summary>
         public StructureDefinition Placing { get; private set; }
@@ -83,6 +90,7 @@ namespace TowerDefense.Placement
         /// <summary>설치 모드와 선택을 끝내고 분류를 접는다.</summary>
         public void Clear()
         {
+            dragging = null;
             Placing = null;
             Selected = null;
             OpenCategory = null;
@@ -168,6 +176,8 @@ namespace TowerDefense.Placement
             }
 
             if (input.Cancel.WasPressedThisFrame()) Back();
+            // 화면 위나 맵 밖에서 손을 떼도 끌기를 끝낸다
+            if (dragging != null && (dragging != Placing || !input.Place.IsPressed())) EndDrag();
 
             Vector2 pointer = input.Point.ReadValue<Vector2>();
             bool pressed = input.Place.WasPressedThisFrame();
@@ -203,15 +213,51 @@ namespace TowerDefense.Placement
             if (builder.TryGetStructure(cell, out Structure occupied))
             {
                 preview.ShowRange(grid.CellToWorld(cell), occupied.Range);
-                return;
+            }
+            else
+            {
+                bool buildable = builder.CanPlace(Placing, cell) && builder.CanAfford(Placing);
+                preview.ShowGhost(Placing, grid.CellToWorld(cell), buildable, builder.GetRange(Placing));
             }
 
-            bool buildable = builder.CanPlace(Placing, cell) && builder.CanAfford(Placing);
-            preview.ShowGhost(Placing, grid.CellToWorld(cell), buildable, builder.GetRange(Placing));
+            if (Placing.DragPlace)
+            {
+                Drag(cell, pressed);
+                return;
+            }
             // 설치하지 못하면 설치 모드에 남는다
             if (!pressed || !builder.TryPlace(Placing, cell)) return;
 
             if (!input.KeepPlacing.IsPressed() || builder.IsAtLimit(Placing)) Placing = null;
+        }
+
+        private void Drag(Vector2Int cell, bool pressed)
+        {
+            if (pressed)
+            {
+                dragging = Placing;
+                dragCell = cell;
+                dragPlaced = builder.TryPlace(Placing, cell);
+                return;
+            }
+            if (dragging == null) return;
+
+            // 빠르게 끌어도 끊기지 않게, 지난 칸부터 상하좌우로 이어 가며 설치한다
+            while (dragCell != cell)
+            {
+                Vector2Int delta = cell - dragCell;
+                if (Mathf.Abs(delta.x) >= Mathf.Abs(delta.y)) dragCell.x += Math.Sign(delta.x);
+                else dragCell.y += Math.Sign(delta.y);
+                dragPlaced |= builder.TryPlace(dragging, dragCell);
+            }
+        }
+
+        private void EndDrag()
+        {
+            bool finished = dragPlaced && dragging == Placing && !input.KeepPlacing.IsPressed();
+            dragging = null;
+            dragPlaced = false;
+            if (finished) Placing = null;
         }
 
         private void UpdateSelecting(bool onGrid, Vector2Int cell, bool pressed)

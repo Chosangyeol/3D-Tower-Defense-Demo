@@ -7,14 +7,14 @@ using UnityEngine;
 
 namespace TowerDefense.Waves
 {
-    /// <summary>같은 종류의 적을 한 입구에서 일정 간격으로 내보내는 묶음.</summary>
+    /// <summary>같은 종류의 적을 한 곳에서 일정 간격으로 내보내는 묶음.</summary>
     [Serializable]
     public struct SpawnGroup
     {
         public EnemyDefinition enemy;
         [Min(1)] public int count;
         [Min(0.05f)] public float interval;
-        [Tooltip("나오는 입구의 이름 (맵 데이터의 경로 이름). 비우면 첫 번째 입구")]
+        [Tooltip("나오는 곳의 이름 (맵 데이터의 적이 나오는 곳). 비우면 첫 번째")]
         public string entrance;
         [Tooltip("켜면 앞 묶음과 동시에 출발하고, 끄면 앞 묶음들이 모두 나온 뒤에 출발한다")]
         public bool withPrevious;

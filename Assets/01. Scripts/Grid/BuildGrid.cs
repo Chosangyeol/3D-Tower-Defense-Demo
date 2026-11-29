@@ -5,8 +5,9 @@ namespace TowerDefense.Grid
 {
     /// <summary>
     /// XZ 평면의 건설 그리드. 이 오브젝트의 위치가 그리드 중심이다. (회전·스케일은 지원하지 않음)
-    /// 칸은 비어 있거나, 건물이 점유했거나, 건설 금지(적 경로 등)이거나, 부지(자원 노드 등) 상태다.
-    /// 부지에는 그 부지를 요구하는 것만 설치할 수 있다.
+    /// 칸은 비어 있거나, 건물이 점유했거나, 막힌 칸(기지, 제단 등)이거나, 예약한 칸(적이 나오는 곳)이거나,
+    /// 부지(자원 노드 등) 상태다. 부지에는 그 부지를 요구하는 것만 설치할 수 있다.
+    /// 적은 빈 칸과 예약한 칸을 지나가고, 설치물은 부수어야 지나갈 수 있다.
     /// </summary>
     public class BuildGrid : MonoBehaviour
     {
@@ -18,7 +19,10 @@ namespace TowerDefense.Grid
 
         private readonly HashSet<Vector2Int> blocked = new HashSet<Vector2Int>();
         private readonly Dictionary<Vector2Int, GameObject> sites = new Dictionary<Vector2Int, GameObject>();
+        private readonly HashSet<Vector2Int> reserved = new HashSet<Vector2Int>();
 
+        /// <summary>칸의 상태가 바뀔 때마다 늘어난다. 길을 다시 찾아야 하는지 확인할 때 쓴다.</summary>
+        public int Version { get; private set; }
         public int Width => width;
         public int Height => height;
         public float CellSize => cellSize;
@@ -46,13 +50,34 @@ namespace TowerDefense.Grid
         public bool IsFree(Vector2Int cell)
         {
             return Contains(cell) && !occupants.ContainsKey(cell) && !blocked.Contains(cell)
-                   && !sites.ContainsKey(cell);
+                   && !sites.ContainsKey(cell) && !reserved.Contains(cell);
         }
 
-        /// <summary>빈 칸을 건설 금지 칸으로 만든다.</summary>
+        /// <summary>
+        /// 설치물과 관계없이 적이 지나갈 수 없는 칸인지 확인한다. 막힌 칸과, 아무것도 짓지 않은 부지가 그렇다.
+        /// </summary>
+        public bool IsImpassable(Vector2Int cell)
+        {
+            return !Contains(cell) || blocked.Contains(cell)
+                   || (sites.ContainsKey(cell) && !occupants.ContainsKey(cell));
+        }
+
+        /// <summary>빈 칸을 지나갈 수도 지을 수도 없는 칸으로 만든다.</summary>
         public bool Block(Vector2Int cell)
         {
-            return IsFree(cell) && blocked.Add(cell);
+            if (!IsFree(cell) || !blocked.Add(cell)) return false;
+
+            Version++;
+            return true;
+        }
+
+        /// <summary>빈 칸을 지나갈 수만 있고 지을 수는 없는 칸으로 만든다.</summary>
+        public bool Reserve(Vector2Int cell)
+        {
+            if (!IsFree(cell) || !reserved.Add(cell)) return false;
+
+            Version++;
+            return true;
         }
 
         /// <summary>빈 칸을 부지로 만든다.</summary>
@@ -61,6 +86,7 @@ namespace TowerDefense.Grid
             if (site == null || !IsFree(cell)) return false;
 
             sites.Add(cell, site);
+            Version++;
             return true;
         }
 
@@ -76,6 +102,7 @@ namespace TowerDefense.Grid
             if (occupant == null || (!IsFree(cell) && !TryGetVacantSite(cell, out _))) return false;
 
             occupants.Add(cell, occupant);
+            Version++;
             return true;
         }
 
@@ -86,7 +113,10 @@ namespace TowerDefense.Grid
 
         public bool Release(Vector2Int cell)
         {
-            return occupants.Remove(cell);
+            if (!occupants.Remove(cell)) return false;
+
+            Version++;
+            return true;
         }
 
         private void OnDrawGizmos()

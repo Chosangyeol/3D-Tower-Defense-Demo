@@ -159,7 +159,8 @@ namespace TowerDefense.UI
                 string name = placement.Placing.DisplayName;
                 string where = placement.Placing.PlacementHint;
                 if (where.Length > 0) name += $" ({where})";
-                GUI.Label(area, $"설치 중: {name} · Shift: 연속 설치 · 우클릭/ESC: 취소", center);
+                string how = placement.Placing.DragPlace ? "끌어서 이어 설치" : "Shift: 연속 설치";
+                GUI.Label(area, $"설치 중: {name} · {how} · 우클릭/ESC: 취소", center);
             }
         }
 

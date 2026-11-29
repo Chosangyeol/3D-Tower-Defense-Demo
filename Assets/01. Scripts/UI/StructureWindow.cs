@@ -9,6 +9,7 @@ namespace TowerDefense.UI
 {
     /// <summary>
     /// 프로토타입용 임시 설치물 창. 타워·건물을 선택하면 하단에 뜨며, "정보" 탭과 기능 탭, 제거 버튼이 있다.
+    /// 다친 설치물은 제거 버튼 옆에 수리 버튼이 나온다.
     /// 정보 탭에서는 설명(타워는 능력치)을 보여주고, 레벨이 있는 건물은 레벨업한다.
     /// </summary>
     public class StructureWindow : MonoBehaviour, IMapOverlay
@@ -62,12 +63,32 @@ namespace TowerDefense.UI
             return new Rect(x, window.y + 6f, TabWidth, 24f);
         }
 
-        /// <summary>제거 버튼 영역. GUI 좌표.</summary>
+        /// <summary>제거 버튼 영역. 다친 설치물은 오른쪽 절반. GUI 좌표.</summary>
         public Rect GetRemoveRect()
         {
-            Rect window = Window;
-            return new Rect(window.x + 8f, window.yMax - ButtonHeight - Gap, window.width - 16f, ButtonHeight);
+            Rect row = BottomRow;
+            if (!CanRepair) return row;
+
+            return new Rect(row.center.x + 2f, row.y, row.width * 0.5f - 2f, row.height);
         }
+
+        /// <summary>수리 버튼 영역. 온전하면 빈 영역. GUI 좌표.</summary>
+        public Rect GetRepairRect()
+        {
+            Rect row = BottomRow;
+            return CanRepair ? new Rect(row.x, row.y, row.width * 0.5f - 2f, row.height) : default;
+        }
+
+        private Rect BottomRow
+        {
+            get
+            {
+                Rect window = Window;
+                return new Rect(window.x + 8f, window.yMax - ButtonHeight - Gap, window.width - 16f, ButtonHeight);
+            }
+        }
+
+        private bool CanRepair => placement.Selected != null && placement.Selected.IsDamaged;
 
         /// <summary>레벨업 버튼 영역. 정보 탭의 아래쪽. GUI 좌표.</summary>
         public Rect GetLevelUpRect()
@@ -90,6 +111,11 @@ namespace TowerDefense.UI
             if (GetRemoveRect().Contains(point))
             {
                 placement.RemoveSelected();
+                return;
+            }
+            if (GetRepairRect().Contains(point))
+            {
+                builder.TryRepair(shown);
                 return;
             }
 
@@ -148,6 +174,7 @@ namespace TowerDefense.UI
 
             string name = shown.Definition.DisplayName;
             if (shown is Building leveled && leveled.Definition.MaxLevel > 1) name += $"  Lv.{leveled.Level}";
+            name += $"  ·  체력 {Mathf.CeilToInt(shown.Health.Current)}/{Mathf.CeilToInt(shown.Health.Max)}";
             GUI.Label(new Rect(window.x + 8f, window.y + 6f, window.width * 0.5f, 24f), name, title);
 
             List<StructureTab> functions = GetFunctionTabs();
@@ -163,6 +190,14 @@ namespace TowerDefense.UI
 
             string refund = ResourceAmount.Describe(builder.GetRefund(shown));
             GUI.Box(GetRemoveRect(), $"제거 (환급: {refund})", GUI.skin.button);
+            if (!shown.IsDamaged) return;
+
+            bool affordable = builder.CanAffordRepair(shown);
+            string repair = ResourceAmount.Describe(builder.GetRepairCost(shown));
+            bool canClick = GUI.enabled;
+            GUI.enabled = affordable;
+            GUI.Box(GetRepairRect(), affordable ? $"수리 ({repair})" : $"수리 · 자원 부족 ({repair})", GUI.skin.button);
+            GUI.enabled = canClick;
         }
 
         private void DrawInfo()

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54d4addbf1aca42469193359b000ab96, type: 3}
+  m_Name: Wall
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Buildings.BuildingDefinition
+  displayName: "\uBCBD"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 5
+  maxCount: 0
+  maxHealth: 200
+  barrier: 1
+  dragPlace: 1
+  prefab: {fileID: 512091109195327160, guid: 487afaa4ec177424f9a5ec0c3f4ead3b, type: 3}
+  special: 0
+  description: "\uC801\uC758 \uAE38\uC744 \uB9C9\uB294\uB2E4. \uAE38\uC774 \uC644\uC804\uD788
+    \uB9C9\uD788\uBA74 \uC801\uC774 \uBD80\uC21C\uB2E4. \uB9C8\uBC95\uC740 \uD1B5\uACFC\uD55C\uB2E4"
+  levelUps: []

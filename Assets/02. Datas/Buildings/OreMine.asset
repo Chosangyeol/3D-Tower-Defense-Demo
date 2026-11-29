@@ -19,6 +19,9 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
     amount: 10
   maxCount: 0
+  maxHealth: 80
+  barrier: 0
+  dragPlace: 0
   prefab: {fileID: 3592482465433727361, guid: b07b2b709c8f03e47aaeaa732cc10b57, type: 3}
   special: 0
   description: 

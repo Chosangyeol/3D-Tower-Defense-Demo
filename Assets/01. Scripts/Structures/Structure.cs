@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TowerDefense.Combat;
 using TowerDefense.Economy;
 using TowerDefense.Effects;
 using UnityEngine;
@@ -6,7 +7,8 @@ using UnityEngine;
 namespace TowerDefense.Structures
 {
     /// <summary>
-    /// 그리드 칸에 설치된 것(타워, 건물). 선택하면 이름과 상태를 보여주고 제거할 수 있다.
+    /// 그리드 칸에 설치된 것(타워, 건물). 선택하면 이름과 상태를 보여주고 수리하거나 제거할 수 있다.
+    /// 체력이 0이 되면 StructureBuilder가 치운다.
     /// </summary>
     public abstract class Structure : MonoBehaviour
     {
@@ -16,6 +18,9 @@ namespace TowerDefense.Structures
         public IReadOnlyList<ResourceAmount> PaidCost { get; private set; }
         /// <summary>레벨이 없는 설치물은 항상 1.</summary>
         public virtual int Level => 1;
+        /// <summary>설치한 것의 체력. 설치 전 미리보기에는 없다.</summary>
+        public Health Health { get; private set; }
+        public bool IsDamaged => Health != null && Health.Current < Health.Max;
         /// <summary>선택했을 때 보여줄 범위 반경. 범위가 없으면 0.</summary>
         public virtual float Range => 0f;
 
@@ -30,6 +35,9 @@ namespace TowerDefense.Structures
             Modifiers = modifiers;
             Wallet = wallet;
             PaidCost = paidCost;
+            if (!TryGetComponent(out Health health)) health = gameObject.AddComponent<Health>();
+            health.Initialize(definition.MaxHealth);
+            Health = health;
         }
 
         /// <summary>레벨업처럼 설치한 뒤에 더 낸 비용을 합친다.</summary>
