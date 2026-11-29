@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3028ce9ac2abd5946b8048656f9a3839, type: 3}
+  m_Name: Spikes
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Buildings.AttachmentDefinition
+  displayName: "\uAC00\uC2DC"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 2
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 8
+  damagePerSecond: 3
+  slowRatio: 0
+  visual: {fileID: 290390602547270959, guid: 3da1272f51af71345b069969c6c8c6ba, type: 3}

@@ -61,6 +61,22 @@ namespace TowerDefense.Upgrades
             return true;
         }
 
+        /// <summary>건물에 붙일 수 있는지 여부. 해금 연구가 없는 부착물은 처음부터 열려 있다.</summary>
+        public bool IsUnlocked(AttachmentDefinition attachment)
+        {
+            if (attachment == null) return false;
+
+            foreach (UpgradeDefinition upgrade in completed)
+            {
+                if (upgrade.Unlocks(attachment)) return true;
+            }
+            foreach (UpgradeDefinition upgrade in All)
+            {
+                if (upgrade != null && upgrade.Unlocks(attachment)) return false;
+            }
+            return true;
+        }
+
         public bool IsCompleted(UpgradeDefinition upgrade)
         {
             return completed.Contains(upgrade);

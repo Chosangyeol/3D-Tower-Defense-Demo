@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TowerDefense.Buildings;
 using TowerDefense.Combat;
 using TowerDefense.Structures;
 using UnityEngine;
@@ -23,6 +24,8 @@ namespace TowerDefense.Enemies
     {
         // 감속이 아무리 강해도 완전히 멈추지는 않는다
         private const float MaxSlowRatio = 0.9f;
+        // 부착물의 감속은 옆을 벗어나면 곧 풀린다
+        private const float AttachmentSlowSeconds = 0.2f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly Color SlowedColor = new Color(0.55f, 0.85f, 1f);
@@ -194,6 +197,8 @@ namespace TowerDefense.Enemies
             UpdateAbilities(Time.deltaTime);
             UpdateSlow(Time.deltaTime);
             UpdateVulnerability(Time.deltaTime);
+            UpdateAttachments(Time.deltaTime);
+            if (!IsAlive) return;
             if (gridVersion != navigation.Grid.Version) Reconsider();
             if (IsAttacking) Attack(Time.deltaTime);
             else Advance(MoveSpeed * navigation.Terrain.GetSpeed(Cell) * Time.deltaTime);
@@ -228,6 +233,26 @@ namespace TowerDefense.Enemies
 
             vulnerableRemaining -= deltaTime;
             if (vulnerableRemaining <= 0f) Health.SetDamageBonus(0f);
+        }
+
+        // 상하좌우 옆의 건물에 붙은 부착물이 작용한다. 여럿이면 피해와 감속 각각 가장 강한 것을 따른다
+        private void UpdateAttachments(float deltaTime)
+        {
+            if (deltaTime <= 0f) return;
+
+            float damage = 0f;
+            float slow = 0f;
+            Vector2Int cell = Cell;
+            foreach (Vector2Int direction in Neighbours)
+            {
+                if (!(navigation.GetStructure(cell + direction) is Building building)
+                    || building.Attachment == null) continue;
+
+                damage = Mathf.Max(damage, building.Attachment.DamagePerSecond);
+                slow = Mathf.Max(slow, building.Attachment.SlowRatio);
+            }
+            if (slow > 0f) ApplySlow(slow, AttachmentSlowSeconds);
+            if (damage > 0f) Health.TakeDamage(damage * deltaTime);
         }
 
         // 감속된 적은 파랗게 보여준다. 머티리얼 에셋은 바꾸지 않는다

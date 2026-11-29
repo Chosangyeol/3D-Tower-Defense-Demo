@@ -47,6 +47,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2de5948e3e126949805e2cdafc9bb31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Buildings.Building
+  levelRenderer: {fileID: 6654133104061725910}
+  levelMaterials:
+  - {fileID: 2100000, guid: 5e684bd7d285fd945a1976cd70339dd9, type: 2}
+  - {fileID: 2100000, guid: af4f671dc214a884e9eeebc6e75eccd2, type: 2}
+  - {fileID: 2100000, guid: dd0fe8260b8debc4aace200c2a1e3dcd, type: 2}
 --- !u!65 &1180293802596463801
 BoxCollider:
   m_ObjectHideFlags: 0

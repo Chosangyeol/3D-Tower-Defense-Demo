@@ -9,13 +9,13 @@ namespace TowerDefense.UI
 {
     /// <summary>
     /// 프로토타입용 임시 설치물 창. 타워·건물을 선택하면 하단에 뜨며, "정보" 탭과 기능 탭, 제거 버튼이 있다.
-    /// 다친 설치물은 제거 버튼 옆에 수리 버튼이 나온다.
+    /// 다친 설치물은 제거 버튼 옆에 수리 버튼이 나온다. 부착물을 붙일 수 있는 건물은 레벨업 버튼 위에 부착 버튼이 나온다.
     /// 정보 탭에서는 설명(타워는 능력치)을 보여주고, 레벨이 있는 건물은 레벨업한다.
     /// </summary>
     public class StructureWindow : MonoBehaviour, IMapOverlay
     {
         private const float Width = 460f;
-        private const float Height = 176f;
+        private const float Height = 212f;
         private const float Gap = 6f;
         private const float TabWidth = 76f;
         private const float HeaderHeight = 36f;
@@ -97,6 +97,19 @@ namespace TowerDefense.UI
             return new Rect(content.x, content.yMax - ButtonHeight, content.width, ButtonHeight);
         }
 
+        /// <summary>부착 버튼 영역. 건물 데이터의 부착물 순서다. 붙였거나 붙일 것이 없으면 빈 영역. GUI 좌표.</summary>
+        public Rect GetAttachRect(int index)
+        {
+            if (!(placement.Selected is Building building) || building.Attachment != null) return default;
+
+            int count = building.Definition.Attachments.Count;
+            if (index < 0 || index >= count) return default;
+
+            Rect levelUp = GetLevelUpRect();
+            float width = (levelUp.width - 4f * (count - 1)) / count;
+            return new Rect(levelUp.x + (width + 4f) * index, levelUp.y - ButtonHeight - 4f, width, ButtonHeight);
+        }
+
         public bool IsPointerOver(Vector2 screenPoint)
         {
             return IsVisible && Window.Contains(ToGui(screenPoint));
@@ -128,8 +141,25 @@ namespace TowerDefense.UI
                 return;
             }
 
-            if (tab > 0) functions[tab - 1].Click(point, GetContentRect(), shown);
-            else if (shown is Building building && GetLevelUpRect().Contains(point)) builder.TryLevelUp(building);
+            if (tab > 0)
+            {
+                functions[tab - 1].Click(point, GetContentRect(), shown);
+                return;
+            }
+            if (!(shown is Building building)) return;
+
+            if (building.Definition.MaxLevel > 1 && GetLevelUpRect().Contains(point))
+            {
+                builder.TryLevelUp(building);
+                return;
+            }
+            for (int i = 0; i < building.Definition.Attachments.Count; i++)
+            {
+                if (!GetAttachRect(i).Contains(point)) continue;
+
+                builder.TryAttach(building, building.Definition.Attachments[i]);
+                return;
+            }
         }
 
         private static Vector2 ToGui(Vector2 screenPoint)
@@ -204,7 +234,10 @@ namespace TowerDefense.UI
         {
             GUI.Label(GetContentRect(), shown.Describe(), small);
 
-            if (!(shown is Building building) || building.Definition.MaxLevel <= 1) return;
+            if (!(shown is Building building)) return;
+
+            DrawAttachments(building);
+            if (building.Definition.MaxLevel <= 1) return;
 
             string label = "최고 레벨";
             bool available = false;
@@ -222,6 +255,27 @@ namespace TowerDefense.UI
             GUI.enabled = available;
             GUI.Box(GetLevelUpRect(), label, GUI.skin.button);
             GUI.enabled = enabled;
+        }
+
+        private void DrawAttachments(Building building)
+        {
+            if (building.Attachment != null) return;
+
+            for (int i = 0; i < building.Definition.Attachments.Count; i++)
+            {
+                AttachmentDefinition attachment = building.Definition.Attachments[i];
+                if (attachment == null) continue;
+
+                bool unlocked = builder.CanAttach(building, attachment);
+                bool available = unlocked && builder.CanAffordAttachment(attachment);
+                string label = !unlocked ? $"{attachment.DisplayName} · 연구 필요"
+                    : available ? $"{attachment.DisplayName} 부착 ({ResourceAmount.Describe(attachment.Cost)})"
+                    : $"{attachment.DisplayName} · 자원 부족 ({ResourceAmount.Describe(attachment.Cost)})";
+                bool enabled = GUI.enabled;
+                GUI.enabled = available;
+                GUI.Box(GetAttachRect(i), label, GUI.skin.button);
+                GUI.enabled = enabled;
+            }
         }
 
         private static void Fill(Rect rect, Color color)

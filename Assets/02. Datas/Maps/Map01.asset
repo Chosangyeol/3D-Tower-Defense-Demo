@@ -66,6 +66,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a828927db2921314caa5c7dfc4b6b094, type: 2}
   - {fileID: 11400000, guid: 38549844e47950a429096dcb01d85cc1, type: 2}
   - {fileID: 11400000, guid: 44bcde8fcdc99ce44b020a5de9ce8196, type: 2}
+  - {fileID: 11400000, guid: 2e1c946059110d447975a228c644a2e1, type: 2}
+  - {fileID: 11400000, guid: 8eacd61dec437624f8d9c73a51bcfd49, type: 2}
+  - {fileID: 11400000, guid: d2600fe882f2a7d43a1729e55b4aae9f, type: 2}
+  - {fileID: 11400000, guid: 7c502aa4261dc524d8ad6eaa6b2c5b34, type: 2}
   researchBuilding: {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
   seed: 0
   terrains:

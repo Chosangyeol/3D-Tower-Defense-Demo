@@ -27,6 +27,12 @@ namespace TowerDefense.Grid
         public int Height => height;
         public float CellSize => cellSize;
 
+        /// <summary>칸의 배치는 그대로여도 길을 다시 확인해야 할 때 알린다. (설치물의 체력 변화 등)</summary>
+        public void MarkChanged()
+        {
+            Version++;
+        }
+
         /// <summary>(0,0) 칸의 바깥쪽 모서리.</summary>
         public Vector3 Origin => transform.position - new Vector3(width * cellSize, 0f, height * cellSize) * 0.5f;
 

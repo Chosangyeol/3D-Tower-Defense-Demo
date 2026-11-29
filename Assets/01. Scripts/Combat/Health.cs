@@ -49,6 +49,14 @@ namespace TowerDefense.Combat
             DamageBonus = 0f;
         }
 
+        /// <summary>최대 체력을 바꾼다. 남은 체력의 비율은 그대로다.</summary>
+        public void Resize(float maxHealth)
+        {
+            float ratio = Current / max;
+            max = Mathf.Max(maxHealth, 1f);
+            Current = max * ratio;
+        }
+
         /// <summary>받는 피해를 비율만큼 줄인다. 여러 개는 곱해서 적용한다.</summary>
         public void AddDamageReduction(float reduction)
         {

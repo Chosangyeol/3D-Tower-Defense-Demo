@@ -79,6 +79,35 @@ namespace TowerDefense.Placement
 
             building.AddPaidCost(cost);
             building.RaiseLevel();
+            // 체력이 달라지면 막힌 길에서 부수는 곳이 바뀔 수 있다
+            grid.MarkChanged();
+            return true;
+        }
+
+        /// <summary>그 건물에 붙일 수 있는 부착물이고, 연구로 해금했으며, 아직 아무것도 붙이지 않았는지 확인한다.</summary>
+        public bool CanAttach(Building building, AttachmentDefinition attachment)
+        {
+            if (building == null || attachment == null || building.Attachment != null) return false;
+
+            foreach (AttachmentDefinition allowed in building.Definition.Attachments)
+            {
+                if (allowed == attachment) return research.IsUnlocked(attachment);
+            }
+            return false;
+        }
+
+        public bool CanAffordAttachment(AttachmentDefinition attachment)
+        {
+            return attachment != null && wallet.CanAfford(attachment.Cost);
+        }
+
+        /// <summary>비용을 내고 부착물을 붙인다.</summary>
+        public bool TryAttach(Building building, AttachmentDefinition attachment)
+        {
+            if (!CanAttach(building, attachment) || !wallet.TrySpend(attachment.Cost)) return false;
+
+            building.AddPaidCost(attachment.Cost);
+            building.Attach(attachment);
             return true;
         }
 
@@ -130,6 +159,7 @@ namespace TowerDefense.Placement
                 || !wallet.TrySpend(GetRepairCost(structure))) return false;
 
             structure.Health.Heal(structure.Health.Max);
+            grid.MarkChanged();
             return true;
         }
 

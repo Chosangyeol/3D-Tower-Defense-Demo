@@ -15,6 +15,8 @@ namespace TowerDefense.Buildings
         public ResourceAmount[] cost = new ResourceAmount[0];
         [Tooltip("이 레벨이 되면 달라지는 것")]
         [TextArea] public string description;
+        [Tooltip("이 레벨의 최대 체력. 0이면 앞 레벨과 같다")]
+        [Min(0f)] public float maxHealth;
     }
 
     /// <summary>
@@ -31,11 +33,25 @@ namespace TowerDefense.Buildings
         [SerializeField, TextArea] private string description;
         [Tooltip("2레벨부터 순서대로. 비우면 레벨이 없는 건물")]
         [SerializeField] private BuildingLevelUp[] levelUps = new BuildingLevelUp[0];
+        [Tooltip("이 건물에 붙일 수 있는 부착물. 건물마다 하나만 붙인다")]
+        [SerializeField] private AttachmentDefinition[] attachments = new AttachmentDefinition[0];
 
         public override BuildCategory Category => special ? BuildCategory.Special : BuildCategory.Basic;
         public override Structure Prefab => prefab;
         public string Description => description;
         public int MaxLevel => 1 + levelUps.Length;
+        public IReadOnlyList<AttachmentDefinition> Attachments => attachments;
+
+        /// <summary>그 레벨의 최대 체력.</summary>
+        public float GetMaxHealth(int level)
+        {
+            float health = MaxHealth;
+            for (int i = 0; i < levelUps.Length && i < level - 1; i++)
+            {
+                if (levelUps[i].maxHealth > 0f) health = levelUps[i].maxHealth;
+            }
+            return health;
+        }
 
         /// <summary>그 레벨의 설명. 1부터 MaxLevel까지.</summary>
         public virtual string GetDescription(int level)

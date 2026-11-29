@@ -24,4 +24,21 @@ MonoBehaviour:
   special: 0
   description: "\uC801\uC758 \uAE38\uC744 \uB9C9\uB294\uB2E4. \uAE38\uC774 \uC644\uC804\uD788
     \uB9C9\uD788\uBA74 \uC801\uC774 \uBD80\uC21C\uB2E4. \uB9C8\uBC95\uC740 \uD1B5\uACFC\uD55C\uB2E4"
-  levelUps: []
+  levelUps:
+  - cost:
+    - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+      amount: 5
+    - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+      amount: 3
+    description: "\uCCB4\uB825 350"
+    maxHealth: 350
+  - cost:
+    - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+      amount: 8
+    - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+      amount: 6
+    description: "\uCCB4\uB825 550"
+    maxHealth: 550
+  attachments:
+  - {fileID: 11400000, guid: 8ae6bc8d460c0e74a85f0e974776f764, type: 2}
+  - {fileID: 11400000, guid: a921bda4ca273fb499aa5b15a97fc1f0, type: 2}

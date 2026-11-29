@@ -43,6 +43,8 @@ namespace TowerDefense.Upgrades
         [SerializeField] private StructureDefinition[] unlockStructures = new StructureDefinition[0];
         [Tooltip("완료하면 레벨업할 수 있게 되는 건물 레벨. 어느 연구든 여기에 적힌 레벨은 처음에 잠겨 있다")]
         [SerializeField] private BuildingLevelUnlock[] unlockLevels = new BuildingLevelUnlock[0];
+        [Tooltip("완료하면 건물에 붙일 수 있게 되는 부착물. 어느 연구든 여기에 적힌 부착물은 처음에 잠겨 있다")]
+        [SerializeField] private AttachmentDefinition[] unlockAttachments = new AttachmentDefinition[0];
         [Tooltip("이 연구를 하는 데 필요한 연구소 레벨")]
         [SerializeField, Min(1)] private int labLevel = 1;
 
@@ -57,6 +59,15 @@ namespace TowerDefense.Upgrades
         public IReadOnlyList<StructureDefinition> UnlockStructures => unlockStructures;
         public IReadOnlyList<BuildingLevelUnlock> UnlockLevels => unlockLevels;
         public int LabLevel => labLevel;
+
+        public bool Unlocks(AttachmentDefinition attachment)
+        {
+            foreach (AttachmentDefinition unlocked in unlockAttachments)
+            {
+                if (unlocked != null && unlocked == attachment) return true;
+            }
+            return false;
+        }
 
         public bool UnlocksLevel(BuildingDefinition building, int level)
         {
@@ -97,6 +108,10 @@ namespace TowerDefense.Upgrades
             foreach (BuildingLevelUnlock unlocked in unlockLevels)
             {
                 if (unlocked.building != null) parts.Add($"{unlocked.building.DisplayName} {unlocked.level}레벨 해금");
+            }
+            foreach (AttachmentDefinition unlocked in unlockAttachments)
+            {
+                if (unlocked != null) parts.Add($"{unlocked.DisplayName} 부착 해금: {unlocked.DescribeEffect()}");
             }
             foreach (GameEffect effect in effects)
             {
