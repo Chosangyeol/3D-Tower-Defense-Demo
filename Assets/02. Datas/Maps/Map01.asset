@@ -58,6 +58,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2fbefbbcc945b864db0a0987b4216e47, type: 2}
   - {fileID: 11400000, guid: a6c2f6ea89453c94880e3edcc8d8f197, type: 2}
   - {fileID: 11400000, guid: 66dd8f479fea4ad44b757e8d751f47b6, type: 2}
+  - {fileID: 11400000, guid: ba7d83be45abb8e408311d3af9236153, type: 2}
+  - {fileID: 11400000, guid: 0a0c4e2b5066d454a8e36162c77311cc, type: 2}
+  - {fileID: 11400000, guid: 09f37d19ed9fc874aafbe9553e41963c, type: 2}
+  - {fileID: 11400000, guid: a828927db2921314caa5c7dfc4b6b094, type: 2}
+  - {fileID: 11400000, guid: 38549844e47950a429096dcb01d85cc1, type: 2}
+  - {fileID: 11400000, guid: 44bcde8fcdc99ce44b020a5de9ce8196, type: 2}
   researchBuilding: {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
   pathWaypoints:
   - {x: 0, y: 16}

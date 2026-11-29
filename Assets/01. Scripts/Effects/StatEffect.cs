@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
+using TowerDefense.Buildings;
 using TowerDefense.Data;
 using TowerDefense.Enemies;
 using TowerDefense.Towers;
@@ -78,6 +79,7 @@ namespace TowerDefense.Effects
                 case Stat.TowerSlowSeconds:
                 case Stat.SpellCastInterval:
                 case Stat.GatherSeconds:
+                case Stat.FacilityInterval:
                 case Stat.PrepSeconds:
                     return true;
                 default:
@@ -105,7 +107,7 @@ namespace TowerDefense.Effects
             }
         }
 
-        // 타워 수치는 타워를, 적 수치와 처치 보상은 적을 대상으로 좁힐 수 있다
+        // 타워 수치는 타워를, 시설 수치는 채집 시설을, 적 수치와 처치 보상은 적을 대상으로 좁힐 수 있다
         private bool Accepts(GameData target)
         {
             if (IsTowerStat(stat)) return target is TowerDefinition;
@@ -118,6 +120,9 @@ namespace TowerDefense.Effects
                 case Stat.EnemyMoveSpeed:
                 case Stat.KillReward:
                     return target is EnemyDefinition;
+                case Stat.FacilityAmount:
+                case Stat.FacilityInterval:
+                    return target is ProductionBuildingDefinition;
                 default:
                     return false;
             }

@@ -20,13 +20,15 @@ namespace TowerDefense.Structures
         public virtual float Range => 0f;
 
         protected RunModifiers Modifiers { get; private set; }
+        protected ResourceWallet Wallet { get; private set; }
 
         public void Initialize(StructureDefinition definition, Vector2Int cell, RunModifiers modifiers,
-            IReadOnlyList<ResourceAmount> paidCost)
+            ResourceWallet wallet, IReadOnlyList<ResourceAmount> paidCost)
         {
             Definition = definition;
             Cell = cell;
             Modifiers = modifiers;
+            Wallet = wallet;
             PaidCost = paidCost;
         }
 

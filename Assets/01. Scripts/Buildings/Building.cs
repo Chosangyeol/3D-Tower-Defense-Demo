@@ -22,9 +22,15 @@ namespace TowerDefense.Buildings
         {
             if (Definition == null) return "";
 
-            string text = Definition.GetDescription(level);
-            if (!IsMaxLevel) text += $"\n다음 레벨: {Definition.GetDescription(level + 1)}";
+            string text = DescribeLevel(level);
+            if (!IsMaxLevel) text += $"\n다음 레벨: {DescribeLevel(level + 1)}";
             return text;
+        }
+
+        /// <summary>그 레벨에서 할 수 있는 것. 지금 적용되는 효과를 반영하려면 다시 정의한다.</summary>
+        protected virtual string DescribeLevel(int value)
+        {
+            return Definition.GetDescription(value);
         }
     }
 }

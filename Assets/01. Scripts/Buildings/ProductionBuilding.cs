@@ -1,0 +1,67 @@
+using TowerDefense.Effects;
+using UnityEngine;
+
+namespace TowerDefense.Buildings
+{
+    /// <summary>
+    /// 설치된 채집 시설. 게임 시간으로 주기마다 자원을 공용 창고에 넣는다. 준비 시간과 웨이브를 가리지 않는다.
+    /// </summary>
+    public class ProductionBuilding : Building
+    {
+        private float elapsed;
+        // 효과로 생긴 소수점 아래의 양은 모아서 다음에 준다
+        private float remainder;
+
+        public new ProductionBuildingDefinition Definition => base.Definition as ProductionBuildingDefinition;
+        /// <summary>지금 적용되는 생산 주기(초).</summary>
+        public float Interval => Modifiers.Get(Stat.FacilityInterval, Definition.Interval, Definition);
+        /// <summary>지금 레벨에서 한 번에 생산하는 양.</summary>
+        public float Amount => GetAmount(Level);
+        /// <summary>다음 생산까지 남은 시간(초).</summary>
+        public float TimeUntilNext => Mathf.Max(Interval - elapsed, 0f);
+
+        protected override string DescribeLevel(int value)
+        {
+            // 데이터에 설명을 적었으면 그대로 쓰고, 비웠으면 효과를 적용한 수치로 만든다
+            return Definition.HasWrittenDescription(value)
+                ? Definition.GetDescription(value)
+                : Definition.DescribeProduction(GetAmount(value), Interval);
+        }
+
+        public override string Describe()
+        {
+            return Definition == null ? "" : $"{base.Describe()}\n다음 생산까지 {Mathf.CeilToInt(TimeUntilNext)}초";
+        }
+
+        private float GetAmount(int value)
+        {
+            return Modifiers.Get(Stat.FacilityAmount, Definition.GetAmount(value), Definition);
+        }
+
+        // 설치 전 미리보기는 컴포넌트가 꺼져 있어 생산하지 않는다
+        private void Update()
+        {
+            if (Definition == null || Time.deltaTime <= 0f) return;
+
+            elapsed += Time.deltaTime;
+            float interval = Interval;
+            // 넘친 시간은 다음 주기에 이어서, 배속이나 프레임 속도에 생산량이 달라지지 않게 한다
+            while (elapsed >= interval)
+            {
+                elapsed -= interval;
+                Produce();
+            }
+        }
+
+        private void Produce()
+        {
+            remainder += Amount;
+            // 0.0001은 실수 계산 오차로 1이 모자라는 것을 막는다
+            int whole = Mathf.FloorToInt(remainder + 0.0001f);
+            if (whole <= 0) return;
+
+            remainder -= whole;
+            Wallet.Add(Definition.Resource, whole);
+        }
+    }
+}

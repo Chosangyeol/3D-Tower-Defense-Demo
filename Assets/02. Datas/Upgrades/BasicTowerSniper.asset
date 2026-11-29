@@ -29,6 +29,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 09f3587c533758b41b88ac3286379c10, type: 2}
   - {fileID: 11400000, guid: ffaf149c654254f48891836035878741, type: 2}
   - {fileID: 11400000, guid: 8aba2e36f2797f84ba244680cd7ef8c2, type: 2}
-  unlockTowers: []
+  unlockStructures: []
   unlockLevels: []
   labLevel: 2

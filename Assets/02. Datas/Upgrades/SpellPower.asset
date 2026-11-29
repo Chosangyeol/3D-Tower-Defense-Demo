@@ -26,6 +26,6 @@ MonoBehaviour:
   choiceGroup: 
   effects:
   - {fileID: 11400000, guid: 6272cb7e8d0df1649b6ff4cbcda98881, type: 2}
-  unlockTowers: []
+  unlockStructures: []
   unlockLevels: []
   labLevel: 1

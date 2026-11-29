@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 078c659c1d4a6e0479ec2d7ba1b5502d, type: 3}
+  m_Name: LumberMill
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Buildings.ProductionBuildingDefinition
+  displayName: "\uBC8C\uBAA9\uC7A5"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 40
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 10
+  maxCount: 0
+  prefab: {fileID: 5880670582331744553, guid: 1af52bb649c839d4d8c38548ed90b616, type: 3}
+  special: 0
+  description: 
+  levelUps:
+  - cost:
+    - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+      amount: 50
+    - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+      amount: 25
+    description: 
+  - cost:
+    - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+      amount: 80
+    - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+      amount: 50
+    description: 
+  buildOn: {fileID: 11400000, guid: 79a0f89eca4471a47a94b7c3785b37b8, type: 2}
+  interval: 10
+  amountPerLevel: 030000000500000008000000

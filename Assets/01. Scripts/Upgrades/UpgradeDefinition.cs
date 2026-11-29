@@ -7,6 +7,7 @@ using TowerDefense.Effects;
 using TowerDefense.Structures;
 using TowerDefense.Towers;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TowerDefense.Upgrades
 {
@@ -37,8 +38,9 @@ namespace TowerDefense.Upgrades
         [Tooltip("같은 갈래에서 이 이름이 같은 연구는 하나만 완료할 수 있다 (택 1). 비우면 일반 연구")]
         [SerializeField] private string choiceGroup;
         [SerializeField] private GameEffect[] effects = new GameEffect[0];
-        [Tooltip("완료하면 설치와 전용 연구가 열리는 타워. 어느 연구든 여기에 적힌 타워는 처음에 잠겨 있다")]
-        [SerializeField] private TowerDefinition[] unlockTowers = new TowerDefinition[0];
+        [Tooltip("완료하면 설치할 수 있게 되는 타워·건물. 타워는 전용 연구도 열린다. 어느 연구든 여기에 적힌 것은 처음에 잠겨 있다")]
+        [FormerlySerializedAs("unlockTowers")]
+        [SerializeField] private StructureDefinition[] unlockStructures = new StructureDefinition[0];
         [Tooltip("완료하면 레벨업할 수 있게 되는 건물 레벨. 어느 연구든 여기에 적힌 레벨은 처음에 잠겨 있다")]
         [SerializeField] private BuildingLevelUnlock[] unlockLevels = new BuildingLevelUnlock[0];
         [Tooltip("이 연구를 하는 데 필요한 연구소 레벨")]
@@ -52,7 +54,7 @@ namespace TowerDefense.Upgrades
         public IReadOnlyList<UpgradeDefinition> Prerequisites => prerequisites;
         public string ChoiceGroup => choiceGroup;
         public IReadOnlyList<GameEffect> Effects => effects;
-        public IReadOnlyList<TowerDefinition> UnlockTowers => unlockTowers;
+        public IReadOnlyList<StructureDefinition> UnlockStructures => unlockStructures;
         public IReadOnlyList<BuildingLevelUnlock> UnlockLevels => unlockLevels;
         public int LabLevel => labLevel;
 
@@ -67,7 +69,7 @@ namespace TowerDefense.Upgrades
 
         public bool Unlocks(StructureDefinition structure)
         {
-            foreach (TowerDefinition unlocked in unlockTowers)
+            foreach (StructureDefinition unlocked in unlockStructures)
             {
                 if (unlocked != null && unlocked == structure) return true;
             }
@@ -85,9 +87,12 @@ namespace TowerDefense.Upgrades
         private string DescribeContents()
         {
             var parts = new List<string>();
-            foreach (TowerDefinition tower in unlockTowers)
+            foreach (StructureDefinition unlocked in unlockStructures)
             {
-                if (tower != null) parts.Add($"{tower.DisplayName} 설치·연구 해금");
+                if (unlocked == null) continue;
+
+                string what = unlocked is TowerDefinition ? "설치·연구" : "설치";
+                parts.Add($"{unlocked.DisplayName} {what} 해금");
             }
             foreach (BuildingLevelUnlock unlocked in unlockLevels)
             {

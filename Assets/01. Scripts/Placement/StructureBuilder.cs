@@ -94,10 +94,10 @@ namespace TowerDefense.Placement
             return refund;
         }
 
-        /// <summary>설치 가능한 칸인지 확인한다. 비용은 따로 확인한다.</summary>
-        public bool CanPlace(Vector2Int cell)
+        /// <summary>그것을 설치할 수 있는 칸인지 확인한다. 비용은 따로 확인한다.</summary>
+        public bool CanPlace(StructureDefinition definition, Vector2Int cell)
         {
-            if (!grid.IsFree(cell)) return false;
+            if (definition == null || !definition.FitsCell(grid, cell)) return false;
 
             // 플레이어가 서 있는 칸에는 설치할 수 없다
             return player == null || grid.WorldToCell(player.position) != cell;
@@ -106,13 +106,13 @@ namespace TowerDefense.Placement
         public bool TryPlace(StructureDefinition definition, Vector2Int cell)
         {
             if (definition == null || definition.Prefab == null || !IsUnlocked(definition) || IsAtLimit(definition)
-                || !CanPlace(cell)) return false;
+                || !CanPlace(definition, cell)) return false;
             List<ResourceAmount> cost = GetCost(definition);
             if (!wallet.TrySpend(cost)) return false;
 
             Structure structure = Instantiate(definition.Prefab, grid.CellToWorld(cell), Quaternion.identity, transform);
             structure.name = $"{definition.name} {cell}";
-            structure.Initialize(definition, cell, modifiers, cost);
+            structure.Initialize(definition, cell, modifiers, wallet, cost);
             grid.TryOccupy(cell, structure.gameObject);
             registry.Add(structure);
             return true;

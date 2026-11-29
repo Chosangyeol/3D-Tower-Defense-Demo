@@ -38,7 +38,7 @@ namespace TowerDefense.Buildings
         public int MaxLevel => 1 + levelUps.Length;
 
         /// <summary>그 레벨의 설명. 1부터 MaxLevel까지.</summary>
-        public string GetDescription(int level)
+        public virtual string GetDescription(int level)
         {
             if (level <= 1) return description;
 

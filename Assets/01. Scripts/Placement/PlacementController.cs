@@ -206,7 +206,7 @@ namespace TowerDefense.Placement
                 return;
             }
 
-            bool buildable = builder.CanPlace(cell) && builder.CanAfford(Placing);
+            bool buildable = builder.CanPlace(Placing, cell) && builder.CanAfford(Placing);
             preview.ShowGhost(Placing, grid.CellToWorld(cell), buildable, builder.GetRange(Placing));
             // 설치하지 못하면 설치 모드에 남는다
             if (!pressed || !builder.TryPlace(Placing, cell)) return;

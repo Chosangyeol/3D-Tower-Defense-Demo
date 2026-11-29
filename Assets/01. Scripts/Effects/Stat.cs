@@ -39,6 +39,9 @@ namespace TowerDefense.Effects
         [InspectorName("보상/채집량")] GatherAmount = 42,
         [InspectorName("보상/채집 시간")] GatherSeconds = 43,
 
+        [InspectorName("시설/생산량")] FacilityAmount = 44,
+        [InspectorName("시설/생산 주기")] FacilityInterval = 45,
+
         [InspectorName("게임/준비 시간")] PrepSeconds = 50,
         [InspectorName("게임/시작 자원")] StartResources = 51,
         [InspectorName("게임/기지 체력")] BaseHealth = 52,

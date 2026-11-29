@@ -5,7 +5,7 @@ namespace TowerDefense.Economy
 {
     /// <summary>
     /// 맵에 놓인 자원 노드. 매장량이 떨어지면 시간이 지나 다시 채워진다.
-    /// 노드가 놓인 칸에는 타워를 설치할 수 없다. 씬에서는 칸의 중심에 놓는다.
+    /// 노드가 놓인 칸은 부지라서 그 노드의 채집 시설만 설치할 수 있다. 씬에서는 칸의 중심에 놓는다.
     /// </summary>
     public class ResourceNode : MonoBehaviour
     {
@@ -38,7 +38,7 @@ namespace TowerDefense.Economy
         private void Start()
         {
             Vector2Int cell = grid.WorldToCell(transform.position);
-            if (!grid.Block(cell)) Debug.LogError($"자원 노드의 칸을 막을 수 없습니다: {cell}", this);
+            if (!grid.AddSite(cell, gameObject)) Debug.LogError($"자원 노드의 칸을 부지로 만들 수 없습니다: {cell}", this);
         }
 
         private void Update()

@@ -22,7 +22,7 @@ namespace TowerDefense.UI
         private const float Padding = 6f;
         // 화면 가장자리 스크롤 영역에 막대가 걸치지 않도록 띄운다
         private const float Margin = 16f;
-        private const float HintWidth = 460f;
+        private const float HintWidth = 560f;
         private const float HintHeight = 24f;
         private const float SpeedWidth = 90f;
         private const float EmptyWidth = 260f;
@@ -156,7 +156,10 @@ namespace TowerDefense.UI
             {
                 var area = new Rect((Screen.width - HintWidth) * 0.5f, Top - HintHeight - Gap, HintWidth, HintHeight);
                 GUI.Box(area, GUIContent.none);
-                GUI.Label(area, $"설치 중: {placement.Placing.DisplayName} · Shift: 연속 설치 · 우클릭/ESC: 취소", center);
+                string name = placement.Placing.DisplayName;
+                string where = placement.Placing.PlacementHint;
+                if (where.Length > 0) name += $" ({where})";
+                GUI.Label(area, $"설치 중: {name} · Shift: 연속 설치 · 우클릭/ESC: 취소", center);
             }
         }
 

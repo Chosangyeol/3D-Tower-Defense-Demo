@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TowerDefense.Data;
 using TowerDefense.Economy;
 using TowerDefense.Effects;
+using TowerDefense.Grid;
 using UnityEngine;
 
 namespace TowerDefense.Structures
@@ -24,6 +25,15 @@ namespace TowerDefense.Structures
         public IReadOnlyList<ResourceAmount> Cost => cost;
         /// <summary>동시에 설치할 수 있는 수. 0이면 제한 없음.</summary>
         public int MaxCount => maxCount;
+
+        /// <summary>설치할 수 있는 곳이 따로 있으면 안내 문구. 빈 칸이면 어디든 되는 것은 빈 글자.</summary>
+        public virtual string PlacementHint => "";
+
+        /// <summary>그 칸의 땅에 놓을 수 있는지 확인한다. 기본은 빈 칸.</summary>
+        public virtual bool FitsCell(BuildGrid grid, Vector2Int cell)
+        {
+            return grid.IsFree(cell);
+        }
 
         /// <summary>지금 설치할 때 내야 하는 비용.</summary>
         public virtual List<ResourceAmount> GetCost(RunModifiers modifiers)

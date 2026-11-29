@@ -5,7 +5,8 @@ namespace TowerDefense.Grid
 {
     /// <summary>
     /// XZ 평면의 건설 그리드. 이 오브젝트의 위치가 그리드 중심이다. (회전·스케일은 지원하지 않음)
-    /// 칸은 비어 있거나, 건물이 점유했거나, 건설 금지(적 경로 등) 상태다.
+    /// 칸은 비어 있거나, 건물이 점유했거나, 건설 금지(적 경로 등)이거나, 부지(자원 노드 등) 상태다.
+    /// 부지에는 그 부지를 요구하는 것만 설치할 수 있다.
     /// </summary>
     public class BuildGrid : MonoBehaviour
     {
@@ -16,6 +17,7 @@ namespace TowerDefense.Grid
         private readonly Dictionary<Vector2Int, GameObject> occupants = new Dictionary<Vector2Int, GameObject>();
 
         private readonly HashSet<Vector2Int> blocked = new HashSet<Vector2Int>();
+        private readonly Dictionary<Vector2Int, GameObject> sites = new Dictionary<Vector2Int, GameObject>();
 
         public int Width => width;
         public int Height => height;
@@ -43,7 +45,8 @@ namespace TowerDefense.Grid
 
         public bool IsFree(Vector2Int cell)
         {
-            return Contains(cell) && !occupants.ContainsKey(cell) && !blocked.Contains(cell);
+            return Contains(cell) && !occupants.ContainsKey(cell) && !blocked.Contains(cell)
+                   && !sites.ContainsKey(cell);
         }
 
         /// <summary>빈 칸을 건설 금지 칸으로 만든다.</summary>
@@ -52,9 +55,25 @@ namespace TowerDefense.Grid
             return IsFree(cell) && blocked.Add(cell);
         }
 
+        /// <summary>빈 칸을 부지로 만든다.</summary>
+        public bool AddSite(Vector2Int cell, GameObject site)
+        {
+            if (site == null || !IsFree(cell)) return false;
+
+            sites.Add(cell, site);
+            return true;
+        }
+
+        /// <summary>아직 아무것도 설치하지 않은 부지를 찾는다.</summary>
+        public bool TryGetVacantSite(Vector2Int cell, out GameObject site)
+        {
+            return sites.TryGetValue(cell, out site) && !occupants.ContainsKey(cell);
+        }
+
+        /// <summary>빈 칸이나 빈 부지를 점유한다. 그 칸에 놓아도 되는지는 부르는 쪽이 확인한다.</summary>
         public bool TryOccupy(Vector2Int cell, GameObject occupant)
         {
-            if (occupant == null || !IsFree(cell)) return false;
+            if (occupant == null || (!IsFree(cell) && !TryGetVacantSite(cell, out _))) return false;
 
             occupants.Add(cell, occupant);
             return true;
