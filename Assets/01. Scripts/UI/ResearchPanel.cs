@@ -9,7 +9,8 @@ using UnityEngine.InputSystem;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 연구 화면. 배치 모드에서 연구 키로 열고, 탭을 골라 항목의 버튼을 눌러 연구한다.
+    /// 프로토타입용 임시 연구 화면. 연구소를 지은 뒤 배치 모드에서 연구 키나 연구 버튼으로 열고,
+    /// 탭을 골라 항목의 버튼을 눌러 연구한다. 닫기 버튼, 연구 키, 닫기 키로 닫는다.
     /// 갈래는 세로 한 줄이며 선행 연구가 깊을수록 아래에 놓인다. 배치는 연구 데이터에서 만든다.
     /// 화면보다 크면 줄여서 보여준다. 클릭은 GameInput으로 처리한다. 정식 UI가 생기면 교체한다.
     /// </summary>
@@ -25,7 +26,9 @@ namespace TowerDefense.UI
         private const float NodeHeight = 84f;
         private const float NodeGap = 6f;
         private const float StepGap = 22f;
-        private const float ButtonWidth = 90f;
+        private const float ButtonWidth = 108f;
+        private const float CloseWidth = 130f;
+        private const float NoticeSeconds = 2f;
         // 연구가 적어도 제목과 탭이 잘리지 않는 폭
         private const int MinColumns = 3;
 
@@ -53,13 +56,26 @@ namespace TowerDefense.UI
         private GUIStyle heading;
         private GUIStyle small;
         private GUIStyle center;
+        private float noticeUntil;
+        private bool closePressed;
 
         public bool IsOpen { get; private set; }
         public ResearchTab Tab { get; private set; }
+        /// <summary>연구소가 필요하다는 안내를 보여주는 중인지 여부.</summary>
+        public bool IsShowingNotice => Time.unscaledTime < noticeUntil;
 
+        /// <summary>연구 화면을 열거나 닫는다. 배치 모드에서 연구소가 있어야 열린다.</summary>
         public void SetOpen(bool open)
         {
-            IsOpen = open && modeController.CurrentMode == GameMode.Build;
+            IsOpen = open && modeController.CurrentMode == GameMode.Build && research.HasLab;
+            closePressed = false;
+        }
+
+        /// <summary>닫기 버튼의 화면 영역. GUI 좌표.</summary>
+        public Rect GetCloseRect()
+        {
+            Vector2 size = GetPanelSize();
+            return ToScreen(GetLocalCloseRect(size.x), size);
         }
 
         public void SelectTab(ResearchTab tab)
@@ -88,6 +104,8 @@ namespace TowerDefense.UI
         {
             input.Research.performed += OnToggle;
             input.Place.performed += OnClick;
+            input.Place.canceled += OnRelease;
+            input.Back.performed += OnBack;
             modeController.ModeChanged += OnModeChanged;
         }
 
@@ -95,13 +113,32 @@ namespace TowerDefense.UI
         {
             input.Research.performed -= OnToggle;
             input.Place.performed -= OnClick;
+            input.Place.canceled -= OnRelease;
+            input.Back.performed -= OnBack;
             modeController.ModeChanged -= OnModeChanged;
             IsOpen = false;
         }
 
         private void OnToggle(InputAction.CallbackContext context)
         {
+            if (!IsOpen && !research.HasLab) noticeUntil = Time.unscaledTime + NoticeSeconds;
             SetOpen(!IsOpen);
+        }
+
+        private void OnBack(InputAction.CallbackContext context)
+        {
+            SetOpen(false);
+        }
+
+        // 누른 순간에 닫으면 같은 클릭이 뒤쪽 맵에 전달되므로, 손을 뗄 때 닫는다
+        private void OnRelease(InputAction.CallbackContext context)
+        {
+            bool close = closePressed && IsOpen;
+            closePressed = false;
+            if (!close) return;
+
+            Vector2 size = GetPanelSize();
+            if (GetLocalCloseRect(size.x).Contains(ToPanel(input.Point.ReadValue<Vector2>(), size))) SetOpen(false);
         }
 
         private void OnModeChanged(GameMode mode)
@@ -115,6 +152,9 @@ namespace TowerDefense.UI
 
             Vector2 size = GetPanelSize();
             Vector2 pointer = ToPanel(input.Point.ReadValue<Vector2>(), size);
+            closePressed = GetLocalCloseRect(size.x).Contains(pointer);
+            if (closePressed) return;
+
             for (int i = 0; i < Tabs.Length; i++)
             {
                 if (!GetLocalTabRect(i).Contains(pointer)) continue;
@@ -229,6 +269,11 @@ namespace TowerDefense.UI
             return new Rect(Padding + (TabWidth + 6f) * index, Padding + TitleHeight, TabWidth, TabHeight - 4f);
         }
 
+        private static Rect GetLocalCloseRect(float panelWidth)
+        {
+            return new Rect(panelWidth - Padding - CloseWidth, Padding, CloseWidth, TitleHeight - 4f);
+        }
+
         private static Rect GetLocalButtonRect(Rect node)
         {
             return new Rect(node.xMax - ButtonWidth - 4f, node.y + 4f, ButtonWidth, 22f);
@@ -260,7 +305,11 @@ namespace TowerDefense.UI
 
         private void OnGUI()
         {
-            if (!IsOpen) return;
+            if (!IsOpen)
+            {
+                if (IsShowingNotice && modeController.CurrentMode == GameMode.Build) DrawNotice();
+                return;
+            }
 
             EnsureStyles();
             Vector2 size = GetPanelSize();
@@ -276,6 +325,8 @@ namespace TowerDefense.UI
             Fill(panel, new Color(0.08f, 0.09f, 0.11f, 0.94f));
             GUI.Box(panel, GUIContent.none);
             GUI.Label(new Rect(Padding, Padding, size.x - Padding * 2f, TitleHeight), DescribeTitle(), heading);
+
+            GUI.Box(GetLocalCloseRect(size.x), "닫기 (U/ESC)", GUI.skin.button);
 
             for (int i = 0; i < Tabs.Length; i++)
             {
@@ -336,13 +387,13 @@ namespace TowerDefense.UI
 
             bool enabled = GUI.enabled;
             GUI.enabled = status == ResearchStatus.Available && affordable;
-            GUI.Box(GetLocalButtonRect(rect), DescribeState(status, affordable), GUI.skin.button);
+            GUI.Box(GetLocalButtonRect(rect), DescribeState(upgrade, status, affordable), GUI.skin.button);
             GUI.enabled = enabled;
         }
 
         private string DescribeTitle()
         {
-            string text = "연구  (U: 닫기)";
+            string text = research.Lab != null ? $"연구  ·  {research.Lab.DisplayName} Lv.{research.LabLevel}" : "연구";
             foreach (ResourceDefinition kind in wallet.Kinds)
             {
                 text += $"   {kind.DisplayName} {wallet.GetAmount(kind)}";
@@ -363,13 +414,21 @@ namespace TowerDefense.UI
             return text;
         }
 
-        private static string DescribeState(ResearchStatus status, bool affordable)
+        private void DrawNotice()
+        {
+            var area = new Rect((Screen.width - 340f) * 0.5f, Screen.height * 0.35f, 340f, 28f);
+            string lab = research.Lab != null ? research.Lab.DisplayName : "연구소";
+            GUI.Box(area, $"{lab}를 먼저 지어야 연구할 수 있습니다");
+        }
+
+        private string DescribeState(UpgradeDefinition upgrade, ResearchStatus status, bool affordable)
         {
             switch (status)
             {
                 case ResearchStatus.Completed: return "완료";
                 case ResearchStatus.TowerLocked: return "해금 필요";
                 case ResearchStatus.OtherChosen: return "선택 마감";
+                case ResearchStatus.LabRequired: return $"연구소 Lv{upgrade.LabLevel} 필요";
                 case ResearchStatus.MissingPrerequisite: return "선행 필요";
                 default: return affordable ? "연구" : "자원 부족";
             }

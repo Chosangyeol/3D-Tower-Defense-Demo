@@ -15,6 +15,9 @@ namespace TowerDefense.UI
     /// </summary>
     public class DebugHud : MonoBehaviour
     {
+        /// <summary>왼쪽 위 안내 상자의 아래쪽 끝. GUI 좌표.</summary>
+        public float Bottom { get; private set; } = 200f;
+
         [SerializeField] private GameModeController modeController;
         [SerializeField] private WaveSpawner waveSpawner;
         [SerializeField] private PlayerMana playerMana;
@@ -176,7 +179,7 @@ namespace TowerDefense.UI
 
             bool build = modeController.CurrentMode == GameMode.Build;
             string text = build
-                ? "[배치 모드]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\n하단 버튼·1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소\n타워 클릭: 선택 · U: 연구 · F: 2배속 · Tab: 전투 모드"
+                ? "[배치 모드]\nWASD/화면 가장자리: 이동 · 휠: 줌 · Q/E: 회전\n하단 버튼·1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소\n설치물 클릭: 선택 · U: 연구 · F: 2배속 · Tab: 전투 모드"
                 : "[전투 모드]\nWASD: 이동 · Shift: 달리기 · Space: 점프 · 마우스: 시점\n좌클릭: 마법 · E: 채집 · Tab: 배치 모드";
 
             if (waveSpawner != null) text += "\n" + DescribeWave();
@@ -188,6 +191,7 @@ namespace TowerDefense.UI
             // 줄 수에 맞춰 상자 높이를 정한다
             float height = GUI.skin.box.CalcHeight(new GUIContent(text), 460f);
             GUI.Box(new Rect(10, 10, 460f, height + 4f), text);
+            Bottom = 14f + height;
 
             DrawBosses();
 

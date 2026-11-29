@@ -13,11 +13,15 @@ namespace TowerDefense.Structures
     {
         [Tooltip("설치 비용")]
         [SerializeField] private ResourceAmount[] cost = new ResourceAmount[0];
+        [Tooltip("동시에 설치할 수 있는 수. 0이면 제한 없음")]
+        [SerializeField, Min(0)] private int maxCount;
 
         /// <summary>설치하면 만들어지는 프리팹. 설치 전 미리보기에도 쓴다.</summary>
         public abstract Structure Prefab { get; }
         /// <summary>효과를 적용하기 전의 설치 비용.</summary>
         public IReadOnlyList<ResourceAmount> Cost => cost;
+        /// <summary>동시에 설치할 수 있는 수. 0이면 제한 없음.</summary>
+        public int MaxCount => maxCount;
 
         /// <summary>지금 설치할 때 내야 하는 비용.</summary>
         public virtual List<ResourceAmount> GetCost(RunModifiers modifiers)

@@ -29,3 +29,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3e7044772156e7b4fa9f739497dc52ea, type: 2}
   - {fileID: 11400000, guid: 0f145c960a8417b47a3ae1ad6b25ed4a, type: 2}
   unlockTowers: []
+  unlockLevels: []
+  labLevel: 2

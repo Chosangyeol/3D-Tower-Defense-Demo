@@ -23,20 +23,22 @@ namespace TowerDefense.Placement
         [SerializeField] private StructureBuilder builder;
         [SerializeField] private PlacementPreview preview;
         [SerializeField] private BuildBar bar;
+        [SerializeField] private StructureWindow window;
+        [SerializeField] private ResearchButton researchButton;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
-        [SerializeField] private GameSpeed speed;
 
         /// <summary>설치하려고 고른 것. 설치 모드가 아니면 null.</summary>
         public StructureDefinition Placing { get; private set; }
         /// <summary>선택한 설치물. 없으면 null.</summary>
         public Structure Selected { get; private set; }
 
-        /// <summary>설치 모드에 들어간다. 해금한 것만 고를 수 있다.</summary>
+        /// <summary>설치 모드에 들어간다. 해금했고 설치 수 제한에 걸리지 않은 것만 고를 수 있다.</summary>
         public bool BeginPlacing(StructureDefinition definition)
         {
             if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen) return false;
-            if (definition == null || definition.Prefab == null || !builder.IsUnlocked(definition)) return false;
+            if (definition == null || definition.Prefab == null || !builder.IsUnlocked(definition)
+                || builder.IsAtLimit(definition)) return false;
 
             researchPanel.SetOpen(false);
             Selected = null;
@@ -100,7 +102,7 @@ namespace TowerDefense.Placement
             Cancel();
         }
 
-        // 막대와 맵의 클릭을 한곳에서 처리해, 한 번의 클릭이 양쪽에 전달되지 않게 한다
+        // 화면과 맵의 클릭을 한곳에서 처리해, 한 번의 클릭이 양쪽에 전달되지 않게 한다
         private void Update()
         {
             if (modeController.CurrentMode != GameMode.Build)
@@ -122,10 +124,10 @@ namespace TowerDefense.Placement
             Vector2 pointer = input.Point.ReadValue<Vector2>();
             bool pressed = input.Place.WasPressedThisFrame();
 
-            BuildBarTarget target = bar.GetTarget(pointer, out int slot);
-            if (target != BuildBarTarget.None)
+            IMapOverlay overlay = FindOverlay(pointer);
+            if (overlay != null)
             {
-                if (pressed) ClickBar(target, slot);
+                if (pressed) overlay.Click(pointer);
                 ShowSelected();
                 return;
             }
@@ -135,11 +137,11 @@ namespace TowerDefense.Placement
             else UpdateSelecting(onGrid, cell, pressed);
         }
 
-        private void ClickBar(BuildBarTarget target, int slot)
+        private IMapOverlay FindOverlay(Vector2 pointer)
         {
-            if (target == BuildBarTarget.Slot) TogglePlacing(menu.Entries[slot]);
-            else if (target == BuildBarTarget.Remove) RemoveSelected();
-            else if (target == BuildBarTarget.Speed) speed.Toggle();
+            if (window.IsPointerOver(pointer)) return window;
+            if (bar.IsPointerOver(pointer)) return bar;
+            return researchButton.IsPointerOver(pointer) ? (IMapOverlay)researchButton : null;
         }
 
         private void UpdatePlacing(bool onGrid, Vector2Int cell, bool pressed)
@@ -161,7 +163,7 @@ namespace TowerDefense.Placement
             // 설치하지 못하면 설치 모드에 남는다
             if (!pressed || !builder.TryPlace(Placing, cell)) return;
 
-            if (!input.KeepPlacing.IsPressed()) Placing = null;
+            if (!input.KeepPlacing.IsPressed() || builder.IsAtLimit(Placing)) Placing = null;
         }
 
         private void UpdateSelecting(bool onGrid, Vector2Int cell, bool pressed)

@@ -48,6 +48,8 @@ namespace TowerDefense.Controls
         public InputAction KeepPlacing { get; private set; }
         public InputAction Research { get; private set; }
         public InputAction ToggleSpeed { get; private set; }
+        /// <summary>열려 있는 화면을 닫는다.</summary>
+        public InputAction Back { get; private set; }
 
         // 전투 모드
         public InputAction Move { get; private set; }
@@ -84,6 +86,7 @@ namespace TowerDefense.Controls
             KeepPlacing = buildMap.FindAction("KeepPlacing", true);
             Research = buildMap.FindAction("Research", true);
             ToggleSpeed = buildMap.FindAction("ToggleSpeed", true);
+            Back = buildMap.FindAction("Back", true);
             for (int i = 0; i < SlotCount; i++)
             {
                 slots[i] = buildMap.FindAction($"Slot{i + 1}", true);

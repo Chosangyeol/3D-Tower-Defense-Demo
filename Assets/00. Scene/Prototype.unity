@@ -584,6 +584,9 @@ GameObject:
   - component: {fileID: 265141019}
   - component: {fileID: 265141020}
   - component: {fileID: 265141021}
+  - component: {fileID: 265141023}
+  - component: {fileID: 265141024}
+  - component: {fileID: 265141022}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -718,6 +721,7 @@ MonoBehaviour:
   setup: {fileID: 265141010}
   wallet: {fileID: 265141011}
   modifiers: {fileID: 265141014}
+  registry: {fileID: 288478771}
 --- !u!114 &265141010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -901,6 +905,54 @@ MonoBehaviour:
   modeController: {fileID: 265141003}
   pause: {fileID: 265141018}
   match: {fileID: 265141004}
+--- !u!114 &265141022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1311a253bb597db4b8f3e6dac0d4265e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.ResearchButton
+  modeController: {fileID: 265141003}
+  hud: {fileID: 265141006}
+  research: {fileID: 265141009}
+  panel: {fileID: 265141013}
+  constraintPanel: {fileID: 265141015}
+--- !u!114 &265141023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5581de149e3c20547887219a709ee687, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.StructureWindow
+  placement: {fileID: 288478766}
+  builder: {fileID: 288478770}
+  bar: {fileID: 265141020}
+  tabs:
+  - {fileID: 265141024}
+--- !u!114 &265141024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7aaf643b4540ab6469864630860416c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.ResearchTabView
+  research: {fileID: 265141009}
+  panel: {fileID: 265141013}
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0
@@ -951,6 +1003,7 @@ GameObject:
   - component: {fileID: 288478770}
   - component: {fileID: 288478769}
   - component: {fileID: 288478768}
+  - component: {fileID: 288478771}
   m_Layer: 0
   m_Name: Placement
   m_TagString: Untagged
@@ -978,9 +1031,10 @@ MonoBehaviour:
   builder: {fileID: 288478770}
   preview: {fileID: 288478768}
   bar: {fileID: 265141020}
+  window: {fileID: 265141023}
+  researchButton: {fileID: 265141022}
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
-  speed: {fileID: 265141021}
 --- !u!4 &288478767
 Transform:
   m_ObjectHideFlags: 0
@@ -1027,6 +1081,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bbbf8aa8fc74d484ba144d293a6d756e, type: 2}
   - {fileID: 11400000, guid: 7f7360d1b5856e746bcb8d216987febc, type: 2}
   - {fileID: 11400000, guid: 71138426a1c974749b80aa11b96841fc, type: 2}
+  - {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
 --- !u!114 &288478770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1046,6 +1101,19 @@ MonoBehaviour:
   setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
   research: {fileID: 265141009}
+  registry: {fileID: 288478771}
+--- !u!114 &288478771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 288478765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e6c192e3356a17409eb42455d41d39f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Structures.StructureRegistry
 --- !u!1 &405721700
 GameObject:
   m_ObjectHideFlags: 0

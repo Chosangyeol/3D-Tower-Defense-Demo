@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TowerDefense.Buildings;
 using TowerDefense.Economy;
 using TowerDefense.Effects;
 using TowerDefense.Game;
@@ -23,6 +24,7 @@ namespace TowerDefense.Placement
         [SerializeField] private GameSetup setup;
         [SerializeField] private RunModifiers modifiers;
         [SerializeField] private ResearchState research;
+        [SerializeField] private StructureRegistry registry;
 
         /// <summary>지금 설치하면 적용될 범위 반경. 범위가 없으면 0.</summary>
         public float GetRange(StructureDefinition definition)
@@ -40,6 +42,38 @@ namespace TowerDefense.Placement
         public bool IsUnlocked(StructureDefinition definition)
         {
             return research.IsUnlocked(definition);
+        }
+
+        /// <summary>동시에 설치할 수 있는 수를 모두 설치했는지 여부.</summary>
+        public bool IsAtLimit(StructureDefinition definition)
+        {
+            return definition.MaxCount > 0 && registry.Count(definition) >= definition.MaxCount;
+        }
+
+        /// <summary>다음 레벨이 있고 연구로 해금했는지 확인한다. 비용은 따로 확인한다.</summary>
+        public bool CanRaiseLevel(Building building)
+        {
+            return building != null && !building.IsMaxLevel
+                   && research.IsLevelUnlocked(building.Definition, building.Level + 1);
+        }
+
+        public bool CanAffordLevelUp(Building building)
+        {
+            return building != null && !building.IsMaxLevel
+                   && wallet.CanAfford(building.Definition.GetLevelUpCost(building.Level + 1));
+        }
+
+        /// <summary>비용을 내고 건물을 다음 레벨로 올린다.</summary>
+        public bool TryLevelUp(Building building)
+        {
+            if (!CanRaiseLevel(building)) return false;
+
+            IReadOnlyList<ResourceAmount> cost = building.Definition.GetLevelUpCost(building.Level + 1);
+            if (!wallet.TrySpend(cost)) return false;
+
+            building.AddPaidCost(cost);
+            building.RaiseLevel();
+            return true;
         }
 
         public bool CanAfford(StructureDefinition definition)
@@ -71,7 +105,8 @@ namespace TowerDefense.Placement
 
         public bool TryPlace(StructureDefinition definition, Vector2Int cell)
         {
-            if (definition == null || definition.Prefab == null || !IsUnlocked(definition) || !CanPlace(cell)) return false;
+            if (definition == null || definition.Prefab == null || !IsUnlocked(definition) || IsAtLimit(definition)
+                || !CanPlace(cell)) return false;
             List<ResourceAmount> cost = GetCost(definition);
             if (!wallet.TrySpend(cost)) return false;
 
@@ -79,6 +114,7 @@ namespace TowerDefense.Placement
             structure.name = $"{definition.name} {cell}";
             structure.Initialize(definition, cell, modifiers, cost);
             grid.TryOccupy(cell, structure.gameObject);
+            registry.Add(structure);
             return true;
         }
 
@@ -88,6 +124,7 @@ namespace TowerDefense.Placement
 
             if (structure.Definition != null) wallet.Add(GetRefund(structure));
             grid.Release(cell);
+            registry.Remove(structure);
             Destroy(structure.gameObject);
             return true;
         }

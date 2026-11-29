@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using TowerDefense.Data;
+using TowerDefense.Economy;
+using TowerDefense.Structures;
+using UnityEngine;
+
+namespace TowerDefense.Buildings
+{
+    /// <summary>건물을 다음 레벨로 올리는 데 필요한 것.</summary>
+    [Serializable]
+    public class BuildingLevelUp
+    {
+        [Tooltip("이 레벨로 올릴 때 내는 비용")]
+        public ResourceAmount[] cost = new ResourceAmount[0];
+        [Tooltip("이 레벨이 되면 달라지는 것")]
+        [TextArea] public string description;
+    }
+
+    /// <summary>
+    /// 건물 종류별 데이터. 설치 비용은 1레벨의 것이고, 그 위의 레벨은 건물마다 비용을 내고 올린다.
+    /// </summary>
+    [GameDataCategory("건물", "Buildings", 2)]
+    [CreateAssetMenu(menuName = "Tower Defense/Building Definition", fileName = "Building")]
+    public class BuildingDefinition : StructureDefinition
+    {
+        [SerializeField] private Building prefab;
+        [Tooltip("1레벨에서 할 수 있는 것")]
+        [SerializeField, TextArea] private string description;
+        [Tooltip("2레벨부터 순서대로. 비우면 레벨이 없는 건물")]
+        [SerializeField] private BuildingLevelUp[] levelUps = new BuildingLevelUp[0];
+
+        public override Structure Prefab => prefab;
+        public string Description => description;
+        public int MaxLevel => 1 + levelUps.Length;
+
+        /// <summary>그 레벨의 설명. 1부터 MaxLevel까지.</summary>
+        public string GetDescription(int level)
+        {
+            if (level <= 1) return description;
+
+            return level <= MaxLevel ? levelUps[level - 2].description : "";
+        }
+
+        /// <summary>그 레벨로 올리는 비용. 2부터 MaxLevel까지.</summary>
+        public IReadOnlyList<ResourceAmount> GetLevelUpCost(int level)
+        {
+            return level >= 2 && level <= MaxLevel ? levelUps[level - 2].cost : new ResourceAmount[0];
+        }
+    }
+}

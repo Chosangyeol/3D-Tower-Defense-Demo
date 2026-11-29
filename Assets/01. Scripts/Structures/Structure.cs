@@ -12,8 +12,10 @@ namespace TowerDefense.Structures
     {
         public StructureDefinition Definition { get; private set; }
         public Vector2Int Cell { get; private set; }
-        /// <summary>설치할 때 낸 비용. 환급은 이 값을 기준으로 한다.</summary>
+        /// <summary>설치와 레벨업에 낸 비용. 환급은 이 값을 기준으로 한다.</summary>
         public IReadOnlyList<ResourceAmount> PaidCost { get; private set; }
+        /// <summary>레벨이 없는 설치물은 항상 1.</summary>
+        public virtual int Level => 1;
         /// <summary>선택했을 때 보여줄 범위 반경. 범위가 없으면 0.</summary>
         public virtual float Range => 0f;
 
@@ -26,6 +28,19 @@ namespace TowerDefense.Structures
             Cell = cell;
             Modifiers = modifiers;
             PaidCost = paidCost;
+        }
+
+        /// <summary>레벨업처럼 설치한 뒤에 더 낸 비용을 합친다.</summary>
+        public void AddPaidCost(IReadOnlyList<ResourceAmount> amounts)
+        {
+            var total = new List<ResourceAmount>(PaidCost);
+            foreach (ResourceAmount added in amounts)
+            {
+                int index = total.FindIndex(item => item.resource == added.resource);
+                if (index < 0) total.Add(added);
+                else total[index] = new ResourceAmount(added.resource, total[index].amount + added.amount);
+            }
+            PaidCost = total;
         }
 
         /// <summary>선택했을 때 보여줄 지금 상태.</summary>

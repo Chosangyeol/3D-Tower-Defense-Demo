@@ -1,0 +1,208 @@
+using System.Collections.Generic;
+using TowerDefense.Buildings;
+using TowerDefense.Economy;
+using TowerDefense.Placement;
+using TowerDefense.Structures;
+using UnityEngine;
+
+namespace TowerDefense.UI
+{
+    /// <summary>
+    /// 프로토타입용 임시 설치물 창. 타워·건물을 선택하면 하단에 뜨며, "정보" 탭과 기능 탭, 제거 버튼이 있다.
+    /// 정보 탭에서는 설명(타워는 능력치)을 보여주고, 레벨이 있는 건물은 레벨업한다.
+    /// </summary>
+    public class StructureWindow : MonoBehaviour, IMapOverlay
+    {
+        private const float Width = 460f;
+        private const float Height = 176f;
+        private const float Gap = 6f;
+        private const float TabWidth = 76f;
+        private const float HeaderHeight = 36f;
+        private const float ButtonHeight = 28f;
+
+        [SerializeField] private PlacementController placement;
+        [SerializeField] private StructureBuilder builder;
+        [SerializeField] private BuildBar bar;
+        [Tooltip("정보 탭 다음에 붙는 기능 탭")]
+        [SerializeField] private StructureTab[] tabs = new StructureTab[0];
+
+        private Structure shown;
+        private int tab;
+        private GUIStyle title;
+        private GUIStyle small;
+
+        public bool IsVisible => bar.IsVisible && placement.Selected != null;
+        /// <summary>고른 탭. 0은 정보 탭.</summary>
+        public int Tab
+        {
+            get
+            {
+                Sync();
+                return tab;
+            }
+        }
+
+        private Rect Window => new Rect((Screen.width - Width) * 0.5f, bar.Top - Height - Gap, Width, Height);
+
+        /// <summary>탭의 내용 영역. GUI 좌표(왼쪽 위 기준).</summary>
+        public Rect GetContentRect()
+        {
+            Rect window = Window;
+            // 아래에는 제거 버튼이 있다
+            return new Rect(window.x + 8f, window.y + HeaderHeight, window.width - 16f,
+                window.height - HeaderHeight - ButtonHeight - Gap * 2f);
+        }
+
+        /// <summary>탭 버튼 영역. 0은 정보 탭. GUI 좌표.</summary>
+        public Rect GetTabRect(int index)
+        {
+            Rect window = Window;
+            int count = 1 + GetFunctionTabs().Count;
+            float x = window.xMax - 8f - (TabWidth + 4f) * (count - index) + 4f;
+            return new Rect(x, window.y + 6f, TabWidth, 24f);
+        }
+
+        /// <summary>제거 버튼 영역. GUI 좌표.</summary>
+        public Rect GetRemoveRect()
+        {
+            Rect window = Window;
+            return new Rect(window.x + 8f, window.yMax - ButtonHeight - Gap, window.width - 16f, ButtonHeight);
+        }
+
+        /// <summary>레벨업 버튼 영역. 정보 탭의 아래쪽. GUI 좌표.</summary>
+        public Rect GetLevelUpRect()
+        {
+            Rect content = GetContentRect();
+            return new Rect(content.x, content.yMax - ButtonHeight, content.width, ButtonHeight);
+        }
+
+        public bool IsPointerOver(Vector2 screenPoint)
+        {
+            return IsVisible && Window.Contains(ToGui(screenPoint));
+        }
+
+        public void Click(Vector2 screenPoint)
+        {
+            if (!IsVisible) return;
+
+            Sync();
+            Vector2 point = ToGui(screenPoint);
+            if (GetRemoveRect().Contains(point))
+            {
+                placement.RemoveSelected();
+                return;
+            }
+
+            List<StructureTab> functions = GetFunctionTabs();
+            for (int i = 0; i <= functions.Count; i++)
+            {
+                if (!GetTabRect(i).Contains(point)) continue;
+
+                tab = i;
+                return;
+            }
+
+            if (tab > 0) functions[tab - 1].Click(point, GetContentRect(), shown);
+            else if (shown is Building building && GetLevelUpRect().Contains(point)) builder.TryLevelUp(building);
+        }
+
+        private static Vector2 ToGui(Vector2 screenPoint)
+        {
+            return new Vector2(screenPoint.x, Screen.height - screenPoint.y);
+        }
+
+        // 선택이 풀린 것도 알아야, 같은 설치물을 다시 선택했을 때 정보 탭부터 보여줄 수 있다
+        private void Update()
+        {
+            Sync();
+        }
+
+        // 선택이 바뀌면 정보 탭부터 보여준다
+        private void Sync()
+        {
+            if (shown == placement.Selected) return;
+
+            shown = placement.Selected;
+            tab = 0;
+        }
+
+        private List<StructureTab> GetFunctionTabs()
+        {
+            var result = new List<StructureTab>();
+            foreach (StructureTab candidate in tabs)
+            {
+                if (candidate != null && candidate.AppliesTo(placement.Selected)) result.Add(candidate);
+            }
+            return result;
+        }
+
+        private void OnGUI()
+        {
+            if (!IsVisible) return;
+
+            Sync();
+            EnsureStyles();
+            Rect window = Window;
+            GUI.Box(window, GUIContent.none);
+            GUI.Box(window, GUIContent.none);
+
+            string name = shown.Definition.DisplayName;
+            if (shown is Building leveled && leveled.Definition.MaxLevel > 1) name += $"  Lv.{leveled.Level}";
+            GUI.Label(new Rect(window.x + 8f, window.y + 6f, window.width * 0.5f, 24f), name, title);
+
+            List<StructureTab> functions = GetFunctionTabs();
+            for (int i = 0; i <= functions.Count; i++)
+            {
+                Rect button = GetTabRect(i);
+                if (i == tab) Fill(button, new Color(0.35f, 0.6f, 1f, 0.55f));
+                GUI.Box(button, i == 0 ? "정보" : functions[i - 1].Title, GUI.skin.button);
+            }
+
+            if (tab > 0) functions[tab - 1].Draw(GetContentRect(), shown, small);
+            else DrawInfo();
+
+            string refund = ResourceAmount.Describe(builder.GetRefund(shown));
+            GUI.Box(GetRemoveRect(), $"제거 (환급: {refund})", GUI.skin.button);
+        }
+
+        private void DrawInfo()
+        {
+            GUI.Label(GetContentRect(), shown.Describe(), small);
+
+            if (!(shown is Building building) || building.Definition.MaxLevel <= 1) return;
+
+            string label = "최고 레벨";
+            bool available = false;
+            if (!building.IsMaxLevel)
+            {
+                var cost = building.Definition.GetLevelUpCost(building.Level + 1);
+                bool unlocked = builder.CanRaiseLevel(building);
+                available = unlocked && builder.CanAffordLevelUp(building);
+                label = !unlocked ? "레벨업 · 연구 필요"
+                    : available ? $"레벨업 ({ResourceAmount.Describe(cost)})"
+                    : $"레벨업 · 자원 부족 ({ResourceAmount.Describe(cost)})";
+            }
+
+            bool enabled = GUI.enabled;
+            GUI.enabled = available;
+            GUI.Box(GetLevelUpRect(), label, GUI.skin.button);
+            GUI.enabled = enabled;
+        }
+
+        private static void Fill(Rect rect, Color color)
+        {
+            Color previous = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = previous;
+        }
+
+        private void EnsureStyles()
+        {
+            if (title != null) return;
+
+            title = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, wordWrap = false };
+            small = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, padding = new RectOffset(0, 0, 0, 0) };
+        }
+    }
+}

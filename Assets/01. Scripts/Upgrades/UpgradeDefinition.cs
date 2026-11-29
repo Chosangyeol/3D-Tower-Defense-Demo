@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using TowerDefense.Buildings;
 using TowerDefense.Data;
 using TowerDefense.Economy;
 using TowerDefense.Effects;
@@ -8,6 +10,14 @@ using UnityEngine;
 
 namespace TowerDefense.Upgrades
 {
+    /// <summary>연구로 해금하는 건물 레벨.</summary>
+    [Serializable]
+    public struct BuildingLevelUnlock
+    {
+        public BuildingDefinition building;
+        [Min(2)] public int level;
+    }
+
     /// <summary>
     /// 연구 트리의 항목 하나. 자원을 써서 완료하면 효과가 적용되고, 이 항목을 선행으로 둔 연구가 열린다.
     /// 갈래에 타워가 있으면 타워 효과는 그 타워에만, 없으면 모든 타워에 적용된다.
@@ -29,6 +39,10 @@ namespace TowerDefense.Upgrades
         [SerializeField] private GameEffect[] effects = new GameEffect[0];
         [Tooltip("완료하면 설치와 전용 연구가 열리는 타워. 어느 연구든 여기에 적힌 타워는 처음에 잠겨 있다")]
         [SerializeField] private TowerDefinition[] unlockTowers = new TowerDefinition[0];
+        [Tooltip("완료하면 레벨업할 수 있게 되는 건물 레벨. 어느 연구든 여기에 적힌 레벨은 처음에 잠겨 있다")]
+        [SerializeField] private BuildingLevelUnlock[] unlockLevels = new BuildingLevelUnlock[0];
+        [Tooltip("이 연구를 하는 데 필요한 연구소 레벨")]
+        [SerializeField, Min(1)] private int labLevel = 1;
 
         public string Description => string.IsNullOrWhiteSpace(description) ? DescribeContents() : description;
         public ResearchBranchDefinition Branch => branch;
@@ -39,6 +53,17 @@ namespace TowerDefense.Upgrades
         public string ChoiceGroup => choiceGroup;
         public IReadOnlyList<GameEffect> Effects => effects;
         public IReadOnlyList<TowerDefinition> UnlockTowers => unlockTowers;
+        public IReadOnlyList<BuildingLevelUnlock> UnlockLevels => unlockLevels;
+        public int LabLevel => labLevel;
+
+        public bool UnlocksLevel(BuildingDefinition building, int level)
+        {
+            foreach (BuildingLevelUnlock unlocked in unlockLevels)
+            {
+                if (unlocked.building != null && unlocked.building == building && unlocked.level == level) return true;
+            }
+            return false;
+        }
 
         public bool Unlocks(StructureDefinition structure)
         {
@@ -63,6 +88,10 @@ namespace TowerDefense.Upgrades
             foreach (TowerDefinition tower in unlockTowers)
             {
                 if (tower != null) parts.Add($"{tower.DisplayName} 설치·연구 해금");
+            }
+            foreach (BuildingLevelUnlock unlocked in unlockLevels)
+            {
+                if (unlocked.building != null) parts.Add($"{unlocked.building.DisplayName} {unlocked.level}레벨 해금");
             }
             foreach (GameEffect effect in effects)
             {

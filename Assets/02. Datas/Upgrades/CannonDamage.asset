@@ -27,3 +27,5 @@ MonoBehaviour:
   effects:
   - {fileID: 11400000, guid: 7f804dccdce72ca4ca66ba9dc4429413, type: 2}
   unlockTowers: []
+  unlockLevels: []
+  labLevel: 1

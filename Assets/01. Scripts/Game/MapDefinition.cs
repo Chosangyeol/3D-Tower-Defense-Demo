@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TowerDefense.Buildings;
 using TowerDefense.Data;
 using TowerDefense.Economy;
 using TowerDefense.Upgrades;
@@ -24,6 +25,8 @@ namespace TowerDefense.Game
 
         [Header("연구 (연구 화면에 보이는 순서)")]
         [SerializeField] private UpgradeDefinition[] upgrades = new UpgradeDefinition[0];
+        [Tooltip("지어야 연구할 수 있는 건물. 비우면 건물 없이 연구한다")]
+        [SerializeField] private BuildingDefinition researchBuilding;
 
         [Header("적 경로")]
         [Tooltip("꺾이는 지점의 그리드 칸 좌표. 가로·세로 직선만 가능하고, 마지막 칸에 기지가 놓인다")]
@@ -33,6 +36,7 @@ namespace TowerDefense.Game
         public IReadOnlyList<ResourceAmount> StartResources => startResources;
         public float CombatRefundRate => combatRefundRate;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;
+        public BuildingDefinition ResearchBuilding => researchBuilding;
         public IReadOnlyList<Vector2Int> PathWaypoints => pathWaypoints;
     }
 }
