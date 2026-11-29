@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TowerDefense.Buildings;
 using TowerDefense.Economy;
 using TowerDefense.Effects;
+using TowerDefense.Magic;
 using TowerDefense.Game;
 using TowerDefense.Structures;
 using UnityEngine;
@@ -73,6 +74,22 @@ namespace TowerDefense.Upgrades
             foreach (UpgradeDefinition upgrade in All)
             {
                 if (upgrade != null && upgrade.Unlocks(attachment)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>플레이어 스킬을 쓸 수 있는지 여부. 해금 연구가 없는 스킬은 처음부터 열려 있다.</summary>
+        public bool IsUnlocked(SkillDefinition skill)
+        {
+            if (skill == null) return false;
+
+            foreach (UpgradeDefinition upgrade in completed)
+            {
+                if (upgrade.Unlocks(skill)) return true;
+            }
+            foreach (UpgradeDefinition upgrade in All)
+            {
+                if (upgrade != null && upgrade.Unlocks(skill)) return false;
             }
             return true;
         }

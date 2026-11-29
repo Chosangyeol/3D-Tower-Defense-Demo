@@ -7,13 +7,14 @@ namespace TowerDefense.Towers
 {
     /// <summary>
     /// 설치된 타워. 사거리 안에서 공격할 수 있는(지상·공중) 앞선 적을 골라 타워 데이터의 공격 방식으로 공격한다.
-    /// 배치·전투 모드와 관계없이 동작한다. 적의 능력으로 잠시 멈출 수 있다.
+    /// 배치·전투 모드와 관계없이 동작한다. 적의 능력으로 잠시 멈출 수 있고, 플레이어의 과충전으로 잠시 빨라진다.
     /// 마력이 닿아야 작동하며, 모자라면 그만큼 느리게 쏜다.
     /// </summary>
     public class Tower : Structure
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly Color DisabledColor = new Color(0.25f, 0.3f, 0.6f);
+        private static readonly Color OverchargedColor = new Color(1f, 0.65f, 0.2f);
         private static readonly List<Tower> active = new List<Tower>();
 
         [SerializeField] private Transform turret;
@@ -23,11 +24,15 @@ namespace TowerDefense.Towers
 
         private float cooldown;
         private float disabledRemaining;
+        private float overchargeRemaining;
+        // 과충전하는 동안 늘어나는 공격 속도의 비율
+        private float overchargeBonus;
 
         /// <summary>씬에 설치된 타워 목록. 배치 미리보기는 포함하지 않는다.</summary>
         public static IReadOnlyList<Tower> Active => active;
 
         public bool IsDisabled => disabledRemaining > 0f;
+        public bool IsOvercharged => overchargeRemaining > 0f;
 
         public new TowerDefinition Definition => base.Definition as TowerDefinition;
         public Enemy Target { get; private set; }
@@ -55,6 +60,7 @@ namespace TowerDefense.Towers
                 if (stats.SlowedDamageTaken > 0f) text += $" · 받는 피해 +{stats.SlowedDamageTaken * 100f:0.#}%";
             }
             if (IsDisabled) text += " · 정지됨";
+            if (IsOvercharged) text += $" · 과충전 {Mathf.CeilToInt(overchargeRemaining)}초";
             return text;
         }
 
@@ -63,9 +69,23 @@ namespace TowerDefense.Towers
         {
             if (seconds <= 0f) return;
 
-            if (!IsDisabled) Tint(true);
             disabledRemaining = Mathf.Max(disabledRemaining, seconds);
             Target = null;
+            Tint();
+        }
+
+        /// <summary>
+        /// 멈춤을 풀고 정해진 시간 동안 공격 속도를 올린다. 겹치면 쌓이지 않고 긴 시간과 큰 비율을 따른다.
+        /// </summary>
+        /// <param name="bonus">늘어나는 비율. 0.8은 +80%</param>
+        public void Overcharge(float seconds, float bonus)
+        {
+            if (seconds <= 0f) return;
+
+            overchargeBonus = Mathf.Max(IsOvercharged ? overchargeBonus : 0f, bonus);
+            overchargeRemaining = Mathf.Max(overchargeRemaining, seconds);
+            disabledRemaining = 0f;
+            Tint();
         }
 
         private void OnEnable()
@@ -78,14 +98,14 @@ namespace TowerDefense.Towers
             active.Remove(this);
         }
 
-        // 멈춘 타워는 파랗게 어둡게 보여준다. 머티리얼 에셋은 바꾸지 않는다
-        private void Tint(bool disabled)
+        // 멈춘 타워는 파랗게 어둡게, 과충전한 타워는 주황색으로 보여준다. 머티리얼 에셋은 바꾸지 않는다
+        private void Tint()
         {
             MaterialPropertyBlock block = null;
-            if (disabled)
+            if (IsDisabled || IsOvercharged)
             {
                 block = new MaterialPropertyBlock();
-                block.SetColor(BaseColorId, DisabledColor);
+                block.SetColor(BaseColorId, IsDisabled ? DisabledColor : OverchargedColor);
             }
             foreach (Renderer part in GetComponentsInChildren<Renderer>())
             {
@@ -97,13 +117,22 @@ namespace TowerDefense.Towers
         {
             if (Definition == null || Time.deltaTime <= 0f) return;
 
+            // 과충전의 시간은 멈춰 있어도 흐른다. 끝나는 프레임까지는 빨라진 몫을 남은 시간만큼만 준다
+            float boost = 0f;
+            if (IsOvercharged)
+            {
+                boost = overchargeBonus * Mathf.Min(overchargeRemaining / Time.deltaTime, 1f);
+                overchargeRemaining = Mathf.Max(overchargeRemaining - Time.deltaTime, 0f);
+                if (!IsOvercharged) Tint();
+            }
+
             if (IsDisabled)
             {
                 disabledRemaining -= Time.deltaTime;
                 if (IsDisabled) return;
 
                 disabledRemaining = 0f;
-                Tint(false);
+                Tint();
             }
 
             if (!IsPowered)
@@ -113,7 +142,7 @@ namespace TowerDefense.Towers
             }
 
             // 마력이 모자라면 그 비율만큼 시간이 느리게 흐른 것처럼 공격한다
-            float step = Time.deltaTime * PowerRatio;
+            float step = Time.deltaTime * PowerRatio * (1f + boost);
             cooldown -= step;
             TowerAttack attack = Definition.Attack;
             if (attack == null) return;

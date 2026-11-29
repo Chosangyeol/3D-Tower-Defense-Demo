@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0f55cad0e938f5468048aa6015c0ef6, type: 3}
+  m_Name: StasisSkill
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Magic.StasisSkill
+  displayName: "\uC815\uC9C0\uC7A5"
+  description: "\uACA8\uB208 \uACF3\uC758 \uC801\uC744 \uC7A0\uC2DC \uBA48\uCDA5\uB2C8\uB2E4
+    (\uBCF4\uC2A4\uB294 \uAC10\uC18D)"
+  key: 2
+  manaCost: 40
+  cooldown: 25
+  castSeconds: 0
+  range: 40
+  radius: 5
+  duration: 3
+  bossSlow: 0.5
+  flash: {fileID: 1148821144396010953, guid: 540a7f5d0fb5fc940abca7be344b735f, type: 3}

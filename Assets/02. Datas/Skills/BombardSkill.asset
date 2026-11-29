@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2a435a5a4266404dbc03185630602e1, type: 3}
+  m_Name: BombardSkill
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Magic.BombardSkill
+  displayName: "\uAD11\uC5ED \uD3ED\uACA9"
+  description: "\uC7A0\uC2DC \uC2DC\uC804\uD55C \uB4A4 \uACA8\uB208 \uACF3\uC758
+    \uC801\uC5D0\uAC8C \uD070 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4"
+  key: 3
+  manaCost: 60
+  cooldown: 30
+  castSeconds: 1.5
+  range: 40
+  radius: 6
+  damage: 120
+  flash: {fileID: 5458256449342208448, guid: 0af182a92168de446b539d6c94198e66, type: 3}

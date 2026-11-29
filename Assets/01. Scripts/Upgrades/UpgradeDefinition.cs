@@ -4,6 +4,7 @@ using TowerDefense.Buildings;
 using TowerDefense.Data;
 using TowerDefense.Economy;
 using TowerDefense.Effects;
+using TowerDefense.Magic;
 using TowerDefense.Structures;
 using TowerDefense.Towers;
 using UnityEngine;
@@ -45,6 +46,8 @@ namespace TowerDefense.Upgrades
         [SerializeField] private BuildingLevelUnlock[] unlockLevels = new BuildingLevelUnlock[0];
         [Tooltip("완료하면 건물에 붙일 수 있게 되는 부착물. 어느 연구든 여기에 적힌 부착물은 처음에 잠겨 있다")]
         [SerializeField] private AttachmentDefinition[] unlockAttachments = new AttachmentDefinition[0];
+        [Tooltip("완료하면 쓸 수 있게 되는 플레이어 스킬. 어느 연구든 여기에 적힌 스킬은 처음에 잠겨 있다")]
+        [SerializeField] private SkillDefinition[] unlockSkills = new SkillDefinition[0];
         [Tooltip("이 연구를 하는 데 필요한 연구소 레벨")]
         [SerializeField, Min(1)] private int labLevel = 1;
 
@@ -59,6 +62,15 @@ namespace TowerDefense.Upgrades
         public IReadOnlyList<StructureDefinition> UnlockStructures => unlockStructures;
         public IReadOnlyList<BuildingLevelUnlock> UnlockLevels => unlockLevels;
         public int LabLevel => labLevel;
+
+        public bool Unlocks(SkillDefinition skill)
+        {
+            foreach (SkillDefinition unlocked in unlockSkills)
+            {
+                if (unlocked != null && unlocked == skill) return true;
+            }
+            return false;
+        }
 
         public bool Unlocks(AttachmentDefinition attachment)
         {
@@ -112,6 +124,10 @@ namespace TowerDefense.Upgrades
             foreach (AttachmentDefinition unlocked in unlockAttachments)
             {
                 if (unlocked != null) parts.Add($"{unlocked.DisplayName} 부착 해금: {unlocked.DescribeEffect()}");
+            }
+            foreach (SkillDefinition unlocked in unlockSkills)
+            {
+                if (unlocked != null) parts.Add(unlocked.Description);
             }
             foreach (GameEffect effect in effects)
             {

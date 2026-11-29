@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using TowerDefense.Data;
+using TowerDefense.Magic;
 using UnityEngine;
 
 namespace TowerDefense.Player
@@ -21,6 +23,29 @@ namespace TowerDefense.Player
         [SerializeField, Min(1f)] private float maxMana = 100f;
         [SerializeField, Min(0f)] private float manaRegenPerSecond = 12f;
 
+        [Header("체력")]
+        [SerializeField, Min(1f)] private float maxHealth = 100f;
+        [Tooltip("이 시간(초) 동안 맞지 않으면 회복한다")]
+        [SerializeField, Min(0f)] private float healDelay = 5f;
+        [SerializeField, Min(0f)] private float healPerSecond = 4f;
+
+        [Header("부활")]
+        [Tooltip("처음 쓰러졌을 때 기지에서 되살아나기까지의 시간(초)")]
+        [SerializeField, Min(0.1f)] private float respawnSeconds = 10f;
+        [Tooltip("쓰러질 때마다 늘어나는 시간(초)")]
+        [SerializeField, Min(0f)] private float respawnIncrease = 5f;
+        [SerializeField, Min(0.1f)] private float maxRespawnSeconds = 30f;
+
+        [Header("스킬 (화면에 보이는 순서)")]
+        [SerializeField] private SkillDefinition[] skills = new SkillDefinition[0];
+
+        public float MaxHealth => maxHealth;
+        public float HealDelay => healDelay;
+        public float HealPerSecond => healPerSecond;
+        public float RespawnSeconds => respawnSeconds;
+        public float RespawnIncrease => respawnIncrease;
+        public float MaxRespawnSeconds => maxRespawnSeconds;
+        public IReadOnlyList<SkillDefinition> Skills => skills;
         public float WalkSpeed => walkSpeed;
         public float SprintSpeed => sprintSpeed;
         public float JumpHeight => jumpHeight;

@@ -19,3 +19,16 @@ MonoBehaviour:
   gravity: -20
   maxMana: 100
   manaRegenPerSecond: 12
+  maxHealth: 100
+  healDelay: 5
+  healPerSecond: 4
+  respawnSeconds: 10
+  respawnIncrease: 5
+  maxRespawnSeconds: 30
+  skills:
+  - {fileID: 11400000, guid: 60378a56d0d5c5b459d90bbf74905588, type: 2}
+  - {fileID: 11400000, guid: 464ec2b4624727d4c990db7726d3ebdd, type: 2}
+  - {fileID: 11400000, guid: d72202bec2c235543b6c56ab094bfd2f, type: 2}
+  - {fileID: 11400000, guid: 1f19ebe328ca87943a86a5d305f9a8be, type: 2}
+  - {fileID: 11400000, guid: 798eaace782153543a23215e6ef191e3, type: 2}
+  - {fileID: 11400000, guid: 4358c65e07090b84cae1ef64ce4640fe, type: 2}

@@ -97,6 +97,9 @@ namespace TowerDefense.Enemies
         /// <summary>적이 지나가다가 이만큼 가까운 타워와 건물은 멈춰서 부순다. 몸의 가장자리에서 잰 거리.</summary>
         public float NearAttackRange => setup.Map.NearAttackRange;
 
+        /// <summary>지상의 적이 몸에 닿으면 공격하는 플레이어. 없으면 null.</summary>
+        public IEnemyTarget PlayerTarget { get; set; }
+
         /// <summary>기지를 놓은 순간 한 번 호출된다.</summary>
         public event Action BasePlaced;
 

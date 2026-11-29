@@ -94,6 +94,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7c502aa4261dc524d8ad6eaa6b2c5b34, type: 2}
   - {fileID: 11400000, guid: 21db8c2629f11ee449883217c84e8259, type: 2}
   - {fileID: 11400000, guid: 26d5e5ab30e276c45b08afc4019d7894, type: 2}
+  - {fileID: 11400000, guid: a5694abe72fd09a469b896566df1e26a, type: 2}
+  - {fileID: 11400000, guid: ff7050eb29ebfc249bac65b984939cd2, type: 2}
+  - {fileID: 11400000, guid: 97472eea1ef15504081ba229a6de5ed2, type: 2}
+  - {fileID: 11400000, guid: 1684b936fc90c3141a1dc592b043fdc7, type: 2}
+  - {fileID: 11400000, guid: bde6fa637bfd456469ae7dc4291cf86f, type: 2}
+  - {fileID: 11400000, guid: 4607bce51b4b1b54fb731c6dd8de39de, type: 2}
   researchBuilding: {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
   seed: 0
   terrains:

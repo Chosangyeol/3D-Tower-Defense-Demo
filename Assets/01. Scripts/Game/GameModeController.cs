@@ -25,6 +25,9 @@ namespace TowerDefense.Game
 
         public event Action<GameMode> ModeChanged;
 
+        /// <summary>켜면 전투 모드로 바꿀 수 없다. 플레이어가 쓰러진 동안 사용한다.</summary>
+        public bool CombatLocked { get; set; }
+
         private void Awake()
         {
             CurrentMode = startMode;
@@ -42,7 +45,7 @@ namespace TowerDefense.Game
 
         public void SetMode(GameMode mode)
         {
-            if (mode == CurrentMode) return;
+            if (mode == CurrentMode || (CombatLocked && mode == GameMode.Combat)) return;
 
             CurrentMode = mode;
             ModeChanged?.Invoke(mode);

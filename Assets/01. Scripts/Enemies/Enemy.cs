@@ -18,6 +18,7 @@ namespace TowerDefense.Enemies
     /// 기지를 향해 가는 적. 칸에 상관없이 움직이며 지형과 설치물에 막힌다. 길은 돌아가는 것과 부수고 가는 것 중
     /// 빠른 쪽을 따르고, 지나가다 가까운 타워와 건물은 멈춰서 부순다. 벽처럼 길만 막는 것은 길 위에 있을 때만 부순다.
     /// 지상의 적끼리는 겹치지 않으며, 기지에 닿은 적만 기지를 공격한다.
+    /// 플레이어는 따라가지 않지만, 몸에 닿으면 닿아 있는 동안 멈춰서 공격한다.
     /// 비행하는 적은 지형과 설치물에 상관없이 기지로 곧장 날아가고, 지형의 감속과 부착물이 통하지 않는다.
     /// 체력은 같은 오브젝트의 Health가 관리하고, 0이 되면 사라진다. 능력은 적 데이터를, 수치는 출발할 때 받은 값을 따른다.
     /// </summary>
@@ -35,11 +36,15 @@ namespace TowerDefense.Enemies
         private const float MaxCollisionRadius = 0.8f;
         // 길을 막은 것을 돌아갈 수 있게 되었는지 확인할 때 살펴보는 칸 수
         private const int PathCheckSteps = 3;
+        // 플레이어는 이만큼 가까우면 닿은 것이고, 위아래로는 이만큼까지 닿는다
+        private const float PlayerReach = 0.25f;
+        private const float PlayerHeight = 2f;
         // 도는 빠르기 (초당 각도)
         private const float TurnSpeed = 540f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly Color SlowedColor = new Color(0.55f, 0.85f, 1f);
+        private static readonly Color FrozenColor = new Color(0.9f, 0.97f, 1f);
         private static readonly List<Enemy> active = new List<Enemy>();
 
         [SerializeField] private Transform aimPoint;
@@ -62,6 +67,9 @@ namespace TowerDefense.Enemies
         private float slowRatio;
         private float slowRemaining;
         private float vulnerableRemaining;
+        private float frozenRemaining;
+        // 공격하는 플레이어. 플레이어를 노리지 않으면 null
+        private IEnemyTarget playerTarget;
         private bool finished;
 
         /// <summary>씬에 있는 적 목록. 타겟을 고를 때 사용한다.</summary>
@@ -83,6 +91,10 @@ namespace TowerDefense.Enemies
         public bool IsAttackingBase => IsAttacking && target == goal;
         public bool IsAlive => navigation != null && !finished && Health.IsAlive;
         public bool IsSlowed => slowRemaining > 0f;
+        /// <summary>스킬로 멈춘 상태인지 여부. 움직이지도 공격하지도 않고 능력도 쓰지 않는다.</summary>
+        public bool IsFrozen => frozenRemaining > 0f;
+        /// <summary>플레이어에게 닿아서 공격하는 중인지 여부.</summary>
+        public bool IsAttackingPlayer => IsAttacking && playerTarget != null;
         /// <summary>능력의 속도 변화와 감속을 반영한 이동 속도.</summary>
         public float MoveSpeed =>
             Stats.MoveSpeed * Mathf.Max(1f + speedBonus, 0f) * (IsSlowed ? 1f - slowRatio : 1f);
@@ -142,14 +154,23 @@ namespace TowerDefense.Enemies
             ratio = Mathf.Min(ratio, MaxSlowRatio);
             if (!IsSlowed || ratio > slowRatio)
             {
-                if (!IsSlowed) Tint(true);
                 slowRatio = ratio;
                 slowRemaining = seconds;
+                Tint();
             }
             else if (Mathf.Approximately(ratio, slowRatio))
             {
                 slowRemaining = Mathf.Max(slowRemaining, seconds);
             }
+        }
+
+        /// <summary>정해진 시간 동안 완전히 멈춘다. 이미 멈춰 있으면 더 긴 쪽을 따른다.</summary>
+        public void Freeze(float seconds)
+        {
+            if (!IsAlive || seconds <= 0f) return;
+
+            frozenRemaining = Mathf.Max(frozenRemaining, seconds);
+            Tint();
         }
 
         // 감속과 마찬가지로 겹쳐 쌓이지 않고 가장 강한 것을 따른다
@@ -204,9 +225,16 @@ namespace TowerDefense.Enemies
         {
             if (!IsAlive) return;
 
-            UpdateAbilities(Time.deltaTime);
             UpdateSlow(Time.deltaTime);
             UpdateVulnerability(Time.deltaTime);
+            if (IsFrozen)
+            {
+                // 멈춘 동안에도 부착물은 작용한다
+                UpdateFreeze(Time.deltaTime);
+                if (!IsFlying) UpdateAttachments(Time.deltaTime);
+                return;
+            }
+            UpdateAbilities(Time.deltaTime);
             if (IsFlying)
             {
                 if (IsAttacking) Attack(Time.deltaTime);
@@ -218,7 +246,9 @@ namespace TowerDefense.Enemies
             if (!IsAlive || Time.deltaTime <= 0f) return;
 
             ChooseTarget();
-            IsAttacking = target != null && GetGap(targetCell) <= (IsAttacking ? LeaveReach : Reach);
+            // 플레이어는 닿아 있을 때만 노린다
+            IsAttacking = target != null
+                          && (playerTarget != null || GetGap(targetCell) <= (IsAttacking ? LeaveReach : Reach));
             if (IsAttacking) Attack(Time.deltaTime);
             else Walk(MoveSpeed * navigation.Terrain.GetSpeed(Cell) * Time.deltaTime);
             UpdateRemainingDistance();
@@ -244,7 +274,13 @@ namespace TowerDefense.Enemies
             if (!IsSlowed) return;
 
             slowRemaining -= deltaTime;
-            if (!IsSlowed) Tint(false);
+            if (!IsSlowed) Tint();
+        }
+
+        private void UpdateFreeze(float deltaTime)
+        {
+            frozenRemaining -= deltaTime;
+            if (!IsFrozen) Tint();
         }
 
         private void UpdateVulnerability(float deltaTime)
@@ -279,14 +315,14 @@ namespace TowerDefense.Enemies
             if (damage > 0f) Health.TakeDamage(damage * deltaTime);
         }
 
-        // 감속된 적은 파랗게 보여준다. 머티리얼 에셋은 바꾸지 않는다
-        private void Tint(bool slowed)
+        // 멈춘 적은 하얗게, 감속된 적은 파랗게 보여준다. 머티리얼 에셋은 바꾸지 않는다
+        private void Tint()
         {
             MaterialPropertyBlock block = null;
-            if (slowed)
+            if (IsFrozen || IsSlowed)
             {
                 block = new MaterialPropertyBlock();
-                block.SetColor(BaseColorId, SlowedColor);
+                block.SetColor(BaseColorId, IsFrozen ? FrozenColor : SlowedColor);
             }
             foreach (Renderer part in GetComponentsInChildren<Renderer>())
             {
@@ -305,7 +341,7 @@ namespace TowerDefense.Enemies
             return navigation.Grid.DistanceToCell(cell, transform.position) - CollisionRadius;
         }
 
-        // 지금 노릴 것을 정한다. 기지, 붙어 있는 대상, 가까운 타워와 건물, 길을 막은 것의 순서다
+        // 지금 노릴 것을 정한다. 기지, 붙어 있는 설치물, 닿은 플레이어, 가까운 타워와 건물, 길을 막은 것의 순서다
         private void ChooseTarget()
         {
             if (IsTargetGone) Stop();
@@ -318,6 +354,7 @@ namespace TowerDefense.Enemies
             }
             if (target == goal) Stop();
             if (HasStructureTarget && IsAttacking && GetGap(targetCell) <= LeaveReach) return;
+            if (TryAimPlayer()) return;
 
             if (navigation.TryFindNearby(transform.position, CollisionRadius, navigation.NearAttackRange,
                     out Structure near, out Vector2Int nearCell))
@@ -329,6 +366,29 @@ namespace TowerDefense.Enemies
             if (navigation.TryGetBlocking(navigation.GetField(Definition), transform.position,
                     out Structure blocking, out Vector2Int blockingCell)) Aim(blocking.Health, blocking, blockingCell);
             else Stop();
+        }
+
+        // 몸이 플레이어에게 닿았으면 플레이어를 노린다. 벗어났거나 쓰러졌으면 놓는다
+        private bool TryAimPlayer()
+        {
+            IEnemyTarget player = navigation.PlayerTarget;
+            bool attacking = playerTarget != null && ReferenceEquals(playerTarget, player) && IsAttacking;
+            if (player != null && player.Damageable.IsAlive && IsTouching(player, attacking ? LeaveReach : PlayerReach))
+            {
+                Aim(player.Damageable, null, Cell);
+                playerTarget = player;
+                return true;
+            }
+            if (playerTarget != null) Stop();
+            return false;
+        }
+
+        private bool IsTouching(IEnemyTarget player, float reach)
+        {
+            if (Mathf.Abs(player.Position.y - transform.position.y) > PlayerHeight) return false;
+
+            // 큰 적은 부딪히는 반지름보다 몸이 커서, 몸의 크기로 잰다
+            return GroundDistance(player.Position) - bodyRadius - player.Radius <= reach;
         }
 
         // 설치물이 바뀌어 길을 막던 것을 돌아갈 수 있게 되면 놓아준다
@@ -351,6 +411,7 @@ namespace TowerDefense.Enemies
                 IsAttacking = false;
             }
             target = damageable;
+            playerTarget = null;
             targetStructure = structure;
             targetCell = cell;
         }
@@ -358,6 +419,7 @@ namespace TowerDefense.Enemies
         private void Stop()
         {
             target = null;
+            playerTarget = null;
             targetStructure = null;
             IsAttacking = false;
         }
@@ -435,7 +497,10 @@ namespace TowerDefense.Enemies
         {
             if (target == null || !target.IsAlive) return;
 
-            if (!IsFlying) Face(navigation.Grid.CellToWorld(targetCell));
+            if (!IsFlying)
+            {
+                Face(playerTarget != null ? playerTarget.Position : navigation.Grid.CellToWorld(targetCell));
+            }
             attackCooldown -= deltaTime;
             while (attackCooldown <= 0f && target.IsAlive)
             {

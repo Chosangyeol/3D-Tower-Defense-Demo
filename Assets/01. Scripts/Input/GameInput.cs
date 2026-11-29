@@ -1,5 +1,7 @@
 using TowerDefense.Game;
+using TowerDefense.Magic;
 using TowerDefense.Structures;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -24,6 +26,7 @@ namespace TowerDefense.Controls
         private InputActionMap combatMap;
         private readonly InputAction[] slots = new InputAction[SlotCount];
         private readonly InputAction[] categories = new InputAction[3];
+        private readonly Dictionary<SkillKey, InputAction> skills = new Dictionary<SkillKey, InputAction>();
 
         /// <summary>선택 화면처럼 포인터와 클릭만 받는 상태인지 여부.</summary>
         public bool IsMenuOnly { get; private set; }
@@ -63,6 +66,12 @@ namespace TowerDefense.Controls
         public InputAction Sprint { get; private set; }
         public InputAction Cast { get; private set; }
         public InputAction Interact { get; private set; }
+
+        /// <summary>전투 모드의 지원 스킬.</summary>
+        public InputAction Skill(SkillKey key)
+        {
+            return skills[key];
+        }
 
         /// <summary>설치 목록의 분류를 펼치거나 접는다.</summary>
         public InputAction Category(BuildCategory category)
@@ -114,6 +123,10 @@ namespace TowerDefense.Controls
             Sprint = combatMap.FindAction("Sprint", true);
             Cast = combatMap.FindAction("Cast", true);
             Interact = combatMap.FindAction("Interact", true);
+            foreach (SkillKey key in System.Enum.GetValues(typeof(SkillKey)))
+            {
+                skills[key] = combatMap.FindAction($"Skill{key}", true);
+            }
 
             LoadBindings();
         }

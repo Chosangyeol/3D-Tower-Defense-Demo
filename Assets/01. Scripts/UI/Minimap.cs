@@ -3,6 +3,7 @@ using TowerDefense.Controls;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Grid;
+using TowerDefense.Player;
 using TowerDefense.Spawning;
 using TowerDefense.Structures;
 using TowerDefense.Towers;
@@ -55,6 +56,7 @@ namespace TowerDefense.UI
         [SerializeField] private TopDownCameraController cameraRig;
         [SerializeField] private Camera viewCamera;
         [SerializeField] private Transform player;
+        [SerializeField] private PlayerLife playerLife;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
 
@@ -111,7 +113,7 @@ namespace TowerDefense.UI
             // 곁에 선 플레이어를 그려도 보이도록 기지는 크게 그린다
             if (navigation.HasBase) Fill(navigation.BaseCell, 2, BaseColor);
             DrawEnemies();
-            if (player.gameObject.activeInHierarchy) Fill(grid.WorldToCell(player.position), 1, PlayerColor);
+            if (!playerLife.IsDead) Fill(grid.WorldToCell(player.position), 1, PlayerColor);
             if (modeController.CurrentMode == GameMode.Build) DrawView();
             texture.SetPixels32(pixels);
             texture.Apply(false);

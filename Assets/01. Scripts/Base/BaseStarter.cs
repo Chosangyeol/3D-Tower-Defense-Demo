@@ -13,6 +13,8 @@ namespace TowerDefense.Base
     {
         // 플레이어를 세울 칸을 가까운 곳부터 찾는 거리
         private const int PlayerSearch = 4;
+        // 플레이어의 발을 바닥에서 이만큼 띄워 세운다
+        private const float FloorHeight = 0.1f;
 
         [SerializeField] private EnemyNavigation navigation;
         [SerializeField] private BuildGrid grid;
@@ -29,13 +31,14 @@ namespace TowerDefense.Base
                 return;
             }
 
-            PlacePlayer(cell);
+            MovePlayerToBase();
             cameraRig.Focus(grid.CellToWorld(cell));
         }
 
-        // 기지의 남쪽부터, 가까운 빈 평지에 세운다
-        private void PlacePlayer(Vector2Int baseCell)
+        /// <summary>플레이어를 기지의 남쪽부터, 가까운 빈 평지에 세운다.</summary>
+        public void MovePlayerToBase()
         {
+            Vector2Int baseCell = navigation.BaseCell;
             Vector2Int[] directions = { Vector2Int.down, Vector2Int.right, Vector2Int.left, Vector2Int.up };
             Vector2Int spot = baseCell + Vector2Int.down;
             bool found = false;
@@ -51,11 +54,13 @@ namespace TowerDefense.Base
                 }
             }
             // CharacterController가 켜져 있으면 위치를 바로 바꿀 수 없다
-            bool active = player.gameObject.activeSelf;
-            player.gameObject.SetActive(false);
+            bool hasController = player.TryGetComponent(out CharacterController controller);
+            bool enabledBefore = hasController && controller.enabled;
+            if (enabledBefore) controller.enabled = false;
             Vector3 position = grid.CellToWorld(spot);
-            player.position = new Vector3(position.x, player.position.y, position.z);
-            player.gameObject.SetActive(active);
+            // 뛰어오른 채 옮겨도 바닥에 서게 한다
+            player.position = new Vector3(position.x, grid.transform.position.y + FloorHeight, position.z);
+            if (enabledBefore) controller.enabled = true;
         }
     }
 }

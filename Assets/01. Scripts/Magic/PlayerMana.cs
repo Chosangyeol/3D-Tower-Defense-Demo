@@ -26,6 +26,12 @@ namespace TowerDefense.Magic
             Current = Mathf.Min(Current + regen * Time.deltaTime, Max);
         }
 
+        /// <summary>마나를 가득 채운다.</summary>
+        public void Refill()
+        {
+            Current = Max;
+        }
+
         /// <summary>마나가 충분하면 소모하고 true를 돌려준다.</summary>
         public bool TrySpend(float amount)
         {

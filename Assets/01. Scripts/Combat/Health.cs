@@ -33,6 +33,9 @@ namespace TowerDefense.Combat
         /// <summary>받는 피해가 늘어나는 비율. 0.2는 +20%. 줄이는 효과와 곱해서 적용한다.</summary>
         public float DamageBonus { get; private set; }
 
+        /// <summary>피해를 받을 때마다 호출된다. 0이 되는 피해도 포함한다.</summary>
+        public event Action<Health> Damaged;
+
         /// <summary>체력이 0이 되는 순간 한 번 호출된다.</summary>
         public event Action<Health> Died;
 
@@ -86,6 +89,7 @@ namespace TowerDefense.Combat
             if (!IsAlive || amount <= 0f) return;
 
             Current = Mathf.Max(Current - amount * DamageMultiplier * (1f + DamageBonus), 0f);
+            Damaged?.Invoke(this);
             if (!IsAlive) Died?.Invoke(this);
         }
     }
