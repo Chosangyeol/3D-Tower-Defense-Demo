@@ -9,14 +9,23 @@ using UnityEngine;
 
 namespace TowerDefense.Game
 {
+    /// <summary>맵의 가장자리. 북쪽은 그리드의 y가 큰 쪽, 동쪽은 x가 큰 쪽이다.</summary>
+    public enum MapSide
+    {
+        North = 0,
+        East = 1,
+        South = 2,
+        West = 3
+    }
+
     /// <summary>적이 나오는 곳 하나.</summary>
     [Serializable]
     public class SpawnData
     {
         [Tooltip("이름. 웨이브의 적 묶음이 이 이름으로 나오는 곳을 고른다")]
         public string name = "북";
-        [Tooltip("그리드 칸 좌표")]
-        public Vector2Int cell;
+        [Tooltip("이 가장자리의 어느 칸에서나 나온다")]
+        public MapSide side;
     }
 
     /// <summary>무작위 맵에 놓을 지형 하나.</summary>
@@ -73,12 +82,17 @@ namespace TowerDefense.Game
         [SerializeField] private NodePlacement[] nodes = new NodePlacement[0];
         [Tooltip("가운데에서 이 칸 수 안이면 가까운 곳이다")]
         [SerializeField, Min(1)] private int nearRadius = 12;
-        [Tooltip("적이 나오는 곳에서 이 칸 수 안에는 지형과 노드를 놓지 않는다")]
-        [SerializeField, Min(0)] private int spawnMargin = 3;
-
         [Header("적이 나오는 곳")]
-        [Tooltip("첫 번째가 기본. 그 칸에는 지을 수 없다")]
+        [Tooltip("가장자리에서 이 칸 수만큼의 띠에서 적이 나온다. 그 띠에는 지형과 노드가 없고 지을 수 없다")]
+        [SerializeField, Min(1)] private int spawnMargin = 1;
+        [Tooltip("첫 번째가 기본")]
         [SerializeField] private SpawnData[] spawns = new SpawnData[0];
+
+        [Header("적의 이동")]
+        [Tooltip("돌아갈지 부술지 정할 때, 이만큼의 적이 함께 부순다고 본다. 클수록 부수는 길을 잘 고른다")]
+        [SerializeField, Min(1)] private int breakAttackers = 3;
+        [Tooltip("지나가는 적의 몸에서 이 거리 안의 타워와 건물은 멈춰서 부순다. 벽은 제외")]
+        [SerializeField, Min(0.1f)] private float nearAttackRange = 0.7f;
 
         public int BaseHealth => baseHealth;
         public IReadOnlyList<ResourceAmount> StartResources => startResources;
@@ -93,6 +107,8 @@ namespace TowerDefense.Game
         public int SpawnMargin => spawnMargin;
         public float RepairCostRate => repairCostRate;
         public IReadOnlyList<SpawnData> Spawns => spawns;
+        public int BreakAttackers => breakAttackers;
+        public float NearAttackRange => nearAttackRange;
 
         /// <summary>그 이름의 나오는 곳 번호. 이름을 비우면 첫 번째, 없는 이름이면 -1.</summary>
         public int FindSpawn(string spawnName)

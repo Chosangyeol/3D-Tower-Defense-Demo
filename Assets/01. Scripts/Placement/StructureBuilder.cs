@@ -214,10 +214,12 @@ namespace TowerDefense.Placement
             if (definition == null
                 || (!TryGetSupport(definition, cell, out _) && !definition.FitsCell(grid, cell))) return false;
 
-            // 적이나 플레이어가 서 있는 칸에는 설치할 수 없다
+            // 지상의 적의 몸이 걸치거나 플레이어가 서 있는 칸에는 설치할 수 없다
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (enemy.IsAlive && !enemy.IsFlying && grid.WorldToCell(enemy.transform.position) == cell) return false;
+                // 칸에 맞닿아 서 있는 것은 걸친 것으로 보지 않는다
+                if (enemy.IsAlive && !enemy.IsFlying
+                    && grid.DistanceToCell(cell, enemy.transform.position) < enemy.CollisionRadius - 0.05f) return false;
             }
             return player == null || grid.WorldToCell(player.position) != cell;
         }

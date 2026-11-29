@@ -7,7 +7,7 @@ namespace TowerDefense.Grid
     /// XZ 평면의 건설 그리드. 이 오브젝트의 위치가 그리드 중심이다. (회전·스케일은 지원하지 않음)
     /// 칸은 비어 있거나, 건물이 점유했거나, 막힌 칸(기지, 제단 등)이거나, 예약한 칸(적이 나오는 곳)이거나,
     /// 부지(자원 노드 등) 상태다. 부지에는 그 부지를 요구하는 것만 설치할 수 있다.
-    /// 적은 빈 칸과 예약한 칸을 지나가고, 설치물은 부수어야 지나갈 수 있다.
+    /// 적은 칸에 상관없이 움직이되, 막힌 칸과 빈 부지는 지나가지 못하고 설치물은 부수어야 지나갈 수 있다.
     /// </summary>
     public class BuildGrid : MonoBehaviour
     {
@@ -51,6 +51,16 @@ namespace TowerDefense.Grid
         public bool Contains(Vector2Int cell)
         {
             return cell.x >= 0 && cell.y >= 0 && cell.x < width && cell.y < height;
+        }
+
+        /// <summary>칸의 네모에서 그 위치까지의 수평 거리. 칸 안이면 0.</summary>
+        public float DistanceToCell(Vector2Int cell, Vector3 position)
+        {
+            Vector3 offset = position - CellToWorld(cell);
+            float half = cellSize * 0.5f;
+            float x = Mathf.Max(Mathf.Abs(offset.x) - half, 0f);
+            float z = Mathf.Max(Mathf.Abs(offset.z) - half, 0f);
+            return Mathf.Sqrt(x * x + z * z);
         }
 
         public bool IsFree(Vector2Int cell)

@@ -18,6 +18,7 @@ MonoBehaviour:
     amount: 2
   - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
     amount: 8
+  range: 0.7
   damagePerSecond: 3
   slowRatio: 0
   visual: {fileID: 290390602547270959, guid: 3da1272f51af71345b069969c6c8c6ba, type: 3}

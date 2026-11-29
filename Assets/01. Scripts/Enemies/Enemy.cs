@@ -15,8 +15,9 @@ namespace TowerDefense.Enemies
     }
 
     /// <summary>
-    /// 기지를 향해 가는 적. 설치물을 돌아서 가고, 바로 옆의 타워와 건물은 멈춰서 부순다.
-    /// 벽처럼 길만 막는 것은 길이 완전히 막혔을 때만 부순다. 기지에 닿으면 무너질 때까지 공격한다.
+    /// 기지를 향해 가는 적. 칸에 상관없이 움직이며 지형과 설치물에 막힌다. 길은 돌아가는 것과 부수고 가는 것 중
+    /// 빠른 쪽을 따르고, 지나가다 가까운 타워와 건물은 멈춰서 부순다. 벽처럼 길만 막는 것은 길 위에 있을 때만 부순다.
+    /// 지상의 적끼리는 겹치지 않으며, 기지에 닿은 적만 기지를 공격한다.
     /// 비행하는 적은 지형과 설치물에 상관없이 기지로 곧장 날아가고, 지형의 감속과 부착물이 통하지 않는다.
     /// 체력은 같은 오브젝트의 Health가 관리하고, 0이 되면 사라진다. 능력은 적 데이터를, 수치는 출발할 때 받은 값을 따른다.
     /// </summary>
@@ -25,26 +26,32 @@ namespace TowerDefense.Enemies
     {
         // 감속이 아무리 강해도 완전히 멈추지는 않는다
         private const float MaxSlowRatio = 0.9f;
-        // 부착물의 감속은 옆을 벗어나면 곧 풀린다
+        // 부착물의 감속은 벗어나면 곧 풀린다
         private const float AttachmentSlowSeconds = 0.2f;
+        // 이만큼 가까우면 닿은 것이고, 공격하던 대상은 이만큼 벌어질 때까지 놓지 않는다 (뒤의 적에게 밀릴 수 있다)
+        private const float Reach = 0.1f;
+        private const float LeaveReach = 0.4f;
+        // 큰 적도 한 칸 너비의 길은 지나갈 수 있게, 부딪히는 반지름은 이 값을 넘지 않는다
+        private const float MaxCollisionRadius = 0.8f;
+        // 길을 막은 것을 돌아갈 수 있게 되었는지 확인할 때 살펴보는 칸 수
+        private const int PathCheckSteps = 3;
+        // 도는 빠르기 (초당 각도)
+        private const float TurnSpeed = 540f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly Color SlowedColor = new Color(0.55f, 0.85f, 1f);
         private static readonly List<Enemy> active = new List<Enemy>();
-        private static readonly Vector2Int[] Neighbours =
-            { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private Transform aimPoint;
-        [Tooltip("몸의 반지름. 공격 대상과 겹치지 않고 멈추는 위치를 정한다")]
+        [Tooltip("몸의 반지름. 공격 대상 앞에서 멈추는 위치와 다른 것에 부딪히는 크기를 정한다")]
         [SerializeField, Min(0f)] private float bodyRadius = 0.45f;
 
         private readonly List<EnemyAbilityRuntime> abilities = new List<EnemyAbilityRuntime>();
 
         private EnemyNavigation navigation;
         private IDamageable goal;
-        // 지금 향하는 칸. 칸의 가운데에 닿을 때마다 다음에 할 일을 정한다
-        private Vector2Int moveCell;
-        private bool moving;
+        // 기지까지 남은 거리. 움직일 때마다 한 번만 계산한다
+        private float remainingDistance = float.MaxValue;
         // 공격하는 설치물과 그 칸. 기지를 공격할 때는 target만 정해진다
         private Structure targetStructure;
         private Vector2Int targetCell;
@@ -67,23 +74,8 @@ namespace TowerDefense.Enemies
         /// <summary>지금 있는 칸.</summary>
         public Vector2Int Cell => navigation.Grid.WorldToCell(transform.position);
         /// <summary>기지까지 남은 거리. 작을수록 앞선 적이다.</summary>
-        public float RemainingDistance
-        {
-            get
-            {
-                if (navigation == null) return float.MaxValue;
-                if (IsFlying) return GroundDistance(navigation.Goal);
-
-                Vector2Int cell = moving ? moveCell : Cell;
-                float distance = navigation.Field.GetDistance(cell);
-                if (distance < 0f) return float.MaxValue;
-
-                Vector3 offset = navigation.Grid.CellToWorld(cell) - transform.position;
-                offset.y = 0f;
-                return distance * navigation.Grid.CellSize + offset.magnitude;
-            }
-        }
-        /// <summary>공격 중인 설치물. 기지를 공격하거나 이동 중이면 null.</summary>
+        public float RemainingDistance => remainingDistance;
+        /// <summary>공격하려는 설치물. 가는 중일 수도 있다. 기지를 노리거나 없으면 null.</summary>
         public Structure TargetStructure => targetStructure;
         /// <summary>대상에 닿아서 공격하는 중인지 여부.</summary>
         public bool IsAttacking { get; private set; }
@@ -95,6 +87,8 @@ namespace TowerDefense.Enemies
         public float MoveSpeed =>
             Stats.MoveSpeed * Mathf.Max(1f + speedBonus, 0f) * (IsSlowed ? 1f - slowRatio : 1f);
         public float BodyRadius => bodyRadius;
+        /// <summary>지형·설치물·다른 적과 부딪히는 반지름.</summary>
+        public float CollisionRadius => Mathf.Min(bodyRadius, MaxCollisionRadius);
         /// <summary>투사체가 향하는 위치.</summary>
         public Vector3 AimPosition => aimPoint != null ? aimPoint.position : transform.position;
 
@@ -105,7 +99,7 @@ namespace TowerDefense.Enemies
 
         /// <param name="stats">웨이브 배율과 효과를 적용한 수치</param>
         /// <param name="goalTarget">도착해서 공격할 대상 (기지)</param>
-        /// <param name="position">출발하는 위치. 빈 칸이어야 한다</param>
+        /// <param name="position">출발하는 위치. 몸이 걸리지 않는 곳이어야 한다</param>
         public void Initialize(EnemyDefinition definition, EnemyStats stats, EnemyNavigation enemyNavigation,
             IDamageable goalTarget, Vector3 position)
         {
@@ -116,11 +110,11 @@ namespace TowerDefense.Enemies
             goal = goalTarget;
             float height = definition.Flying ? definition.FlightHeight : 0f;
             transform.position = new Vector3(position.x, navigation.Grid.transform.position.y + height, position.z);
-            moving = false;
             Stop();
             gridVersion = navigation.Grid.Version;
             if (definition.Flying) Aim(goal, null, navigation.BaseCell);
-            else Decide();
+            Face(navigation.Goal);
+            UpdateRemainingDistance();
 
             abilities.Clear();
             foreach (EnemyAbility ability in definition.Abilities)
@@ -174,6 +168,17 @@ namespace TowerDefense.Enemies
             }
         }
 
+        /// <summary>다른 적에게 밀려난다. 지형과 설치물 속으로는 밀리지 않는다.</summary>
+        public void Shift(Vector2 offset)
+        {
+            if (!IsAlive || IsFlying) return;
+
+            // 많은 적에게 한꺼번에 밀려도 멀리 튀지 않게 한다
+            offset = Vector2.ClampMagnitude(offset, CollisionRadius);
+            Vector3 position = transform.position + new Vector3(offset.x, 0f, offset.y);
+            transform.position = navigation.Resolve(position, CollisionRadius);
+        }
+
         public void RequestSummon(EnemyDefinition summoned, int count)
         {
             if (IsAlive && summoned != null && count > 0) SummonRequested?.Invoke(this, summoned, count);
@@ -206,14 +211,17 @@ namespace TowerDefense.Enemies
             {
                 if (IsAttacking) Attack(Time.deltaTime);
                 else Fly(MoveSpeed * Time.deltaTime);
+                UpdateRemainingDistance();
                 return;
             }
             UpdateAttachments(Time.deltaTime);
-            if (!IsAlive) return;
+            if (!IsAlive || Time.deltaTime <= 0f) return;
 
-            if (gridVersion != navigation.Grid.Version) Reconsider();
+            ChooseTarget();
+            IsAttacking = target != null && GetGap(targetCell) <= (IsAttacking ? LeaveReach : Reach);
             if (IsAttacking) Attack(Time.deltaTime);
-            else Advance(MoveSpeed * navigation.Terrain.GetSpeed(Cell) * Time.deltaTime);
+            else Walk(MoveSpeed * navigation.Terrain.GetSpeed(Cell) * Time.deltaTime);
+            UpdateRemainingDistance();
         }
 
         private void OnDestroy()
@@ -247,7 +255,7 @@ namespace TowerDefense.Enemies
             if (vulnerableRemaining <= 0f) Health.SetDamageBonus(0f);
         }
 
-        // 상하좌우 옆의 건물에 붙은 부착물이 작용한다. 여럿이면 피해와 감속 각각 가장 강한 것을 따른다
+        // 가까운 건물에 붙은 부착물이 작용한다. 여럿이면 피해와 감속 각각 가장 강한 것을 따른다
         private void UpdateAttachments(float deltaTime)
         {
             if (deltaTime <= 0f) return;
@@ -255,13 +263,17 @@ namespace TowerDefense.Enemies
             float damage = 0f;
             float slow = 0f;
             Vector2Int cell = Cell;
-            foreach (Vector2Int direction in Neighbours)
+            for (int y = cell.y - 1; y <= cell.y + 1; y++)
             {
-                if (!(navigation.GetStructure(cell + direction) is Building building)
-                    || building.Attachment == null) continue;
+                for (int x = cell.x - 1; x <= cell.x + 1; x++)
+                {
+                    var near = new Vector2Int(x, y);
+                    if (!(navigation.GetStructure(near) is Building building) || building.Attachment == null
+                        || GetGap(near) > building.Attachment.Range) continue;
 
-                damage = Mathf.Max(damage, building.Attachment.DamagePerSecond);
-                slow = Mathf.Max(slow, building.Attachment.SlowRatio);
+                    damage = Mathf.Max(damage, building.Attachment.DamagePerSecond);
+                    slow = Mathf.Max(slow, building.Attachment.SlowRatio);
+                }
             }
             if (slow > 0f) ApplySlow(slow, AttachmentSlowSeconds);
             if (damage > 0f) Health.TakeDamage(damage * deltaTime);
@@ -282,128 +294,65 @@ namespace TowerDefense.Enemies
             }
         }
 
-        // 설치물이 바뀌었을 때, 하던 일을 계속할 수 있는지 확인한다
-        private void Reconsider()
-        {
-            gridVersion = navigation.Grid.Version;
-            if (HasStructureTarget)
-            {
-                // 대상이 사라졌거나, 길을 막던 것을 돌아갈 수 있게 되면 다시 정한다
-                bool detour = !IsTargetGone && targetStructure.Definition.IsBarrier && !IsOnTheWay(targetCell);
-                if (!IsTargetGone && !detour) return;
-
-                Stop();
-                Decide();
-            }
-            else if (moving)
-            {
-                // 가려던 칸에 설치되면 지금 칸으로 돌아가서 다시 정한다
-                if (navigation.GetStructure(moveCell) != null || navigation.Grid.IsImpassable(moveCell))
-                {
-                    moveCell = Cell;
-                }
-            }
-            else if (target == null)
-            {
-                Decide();
-            }
-        }
-
         // 팔리거나 부서진 설치물은 Unity에서 null과 같아지므로, 참조가 남아 있는지로 공격하던 것을 구분한다
         private bool HasStructureTarget => !ReferenceEquals(targetStructure, null);
         private bool IsTargetGone =>
             HasStructureTarget && (targetStructure == null || navigation.GetStructure(targetCell) != targetStructure);
 
-        private bool IsOnTheWay(Vector2Int cell)
+        // 몸의 가장자리에서 그 칸의 네모까지의 거리
+        private float GetGap(Vector2Int cell)
         {
-            return navigation.Field.TryGetNext(Cell, out Vector2Int next) && next == cell;
+            return navigation.Grid.DistanceToCell(cell, transform.position) - CollisionRadius;
         }
 
-        // 지금 칸에서 할 일을 정한다
-        private void Decide()
+        // 지금 노릴 것을 정한다. 기지, 붙어 있는 대상, 가까운 타워와 건물, 길을 막은 것의 순서다
+        private void ChooseTarget()
         {
-            Vector2Int cell = Cell;
-            if (IsNeighbour(cell, navigation.BaseCell))
+            if (IsTargetGone) Stop();
+            if (gridVersion != navigation.Grid.Version) Reconsider();
+
+            if (GetGap(navigation.BaseCell) <= (target == goal && IsAttacking ? LeaveReach : Reach))
             {
                 Aim(goal, null, navigation.BaseCell);
                 return;
             }
+            if (target == goal) Stop();
+            if (HasStructureTarget && IsAttacking && GetGap(targetCell) <= LeaveReach) return;
 
-            if (TryFindTarget(cell, out Structure found, out Vector2Int foundCell))
+            if (navigation.TryFindNearby(transform.position, CollisionRadius, navigation.NearAttackRange,
+                    out Structure near, out Vector2Int nearCell))
             {
-                Aim(found.Health, found, foundCell);
+                Aim(near.Health, near, nearCell);
                 return;
             }
 
-            if (!navigation.Field.TryGetNext(cell, out Vector2Int next))
+            if (navigation.TryGetBlocking(navigation.GetField(Definition), transform.position,
+                    out Structure blocking, out Vector2Int blockingCell)) Aim(blocking.Health, blocking, blockingCell);
+            else Stop();
+        }
+
+        // 설치물이 바뀌어 길을 막던 것을 돌아갈 수 있게 되면 놓아준다
+        private void Reconsider()
+        {
+            gridVersion = navigation.Grid.Version;
+            if (HasStructureTarget && targetStructure != null && targetStructure.Definition.IsBarrier
+                && !navigation.IsOnPath(navigation.GetField(Definition), transform.position, targetCell, PathCheckSteps))
             {
-                moving = false;
-                return;
+                Stop();
             }
-
-            // 칸의 가운데에서 벗어나 있으면, 모서리를 파고들지 않게 가운데로 돌아간 뒤에 움직인다
-            if (!IsStraight(cell, next))
-            {
-                MoveTo(cell);
-                return;
-            }
-
-            Structure blocking = navigation.GetStructure(next);
-            if (blocking != null) Aim(blocking.Health, blocking, next);
-            else MoveTo(next);
-        }
-
-        // 바로 옆(상하좌우)에 있는, 보이면 부수는 설치물. 가는 방향의 것을 먼저 고른다
-        private bool TryFindTarget(Vector2Int cell, out Structure result, out Vector2Int resultCell)
-        {
-            if (navigation.Field.TryGetNext(cell, out Vector2Int next) && IsSight(next, out result))
-            {
-                resultCell = next;
-                return true;
-            }
-
-            foreach (Vector2Int direction in Neighbours)
-            {
-                resultCell = cell + direction;
-                if (IsSight(resultCell, out result)) return true;
-            }
-            result = null;
-            resultCell = default;
-            return false;
-        }
-
-        private bool IsSight(Vector2Int cell, out Structure structure)
-        {
-            structure = navigation.GetStructure(cell);
-            return structure != null && !structure.Definition.IsBarrier;
-        }
-
-        private static bool IsNeighbour(Vector2Int a, Vector2Int b)
-        {
-            return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y) == 1;
-        }
-
-        private bool IsStraight(Vector2Int cell, Vector2Int next)
-        {
-            Vector3 offset = transform.position - navigation.Grid.CellToWorld(cell);
-            float side = cell.x == next.x ? offset.x : offset.z;
-            return Mathf.Abs(side) < 0.01f;
-        }
-
-        private void MoveTo(Vector2Int cell)
-        {
-            moveCell = cell;
-            moving = true;
-            Face(navigation.Grid.CellToWorld(cell));
         }
 
         private void Aim(IDamageable damageable, Structure structure, Vector2Int cell)
         {
+            // 새 대상은 닿고 한 번의 공격 간격이 지난 뒤에 처음 공격한다
+            if (!ReferenceEquals(target, damageable))
+            {
+                attackCooldown = Definition.AttackInterval;
+                IsAttacking = false;
+            }
             target = damageable;
             targetStructure = structure;
             targetCell = cell;
-            moving = false;
-            Face(navigation.Grid.CellToWorld(cell));
         }
 
         private void Stop()
@@ -413,51 +362,49 @@ namespace TowerDefense.Enemies
             IsAttacking = false;
         }
 
-        // 공격 대상 앞까지, 또는 다음 칸으로 움직인다. 남은 이동량은 이어서 쓴다
-        private void Advance(float amount)
+        // 노리는 타워·건물이 곁에 있으면 그쪽으로, 아니면 길을 따라 움직인다
+        private void Walk(float amount)
         {
-            // 한 프레임에 지나는 칸이 많아도 끝나도록 횟수를 정한다
-            for (int i = 0; i < 16 && amount > 0f && !IsAttacking; i++)
+            Vector3 position = transform.position;
+            Vector3 destination;
+            if (HasStructureTarget && !targetStructure.Definition.IsBarrier
+                && GetGap(targetCell) <= navigation.NearAttackRange + LeaveReach)
             {
-                if (target != null)
-                {
-                    amount = Approach(amount);
-                    continue;
-                }
-                if (!moving) return;
-
-                Vector3 destination = navigation.Grid.CellToWorld(moveCell);
-                float distance = Vector3.Distance(transform.position, destination);
-                if (distance > amount)
-                {
-                    transform.position = Vector3.MoveTowards(transform.position, destination, amount);
-                    return;
-                }
-
-                transform.position = destination;
-                amount -= distance;
-                moving = false;
-                Decide();
+                destination = navigation.Grid.CellToWorld(targetCell);
+                destination.y = position.y;
             }
+            else
+            {
+                destination = navigation.GetWaypoint(navigation.GetField(Definition), position, CollisionRadius);
+            }
+
+            Vector3 offset = destination - position;
+            offset.y = 0f;
+            if (offset.sqrMagnitude < 0.0001f) return;
+
+            Vector3 step = Vector3.ClampMagnitude(offset, amount);
+            transform.position = navigation.Resolve(position + step, CollisionRadius);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(offset),
+                TurnSpeed * Time.deltaTime);
         }
 
-        private float Approach(float amount)
+        private void UpdateRemainingDistance()
         {
-            Vector3 center = navigation.Grid.CellToWorld(targetCell);
-            float radius = targetStructure != null ? navigation.Grid.CellSize * 0.5f : navigation.GoalRadius;
-            float distance = Vector3.Distance(transform.position, center);
-            float walk = Mathf.Max(distance - radius - bodyRadius, 0f);
-            if (walk > amount)
+            if (IsFlying)
             {
-                transform.position = Vector3.MoveTowards(transform.position, center, amount);
-                return 0f;
+                remainingDistance = GroundDistance(navigation.Goal);
+                return;
             }
 
-            transform.position = Vector3.MoveTowards(transform.position, center, walk);
-            IsAttacking = true;
-            // 도착하고 한 번의 공격 간격이 지난 뒤에 첫 공격을 한다
-            attackCooldown = Definition.AttackInterval;
-            return 0f;
+            FlowField field = navigation.GetField(Definition);
+            if (!field.TryGetNext(Cell, out Vector2Int next))
+            {
+                remainingDistance = float.MaxValue;
+                return;
+            }
+            // 다음 칸에서의 길이에 그 칸까지의 거리를 더한다
+            remainingDistance = field.GetDistance(next) * navigation.Grid.CellSize
+                                + GroundDistance(navigation.Grid.CellToWorld(next));
         }
 
         private float GroundDistance(Vector3 point)
@@ -486,14 +433,9 @@ namespace TowerDefense.Enemies
 
         private void Attack(float deltaTime)
         {
-            if (IsTargetGone)
-            {
-                Stop();
-                Decide();
-                return;
-            }
             if (target == null || !target.IsAlive) return;
 
+            if (!IsFlying) Face(navigation.Grid.CellToWorld(targetCell));
             attackCooldown -= deltaTime;
             while (attackCooldown <= 0f && target.IsAlive)
             {

@@ -8,7 +8,7 @@ namespace TowerDefense.World
 {
     /// <summary>
     /// 무작위로 정한 지형과 자원 노드의 배치. 같은 번호(시드)면 같은 배치가 나온다.
-    /// 적이 나오는 모든 곳은 지형과 노드만으로는 서로 막히지 않고, 기지를 놓는 구역과 이어진다.
+    /// 적이 나오는 가장자리의 띠에는 아무것도 놓지 않으며, 띠는 지형과 노드만으로는 기지를 놓는 구역과 막히지 않는다.
     /// </summary>
     public class MapLayout
     {
@@ -61,6 +61,43 @@ namespace TowerDefense.World
             return new RectInt((width - size) / 2, (height - size) / 2, size, size);
         }
 
+        /// <summary>가장자리에서 band칸 안의, 적이 나오는 띠에 속하는 칸인지 확인한다.</summary>
+        public static bool IsSpawnBand(Vector2Int cell, int width, int height, int band)
+        {
+            return Mathf.Min(Mathf.Min(cell.x, cell.y), Mathf.Min(width - 1 - cell.x, height - 1 - cell.y)) < band;
+        }
+
+        /// <summary>그 가장자리의 가운데 칸.</summary>
+        public static Vector2Int GetSideCenter(MapSide side, int width, int height)
+        {
+            switch (side)
+            {
+                case MapSide.North: return new Vector2Int(width / 2, height - 1);
+                case MapSide.East: return new Vector2Int(width - 1, height / 2);
+                case MapSide.South: return new Vector2Int(width / 2, 0);
+                default: return new Vector2Int(0, height / 2);
+            }
+        }
+
+        /// <summary>그 가장자리의 띠에 속하는 칸. 두 가장자리가 겹치는 모서리는 뺀다.</summary>
+        public static List<Vector2Int> GetSideCells(MapSide side, int width, int height, int band)
+        {
+            var cells = new List<Vector2Int>();
+            bool horizontal = side == MapSide.North || side == MapSide.South;
+            int length = horizontal ? width : height;
+            for (int depth = 0; depth < band; depth++)
+            {
+                for (int i = band; i < length - band; i++)
+                {
+                    if (side == MapSide.North) cells.Add(new Vector2Int(i, height - 1 - depth));
+                    else if (side == MapSide.South) cells.Add(new Vector2Int(i, depth));
+                    else if (side == MapSide.East) cells.Add(new Vector2Int(width - 1 - depth, i));
+                    else cells.Add(new Vector2Int(depth, i));
+                }
+            }
+            return cells;
+        }
+
         public static MapLayout Generate(MapDefinition map, int width, int height, int seed)
         {
             MapLayout layout = null;
@@ -89,16 +126,6 @@ namespace TowerDefense.World
             return cell.x >= 0 && cell.y >= 0 && cell.x < width && cell.y < height;
         }
 
-        // 적이 나오는 곳의 둘레는 평지로 둔다
-        private bool IsNearSpawn(Vector2Int cell)
-        {
-            foreach (SpawnData spawn in map.Spawns)
-            {
-                if (Distance(cell, spawn.cell) <= map.SpawnMargin) return true;
-            }
-            return false;
-        }
-
         private static int Distance(Vector2Int a, Vector2Int b)
         {
             return Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.y - b.y));
@@ -107,7 +134,7 @@ namespace TowerDefense.World
         private bool IsPlain(Vector2Int cell)
         {
             return Contains(cell) && !terrain.ContainsKey(cell) && !nodeCells.Contains(cell)
-                   && !kept.Contains(cell) && !IsNearSpawn(cell);
+                   && !kept.Contains(cell) && !IsSpawnBand(cell, width, height, map.SpawnMargin);
         }
 
         private bool IsPassable(Vector2Int cell)
@@ -166,6 +193,11 @@ namespace TowerDefense.World
             }
         }
 
+        private Vector2Int Center(SpawnData spawn)
+        {
+            return GetSideCenter(spawn.side, width, height);
+        }
+
         // 첫 번째 나오는 곳에서 걸어서 갈 수 있는 칸
         private HashSet<Vector2Int> GetReachable()
         {
@@ -173,8 +205,8 @@ namespace TowerDefense.World
             if (map.Spawns.Count == 0) return reached;
 
             var open = new Queue<Vector2Int>();
-            open.Enqueue(map.Spawns[0].cell);
-            reached.Add(map.Spawns[0].cell);
+            open.Enqueue(Center(map.Spawns[0]));
+            reached.Add(Center(map.Spawns[0]));
             while (open.Count > 0)
             {
                 Vector2Int cell = open.Dequeue();
@@ -193,7 +225,7 @@ namespace TowerDefense.World
             HashSet<Vector2Int> reached = GetReachable();
             foreach (SpawnData spawn in map.Spawns)
             {
-                if (!reached.Contains(spawn.cell)) return false;
+                if (!reached.Contains(Center(spawn))) return false;
             }
 
             RectInt area = Area;
@@ -211,7 +243,7 @@ namespace TowerDefense.World
             var center = new Vector2Int(width / 2, height / 2);
             foreach (SpawnData spawn in map.Spawns)
             {
-                Vector2Int cell = spawn.cell;
+                Vector2Int cell = Center(spawn);
                 while (cell != center)
                 {
                     if (cell.x != center.x) cell.x += Math.Sign(center.x - cell.x);

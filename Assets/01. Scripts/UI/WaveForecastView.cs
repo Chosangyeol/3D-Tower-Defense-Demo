@@ -29,12 +29,11 @@ namespace TowerDefense.UI
         [SerializeField] private Camera viewCamera;
         [Tooltip("탑뷰에서 글자가 왼쪽 위의 안내와 이 버튼을 가리지 않게 피한다")]
         [SerializeField] private ResearchButton researchButton;
-        [Tooltip("나오는 칸에서 이만큼 위에 글자를 띄운다")]
+        [Tooltip("나오는 가장자리의 가운데에서 이만큼 위에 글자를 띄운다")]
         [SerializeField, Min(0f)] private float height = 2.5f;
 
         private List<SpawnForecast> forecast = new List<SpawnForecast>();
-        private readonly List<SpawnPoint> next = new List<SpawnPoint>();
-        private readonly List<SpawnPoint> nextFlying = new List<SpawnPoint>();
+        private readonly List<RouteRequest> routes = new List<RouteRequest>();
         private bool stale = true;
         private int shownWave;
         private bool shownPreparing;
@@ -71,7 +70,7 @@ namespace TowerDefense.UI
         {
             Refresh();
             // 설치하거나 제거하면 길이 바뀐다
-            navigation.ShowRoutes(next, nextFlying);
+            navigation.ShowRoutes(routes);
         }
 
         // 효과가 바뀌면 적의 수가 달라질 수 있다
@@ -88,12 +87,13 @@ namespace TowerDefense.UI
             shownWave = waveSpawner.StartedWaves;
             shownPreparing = waveSpawner.IsPreparing;
             forecast = shownPreparing ? waveSpawner.GetNextWaveForecast() : new List<SpawnForecast>();
-            next.Clear();
-            nextFlying.Clear();
+            routes.Clear();
             foreach (SpawnForecast entrance in forecast)
             {
-                if (entrance.HasGround) next.Add(entrance.Spawn);
-                if (entrance.HasFlying) nextFlying.Add(entrance.Spawn);
+                foreach (SpawnForecast.Entry entry in entrance.Entries)
+                {
+                    routes.Add(new RouteRequest(entrance.Spawn, entry.Enemy));
+                }
             }
         }
 

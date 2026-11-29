@@ -165,7 +165,9 @@ namespace TowerDefense.Waves
                     {
                         if (lane.Remaining <= 0 || lane.Delay > 0f) continue;
 
-                        SpawnEnemy(lane.Group.enemy, navigation.Find(lane.Group.entrance).Position);
+                        SpawnPoint entrance = navigation.Find(lane.Group.entrance);
+                        float radius = lane.Group.enemy.Prefab.CollisionRadius;
+                        SpawnEnemy(lane.Group.enemy, navigation.GetSpawnPosition(entrance, radius));
                         lane.Remaining--;
                         lane.Delay += lane.Group.interval;
                     }
@@ -245,17 +247,15 @@ namespace TowerDefense.Waves
         {
             if (definition.Prefab == null) return;
 
-            Vector3 center = navigation.Grid.CellToWorld(summoner.Cell);
-            // 옆 칸의 설치물 속에 나타나지 않게 부른 적의 칸 안에 둔다
-            float limit = navigation.Grid.CellSize * 0.4f;
+            float radius = definition.Prefab.CollisionRadius;
             for (int i = 0; i < count; i++)
             {
                 float angle = i * Mathf.PI * 2f / count;
                 Vector3 position = summoner.transform.position
-                                   + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.5f;
-                position.x = Mathf.Clamp(position.x, center.x - limit, center.x + limit);
-                position.z = Mathf.Clamp(position.z, center.z - limit, center.z + limit);
-                SpawnEnemy(definition, position);
+                                   + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * summoner.CollisionRadius;
+                // 설치물 속에 나타날 자리면, 부른 적의 위치에서 시작해 서로 벌어지게 한다
+                if (navigation.IsSolid(navigation.Grid.WorldToCell(position))) position = summoner.transform.position;
+                SpawnEnemy(definition, navigation.Resolve(position, radius));
             }
         }
 

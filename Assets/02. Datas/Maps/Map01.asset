@@ -103,13 +103,15 @@ MonoBehaviour:
     count: 4
     nearCount: 0
   nearRadius: 12
-  spawnMargin: 3
+  spawnMargin: 1
   spawns:
   - name: "\uBD81"
-    cell: {x: 20, y: 39}
+    side: 0
   - name: "\uB3D9"
-    cell: {x: 39, y: 20}
+    side: 1
   - name: "\uB0A8"
-    cell: {x: 20, y: 0}
+    side: 2
   - name: "\uC11C"
-    cell: {x: 0, y: 20}
+    side: 3
+  breakAttackers: 3
+  nearAttackRange: 0.7
