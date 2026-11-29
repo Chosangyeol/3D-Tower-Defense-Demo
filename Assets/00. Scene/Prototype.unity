@@ -1173,7 +1173,7 @@ MonoBehaviour:
   edgeScroll: 1
   edgeSize: 12
   panLimit: {x: 20, y: 20}
-  distance: 28
+  distance: 40
   minDistance: 12
   maxDistance: 45
   zoomStep: 3
@@ -1458,7 +1458,7 @@ Transform:
   m_GameObject: {fileID: 779079865}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0, z: 0, w: 0.8660254}
-  m_LocalPosition: {x: 0, y: 24.24871, z: -14}
+  m_LocalPosition: {x: 0, y: 34.641014, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2393,7 +2393,7 @@ Transform:
   m_GameObject: {fileID: 1602437871}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0, z: 0, w: 0.8660254}
-  m_LocalPosition: {x: 0, y: 24.24871, z: -14}
+  m_LocalPosition: {x: 0, y: 34.641014, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
