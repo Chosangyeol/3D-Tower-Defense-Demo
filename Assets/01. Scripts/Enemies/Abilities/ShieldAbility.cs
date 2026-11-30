@@ -1,3 +1,4 @@
+using TowerDefense.Saving;
 using UnityEngine;
 
 namespace TowerDefense.Enemies
@@ -28,6 +29,21 @@ namespace TowerDefense.Enemies
             public Runtime(ShieldAbility data, Enemy owner) : base(data, owner)
             {
                 this.data = data;
+            }
+
+            public override void Capture(AbilityState state)
+            {
+                base.Capture(state);
+                state.timer = remaining;
+                state.active = shielding;
+            }
+
+            public override void Restore(AbilityState state)
+            {
+                base.Restore(state);
+                remaining = state.timer;
+                shielding = state.active;
+                if (shielding) Owner.Health.AddDamageReduction(data.DamageReduction);
             }
 
             protected override void OnActivated()

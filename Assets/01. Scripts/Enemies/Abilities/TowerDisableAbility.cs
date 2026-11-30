@@ -1,3 +1,4 @@
+using TowerDefense.Saving;
 using TowerDefense.Towers;
 using UnityEngine;
 
@@ -31,6 +32,18 @@ namespace TowerDefense.Enemies
             public Runtime(TowerDisableAbility data, Enemy owner) : base(data, owner)
             {
                 this.data = data;
+            }
+
+            public override void Capture(AbilityState state)
+            {
+                base.Capture(state);
+                state.timer = timer;
+            }
+
+            public override void Restore(AbilityState state)
+            {
+                base.Restore(state);
+                timer = state.timer;
             }
 
             protected override void OnTick(float deltaTime)

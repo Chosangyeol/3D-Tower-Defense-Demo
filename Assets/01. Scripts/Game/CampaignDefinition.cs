@@ -98,6 +98,10 @@ namespace TowerDefense.Game
         [Tooltip("시작 화면의 기록에 남기는 지난 판의 수")]
         [SerializeField, Min(1)] private int historyCount = 20;
 
+        [Header("저장")]
+        [Tooltip("판의 시간(초)이 이만큼 지날 때마다 이어할 판을 저장한다")]
+        [SerializeField, Min(5f)] private float autoSaveSeconds = 120f;
+
         [Header("클리어한 뒤 선택할 수 있는 제약")]
         [SerializeField] private ConstraintDefinition[] constraints = new ConstraintDefinition[0];
 
@@ -122,6 +126,7 @@ namespace TowerDefense.Game
         public float KillRewardScale => killRewardScale;
         public float RecordSeconds => recordSeconds;
         public int HistoryCount => historyCount;
+        public float AutoSaveSeconds => autoSaveSeconds;
         public IReadOnlyList<RaidDefinition> Raids => raids;
         public EnemyDefinition Elite => elite;
         public IReadOnlyList<float> EliteTimes => eliteTimes;

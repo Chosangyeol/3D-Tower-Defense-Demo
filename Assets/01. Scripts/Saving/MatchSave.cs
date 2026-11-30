@@ -14,7 +14,7 @@ namespace TowerDefense.Saving
     [Serializable]
     public class MatchSave
     {
-        public const int CurrentFormat = 1;
+        public const int CurrentFormat = 2;
 
         public int format = CurrentFormat;
         public string campaign;
@@ -37,6 +37,7 @@ namespace TowerDefense.Saving
         public string explored;
         public RecordState record = new RecordState();
         public CameraState camera = new CameraState();
+        public CombatState combat = new CombatState();
     }
 
     /// <summary>자원 하나의 수량.</summary>

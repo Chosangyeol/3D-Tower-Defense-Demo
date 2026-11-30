@@ -2,6 +2,7 @@ using System;
 using TowerDefense.Controls;
 using TowerDefense.Game;
 using TowerDefense.Placement;
+using TowerDefense.Saving;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -11,7 +12,8 @@ namespace TowerDefense.UI
     /// <summary>
     /// 메뉴 키(ESC)를 맡는 곳과, 게임 중의 메뉴. 메뉴 키는 위에 열린 것부터 닫는다: 설정, 확인 창, 메뉴,
     /// 시작 화면의 면. 게임 중에 닫을 것(설치 모드·선택·펼친 분류·연구·일자리)이 없으면 메뉴를 열고 게임을 멈춘다.
-    /// 증강을 고르는 동안과 판이 끝난 뒤에는 열지 않는다. 진행 중인 판을 버리는 것은 한 번 더 묻는다.
+    /// 증강을 고르는 동안과 판이 끝난 뒤에는 열지 않는다. 시작 화면으로 갈 때는 판을 저장하고, 진행 중인 판을
+    /// 버리는 것(다시 시작)은 한 번 더 묻고 저장도 지운다.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
@@ -26,6 +28,7 @@ namespace TowerDefense.UI
         [SerializeField] private ResearchPanel research;
         [SerializeField] private JobPanel jobs;
         [SerializeField] private PlacementController placement;
+        [SerializeField] private MatchSaver saver;
 
         private VisualElement screen;
         private VisualElement menu;
@@ -82,8 +85,7 @@ namespace TowerDefense.UI
                 () => Ask("같은 제약으로 처음부터 다시 시작할까요?", SceneEntry.Play), "pause__button");
             ReselectButton = ScreenParts.Button("제약 바꿔 시작",
                 () => Ask("제약을 다시 고르고 처음부터 시작할까요?", SceneEntry.Constraints), "pause__button");
-            TitleButton = ScreenParts.Button("시작 화면으로",
-                () => Ask("시작 화면으로 돌아갈까요?", SceneEntry.Title), "pause__button");
+            TitleButton = ScreenParts.Button("저장하고 시작 화면으로", LeaveToTitle, "pause__button");
             foreach (Button button in new[]
                      { ResumeButton, SettingsButton, RestartButton, ReselectButton, TitleButton })
             {
@@ -134,10 +136,22 @@ namespace TowerDefense.UI
             else if (!wasClosable) Open();
         }
 
+        // 저장하지 못하면 판을 잃게 되므로 그때만 묻는다
+        private void LeaveToTitle()
+        {
+            if (saver.Save()) match.Restart(SceneEntry.Title);
+            else Ask("저장하지 못했습니다. 그래도 시작 화면으로 갈까요?", SceneEntry.Title);
+        }
+
         private void Ask(string text, SceneEntry entry)
         {
             question.text = text;
-            confirmed = () => match.Restart(entry);
+            confirmed = () =>
+            {
+                // 새 판을 고른 것은 지금 판과 저장을 버리는 것이다
+                if (entry != SceneEntry.Title) saver.DeleteSave();
+                match.Restart(entry);
+            };
             Apply();
         }
 

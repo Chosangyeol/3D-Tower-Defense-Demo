@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TowerDefense.Buildings;
 using TowerDefense.Combat;
+using TowerDefense.Saving;
 using TowerDefense.Structures;
 using UnityEngine;
 
@@ -266,6 +267,97 @@ namespace TowerDefense.Enemies
         public void RequestSummon(EnemyDefinition summoned, int count)
         {
             if (IsAlive && summoned != null && count > 0) SummonRequested?.Invoke(this, summoned, count);
+        }
+
+        /// <summary>저장할 상태를 적는다. 속한 대습격과 둥지는 부르는 쪽이 적는다.</summary>
+        public void Capture(EnemyState state)
+        {
+            state.definition = Definition.name;
+            state.maxHealth = Stats.MaxHealth;
+            state.moveSpeed = Stats.MoveSpeed;
+            state.attackDamage = Stats.AttackDamage;
+            state.rewardScale = Stats.RewardScale;
+            state.position = transform.position;
+            state.yaw = transform.eulerAngles.y;
+            state.health = Health.Current;
+            state.damageBonus = Health.DamageBonus;
+            state.speedBonus = speedBonus;
+            state.slowRatio = slowRatio;
+            state.slow = slowRemaining;
+            state.vulnerable = vulnerableRemaining;
+            state.frozen = frozenRemaining;
+            state.attackCooldown = attackCooldown;
+            state.aim = target == null || IsTargetGone ? EnemyAim.None
+                : playerTarget != null ? EnemyAim.Player
+                : HasStructureTarget ? EnemyAim.Structure
+                : EnemyAim.Base;
+            state.targetCell = targetCell;
+            state.attacking = IsAttacking;
+            state.march = marchPoint;
+            state.guarding = IsGuarding;
+            state.chasing = IsChasing;
+            state.provoked = provoked;
+            state.returning = returning;
+            state.post = Post;
+            state.home = home;
+            foreach (EnemyAbilityRuntime ability in abilities)
+            {
+                var saved = new AbilityState();
+                ability.Capture(saved);
+                state.abilities.Add(saved);
+            }
+        }
+
+        /// <summary>새로 내보낸 뒤 저장한 상태로 맞춘다. 노리던 설치물을 되살린 뒤에 부른다.</summary>
+        public void Restore(EnemyState state)
+        {
+            transform.SetPositionAndRotation(state.position, Quaternion.Euler(0f, state.yaw, 0f));
+            Health.Restore(state.health);
+            Health.SetDamageBonus(state.damageBonus);
+            speedBonus = state.speedBonus;
+            slowRatio = state.slowRatio;
+            slowRemaining = state.slow;
+            vulnerableRemaining = state.vulnerable;
+            frozenRemaining = state.frozen;
+            marchPoint = state.march;
+            IsGuarding = state.guarding;
+            IsChasing = state.chasing;
+            provoked = state.provoked;
+            returning = state.returning;
+            Post = state.post;
+            home = state.home;
+            foreach (EnemyAbilityRuntime ability in abilities)
+            {
+                AbilityState saved = state.abilities.Find(entry => entry.ability == ability.Name);
+                if (saved != null) ability.Restore(saved);
+            }
+            RestoreAim(state);
+            // 공격 간격은 노릴 것을 정한 뒤에 맞춘다
+            attackCooldown = state.attackCooldown;
+            UpdateRemainingDistance();
+            Tint();
+        }
+
+        private void RestoreAim(EnemyState state)
+        {
+            Stop();
+            targetCell = state.targetCell;
+            switch (state.aim)
+            {
+                case EnemyAim.Base:
+                    target = goal;
+                    break;
+                case EnemyAim.Structure:
+                    targetStructure = navigation.GetStructure(state.targetCell);
+                    if (targetStructure == null) targetStructure = null;
+                    else target = targetStructure.Health;
+                    break;
+                case EnemyAim.Player:
+                    playerTarget = navigation.PlayerTarget;
+                    target = playerTarget?.Damageable;
+                    break;
+            }
+            IsAttacking = state.attacking && target != null;
         }
 
         private void Awake()

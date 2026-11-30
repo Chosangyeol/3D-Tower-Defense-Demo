@@ -26,6 +26,8 @@ namespace TowerDefense.Spawning
             public int Remaining;
             // 다음 적까지 남은 시간
             public float Delay;
+            // 대습격 데이터의 묶음 순서
+            public int Index;
         }
 
         // 시작한 대습격 하나의 진행 상태
@@ -261,6 +263,140 @@ namespace TowerDefense.Spawning
             ambient = state.ambient;
         }
 
+        /// <summary>살아 있는 적과 속한 대습격을 적는다.</summary>
+        /// <param name="order">적은 순서의 적. 둥지와 정예가 자기 적을 찾는 데 쓴다</param>
+        public void CaptureEnemies(List<EnemyState> states, List<Enemy> order)
+        {
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                if (!enemy.IsAlive) continue;
+
+                var state = new EnemyState();
+                enemy.Capture(state);
+                state.raid = members.TryGetValue(enemy, out Raid raid) ? raid.Number : 0;
+                states.Add(state);
+                order.Add(enemy);
+            }
+        }
+
+        /// <summary>진행 중인 대습격과 정해 둔 구간을 적는다.</summary>
+        public void CaptureRaids(CombatState state)
+        {
+            foreach (Raid raid in raids)
+            {
+                var saved = new RaidState { number = raid.Number, bosses = raid.Bosses, spawning = raid.IsSpawning };
+                if (raid.IsSpawning) saved.current = CaptureBatch(raid.Batch);
+                foreach (List<Lane> batch in raid.Waiting) saved.waiting.Add(CaptureBatch(batch));
+                state.raids.Add(saved);
+            }
+            foreach (KeyValuePair<(int raid, SpawnPoint side), SpawnPoint> entry in segments)
+            {
+                state.segments.Add(new SegmentState
+                {
+                    raid = entry.Key.raid,
+                    side = entry.Key.side.Name,
+                    edge = entry.Value.Side,
+                    center = entry.Value.Cell,
+                    position = entry.Value.Position,
+                    cells = new List<Vector2Int>(entry.Value.Cells)
+                });
+            }
+        }
+
+        /// <summary>나와 있는 적을 처치로 세지 않고 모두 치운다.</summary>
+        public void Clear()
+        {
+            foreach (Enemy enemy in new List<Enemy>(Enemy.Active))
+            {
+                enemy.Finished -= OnEnemyFinished;
+                enemy.SummonRequested -= OnSummonRequested;
+                // 같은 프레임의 다른 처리에서 쓰이지 않게 먼저 끈다
+                enemy.gameObject.SetActive(false);
+                Destroy(enemy.gameObject);
+            }
+            members.Clear();
+            raids.Clear();
+            segments.Clear();
+            AliveCount = 0;
+        }
+
+        /// <summary>저장한 대습격의 진행을 되살린다. 적은 RestoreEnemies가 넣는다.</summary>
+        public void RestoreRaids(CombatState state)
+        {
+            foreach (RaidState saved in state.raids)
+            {
+                if (saved.number < 1 || saved.number > RaidCount) continue;
+
+                RaidDefinition data = Campaign.Raids[saved.number - 1];
+                var raid = new Raid
+                {
+                    Number = saved.number, IsFinal = saved.number == RaidCount, Bosses = saved.bosses
+                };
+                if (saved.spawning) raid.Batch = RestoreBatch(data, saved.current);
+                foreach (RaidState.Batch batch in saved.waiting) raid.Waiting.Enqueue(RestoreBatch(data, batch));
+                raids.Add(raid);
+            }
+            foreach (SegmentState saved in state.segments)
+            {
+                SpawnPoint side = navigation.Find(saved.side);
+                if (side == null) continue;
+
+                segments[(saved.raid, side)] = new SpawnPoint(saved.side, saved.edge,
+                    new List<Vector2Int>(saved.cells), saved.center, saved.position);
+            }
+        }
+
+        /// <summary>저장한 적을 그 순서대로 다시 내보낸다.</summary>
+        /// <returns>저장한 순서의 적. 내보내지 못한 자리는 null</returns>
+        public List<Enemy> RestoreEnemies(IEnumerable<EnemyState> states, DataCatalog catalog)
+        {
+            var result = new List<Enemy>();
+            foreach (EnemyState saved in states)
+            {
+                EnemyDefinition definition = catalog.Find<EnemyDefinition>(saved.definition);
+                if (definition == null || definition.Prefab == null)
+                {
+                    Debug.LogError($"저장한 적을 내보낼 수 없습니다: {saved.definition}", this);
+                    result.Add(null);
+                    continue;
+                }
+                var stats = new EnemyStats(saved.maxHealth, saved.moveSpeed, saved.attackDamage, saved.rewardScale);
+                Raid raid = raids.Find(entry => entry.Number == saved.raid);
+                Enemy enemy = Spawn(definition, stats, saved.position, raid);
+                enemy.Restore(saved);
+                result.Add(enemy);
+            }
+            return result;
+        }
+
+        private static RaidState.Batch CaptureBatch(List<Lane> batch)
+        {
+            var saved = new RaidState.Batch();
+            foreach (Lane lane in batch)
+            {
+                saved.lanes.Add(new RaidState.Lane
+                {
+                    group = lane.Index, remaining = lane.Remaining, delay = lane.Delay
+                });
+            }
+            return saved;
+        }
+
+        private static List<Lane> RestoreBatch(RaidDefinition data, RaidState.Batch saved)
+        {
+            var batch = new List<Lane>();
+            foreach (RaidState.Lane lane in saved.lanes)
+            {
+                if (lane.group < 0 || lane.group >= data.Groups.Count) continue;
+
+                batch.Add(new Lane
+                {
+                    Group = data.Groups[lane.group], Index = lane.group, Remaining = lane.remaining, Delay = lane.delay
+                });
+            }
+            return batch;
+        }
+
         private void Update()
         {
             float deltaTime = Time.deltaTime;
@@ -386,8 +522,9 @@ namespace TowerDefense.Spawning
         private List<List<Lane>> CreateBatches(RaidDefinition data)
         {
             var batches = new List<List<Lane>>();
-            foreach (SpawnGroup group in data.Groups)
+            for (int index = 0; index < data.Groups.Count; index++)
             {
+                SpawnGroup group = data.Groups[index];
                 if (group.enemy == null || group.enemy.Prefab == null)
                 {
                     Debug.LogError($"{data.name}에 적 데이터가 비어 있습니다.", data);
@@ -395,7 +532,8 @@ namespace TowerDefense.Spawning
                 }
 
                 if (!group.withPrevious || batches.Count == 0) batches.Add(new List<Lane>());
-                batches[batches.Count - 1].Add(new Lane { Group = group, Remaining = GetCount(group) });
+                batches[batches.Count - 1]
+                    .Add(new Lane { Group = group, Remaining = GetCount(group), Index = index });
             }
             return batches;
         }
@@ -428,9 +566,14 @@ namespace TowerDefense.Spawning
 
         private Enemy Spawn(EnemyDefinition definition, Vector3 position, Raid raid)
         {
+            return Spawn(definition, CreateStats(definition), position, raid);
+        }
+
+        private Enemy Spawn(EnemyDefinition definition, EnemyStats stats, Vector3 position, Raid raid)
+        {
             Enemy enemy = Instantiate(definition.Prefab, transform);
             enemy.name = definition.name;
-            enemy.Initialize(definition, CreateStats(definition), navigation, goal, position);
+            enemy.Initialize(definition, stats, navigation, goal, position);
             enemy.Finished += OnEnemyFinished;
             enemy.SummonRequested += OnSummonRequested;
             AliveCount++;

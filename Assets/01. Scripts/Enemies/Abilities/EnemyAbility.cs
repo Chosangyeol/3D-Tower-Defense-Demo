@@ -1,4 +1,5 @@
 using TowerDefense.Data;
+using TowerDefense.Saving;
 using UnityEngine;
 
 namespace TowerDefense.Enemies
@@ -31,6 +32,8 @@ namespace TowerDefense.Enemies
         }
 
         protected Enemy Owner { get; }
+        /// <summary>능력의 데이터 이름.</summary>
+        public string Name => ability.name;
         /// <summary>발동 조건을 한 번이라도 만족했는지 여부. 체력이 회복돼도 유지된다.</summary>
         public bool IsActivated { get; private set; }
 
@@ -44,6 +47,19 @@ namespace TowerDefense.Enemies
                 OnActivated();
             }
             OnTick(deltaTime);
+        }
+
+        /// <summary>저장할 상태를 적는다. 시간이나 걸린 효과가 있으면 덧붙인다.</summary>
+        public virtual void Capture(AbilityState state)
+        {
+            state.ability = Name;
+            state.activated = IsActivated;
+        }
+
+        /// <summary>저장한 상태로 맞춘다. 발동의 효과는 다시 부르지 않으며, 걸려 있던 효과만 다시 건다.</summary>
+        public virtual void Restore(AbilityState state)
+        {
+            IsActivated = state.activated;
         }
 
         /// <summary>발동하는 순간 한 번 호출된다.</summary>

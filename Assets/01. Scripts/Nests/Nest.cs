@@ -81,6 +81,23 @@ namespace TowerDefense.Nests
             guard.Finished += OnGuardFinished;
         }
 
+        /// <summary>저장한 레벨과 상태로 맞춘다.</summary>
+        internal void Restore(int level, float health, bool active, float nextSend, float pendingSquad)
+        {
+            while (Level < level && Level < Definition.MaxLevel) LevelUp();
+            Health.Restore(health);
+            IsActive = active;
+            NextSend = nextSend;
+            PendingSquad = pendingSquad;
+        }
+
+        // 수비병을 내보내지 않은 상태로 만든다. 저장한 수비병을 넣기 전에 쓴다
+        internal void ForgetGuards()
+        {
+            foreach (Enemy guard in guards) guard.Finished -= OnGuardFinished;
+            guards.Clear();
+        }
+
         // 둥지가 부서지면 살아남은 수비병은 기지로 간다
         internal void ReleaseGuards()
         {

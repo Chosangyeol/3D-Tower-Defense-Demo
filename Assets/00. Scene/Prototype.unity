@@ -1375,6 +1375,7 @@ MonoBehaviour:
   pause: {fileID: 265141018}
   match: {fileID: 265141004}
   settings: {fileID: 265141043}
+  saver: {fileID: 265141046}
 --- !u!114 &265141043
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1425,6 +1426,7 @@ MonoBehaviour:
   research: {fileID: 265141013}
   jobs: {fileID: 265141028}
   placement: {fileID: 288478766}
+  saver: {fileID: 265141046}
 --- !u!114 &265141046
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1459,6 +1461,8 @@ MonoBehaviour:
   fog: {fileID: 1478004093}
   recorder: {fileID: 265141041}
   cameraRig: {fileID: 405721701}
+  nests: {fileID: 265141033}
+  elites: {fileID: 265141032}
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,6 +4,7 @@ using TowerDefense.Economy;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Grid;
+using TowerDefense.Saving;
 using TowerDefense.Spawning;
 using TowerDefense.World;
 using UnityEngine;
@@ -48,6 +49,65 @@ namespace TowerDefense.Nests
                 }
             }
             return float.PositiveInfinity;
+        }
+
+        /// <summary>남은 둥지를 적고, 수비병의 상태에 속한 둥지를 적는다.</summary>
+        /// <param name="order">enemies와 같은 순서의 적</param>
+        public void Capture(CombatState state, IReadOnlyList<Enemy> order)
+        {
+            foreach (Nest nest in nests)
+            {
+                state.nests.Add(new NestState
+                {
+                    cell = nest.Cell,
+                    level = nest.Level,
+                    health = nest.Health.Current,
+                    active = nest.IsActive,
+                    nextSend = nest.NextSend,
+                    pending = nest.PendingSquad
+                });
+            }
+            for (int i = 0; i < order.Count; i++)
+            {
+                foreach (Nest nest in nests)
+                {
+                    foreach (Enemy guard in nest.Guards)
+                    {
+                        if (guard != order[i]) continue;
+
+                        state.enemies[i].ofNest = true;
+                        state.enemies[i].nest = nest.Cell;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 저장에 없는 둥지는 보상 없이 치우고, 남은 둥지의 상태를 맞춘다. 수비병은 RestoreGuards가 넣는다.
+        /// </summary>
+        public void Restore(CombatState state)
+        {
+            // 저장한 판은 이미 처음의 수비병을 세운 뒤다
+            guardsPlaced = true;
+            foreach (Nest nest in new List<Nest>(nests))
+            {
+                nest.ForgetGuards();
+                NestState saved = state.nests.Find(entry => entry.cell == nest.Cell);
+                if (saved == null) Remove(nest);
+                else nest.Restore(saved.level, saved.health, saved.active, saved.nextSend, saved.pending);
+            }
+        }
+
+        /// <param name="enemies">states와 같은 순서의 되살린 적</param>
+        public void RestoreGuards(IReadOnlyList<EnemyState> states, IReadOnlyList<Enemy> enemies)
+        {
+            for (int i = 0; i < states.Count && i < enemies.Count; i++)
+            {
+                if (!states[i].ofNest || enemies[i] == null) continue;
+
+                Nest nest = nests.Find(entry => entry.Cell == states[i].nest);
+                if (nest != null) nest.AddGuard(enemies[i]);
+            }
         }
 
         // 지형과 노드가 만들어진 뒤에 놓는다
@@ -216,10 +276,18 @@ namespace TowerDefense.Nests
 
         private void OnNestDestroyed(Nest nest)
         {
-            nest.Destroyed -= OnNestDestroyed;
-            nests.Remove(nest);
             ResourceAmount[] reward = nest.Data.reward;
             wallet.Add(reward);
+            nest.ReleaseGuards();
+            NestDestroyed?.Invoke(nest, reward);
+            Remove(nest);
+        }
+
+        // 둥지를 맵에서 치우고 칸을 비운다
+        private void Remove(Nest nest)
+        {
+            nest.Destroyed -= OnNestDestroyed;
+            nests.Remove(nest);
             for (int y = -Nest.HalfSize; y <= Nest.HalfSize; y++)
             {
                 for (int x = -Nest.HalfSize; x <= Nest.HalfSize; x++)
@@ -227,8 +295,6 @@ namespace TowerDefense.Nests
                     grid.Unblock(nest.Cell + new Vector2Int(x, y));
                 }
             }
-            nest.ReleaseGuards();
-            NestDestroyed?.Invoke(nest, reward);
             // 부서진 모형이 마법을 한 번 더 막지 않게 바로 끈다
             nest.gameObject.SetActive(false);
             Destroy(nest.gameObject);

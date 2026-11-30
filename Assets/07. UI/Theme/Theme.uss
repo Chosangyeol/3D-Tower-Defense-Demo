@@ -1644,3 +1644,17 @@
     width: 10px;
     margin: 0;
 }
+
+.start__continue {
+    margin: -6px 0 12px 0;
+    max-width: 640px;
+    -unity-text-align: middle-center;
+}
+
+/* 시작 화면의 확인 창은 화면 가운데에 둔다 */
+.start__confirm {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+}

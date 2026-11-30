@@ -1,3 +1,4 @@
+using TowerDefense.Saving;
 using UnityEngine;
 
 namespace TowerDefense.Enemies
@@ -28,6 +29,18 @@ namespace TowerDefense.Enemies
             public Runtime(SummonAbility data, Enemy owner) : base(data, owner)
             {
                 this.data = data;
+            }
+
+            public override void Capture(AbilityState state)
+            {
+                base.Capture(state);
+                state.timer = timer;
+            }
+
+            public override void Restore(AbilityState state)
+            {
+                base.Restore(state);
+                timer = state.timer;
             }
 
             protected override void OnTick(float deltaTime)

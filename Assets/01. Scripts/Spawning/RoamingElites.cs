@@ -4,6 +4,7 @@ using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Grid;
 using TowerDefense.Nests;
+using TowerDefense.Saving;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -58,6 +59,41 @@ namespace TowerDefense.Spawning
         {
             float waited = Mathf.Max(spawner.Elapsed - visit.Time, 0f);
             return Mathf.Max(Campaign.EliteStaySeconds - waited, 0f);
+        }
+
+        /// <param name="order">적은 순서의 적</param>
+        public void Capture(CombatState state, List<Enemy> order)
+        {
+            state.nextElite = next;
+            foreach (Visit visit in visits)
+            {
+                state.elites.Add(new EliteState
+                {
+                    time = visit.Time,
+                    cell = visit.Cell,
+                    enemy = visit.Enemy != null ? order.IndexOf(visit.Enemy) : -1
+                });
+            }
+        }
+
+        /// <param name="enemies">저장한 순서의 되살린 적</param>
+        public void Restore(CombatState state, IReadOnlyList<Enemy> enemies)
+        {
+            visits.Clear();
+            next = state.nextElite;
+            foreach (EliteState saved in state.elites)
+            {
+                var visit = new Visit(saved.time, saved.cell);
+                if (saved.enemy >= 0)
+                {
+                    // 나타났던 정예가 없으면 그 방문은 끝난 것이다
+                    if (saved.enemy >= enemies.Count || enemies[saved.enemy] == null) continue;
+
+                    visit.Enemy = enemies[saved.enemy];
+                    visit.Enemy.Finished += OnEliteFinished;
+                }
+                visits.Add(visit);
+            }
         }
 
         private void Update()

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TowerDefense.Game;
 using TowerDefense.Records;
+using TowerDefense.Saving;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -17,7 +18,8 @@ namespace TowerDefense.UI
 
     /// <summary>
     /// 게임을 켜면 나오는 시작 화면. 연 동안에는 게임이 멈춰 있고, 시간은 시작할 때부터 흐른다.
-    /// 메뉴는 게임 시작, 이어하기(저장 기능이 생기기 전까지 흐림), 기록, 설정, 종료다.
+    /// 메뉴는 게임 시작, 이어하기(저장한 판이 있을 때 켜짐), 기록, 설정, 종료다. 저장한 판이 있는데 새 판을 시작하면
+    /// 사라진다고 묻고 지운다.
     /// 한 번 클리어했으면 게임 시작에서 제약을 고른다. 제약은 판이 시작할 때 적용되므로, 지금 판과 다르게 고르면
     /// 씬을 다시 불러와 시작한다. 지금은 게임 씬 위에 겹치며 나중에 타이틀 씬으로 나눈다.
     /// </summary>
@@ -29,6 +31,7 @@ namespace TowerDefense.UI
         [SerializeField] private GamePause pause;
         [SerializeField] private MatchController match;
         [SerializeField] private SettingsPanel settings;
+        [SerializeField] private MatchSaver saver;
 
         private readonly List<Button> constraintButtons = new List<Button>();
         private readonly List<Button> recordButtons = new List<Button>();
@@ -44,6 +47,10 @@ namespace TowerDefense.UI
         private Label recordSummary;
         private Label recordEmpty;
         private Label recordTitle;
+        private VisualElement confirm;
+        private Label continueInfo;
+        // 이어할 수 있는 저장. 없으면 null
+        private MatchSave saved;
 
         public bool IsOpen { get; private set; }
         public StartPage Page { get; private set; }
@@ -52,6 +59,10 @@ namespace TowerDefense.UI
         public Button RecordsButton { get; private set; }
         public Button SettingsButton { get; private set; }
         public Button QuitButton { get; private set; }
+        /// <summary>저장한 판이 사라진다고 묻는 중인지 여부.</summary>
+        public bool IsAsking { get; private set; }
+        public Button DiscardButton { get; private set; }
+        public Button KeepButton { get; private set; }
         /// <summary>제약을 고른 뒤 시작하는 버튼.</summary>
         public Button LaunchButton { get; private set; }
         public Button ConstraintBackButton { get; private set; }
@@ -75,6 +86,12 @@ namespace TowerDefense.UI
         {
             if (!IsOpen) return;
 
+            // 저장 칸은 하나라 새 판을 시작하면 저장한 판이 사라진다
+            if (saver.HasSave)
+            {
+                Ask(true);
+                return;
+            }
             if (Page == StartPage.Constraints) RunRecord.SaveSelection(setup.Campaign, selected);
             // 고른 것이 이번 판에 적용한 것과 다르면 처음부터 다시 불러와야 한다
             List<ConstraintDefinition> wanted = RunRecord.SelectedConstraints(setup.Campaign);
@@ -88,9 +105,26 @@ namespace TowerDefense.UI
             pause.SetPaused(false);
         }
 
-        /// <summary>메뉴가 아닌 면에서 메뉴로 돌아간다. 메뉴였으면 false.</summary>
+        /// <summary>저장한 판을 이어서 한다. 이어할 수 있는 저장이 없으면 아무 일도 없다.</summary>
+        public void Continue()
+        {
+            if (!IsOpen || saved == null) return;
+
+            string problem = saver.Continue(saved);
+            if (problem == null) return;
+
+            saved = null;
+            ShowContinue(problem);
+        }
+
+        /// <summary>묻는 중이면 그만두고, 메뉴가 아닌 면이면 메뉴로 돌아간다. 할 것이 없었으면 false.</summary>
         public bool Back()
         {
+            if (IsOpen && IsAsking)
+            {
+                Ask(false);
+                return true;
+            }
             if (!IsOpen || Page == StartPage.Main) return false;
 
             Show(StartPage.Main);
@@ -153,6 +187,8 @@ namespace TowerDefense.UI
             main = hud.Find("start-main");
             constraintPage = hud.Find("start-constraints");
             recordPage = hud.Find("start-records");
+            confirm = hud.Find("start-confirm");
+            BuildConfirm();
             BuildMain();
             BuildConstraints();
             BuildRecords();
@@ -182,17 +218,58 @@ namespace TowerDefense.UI
         private void Show(StartPage page)
         {
             Page = page;
+            IsAsking = false;
             HudRoot.Show(screen, IsOpen);
-            HudRoot.Show(main, page == StartPage.Main);
-            HudRoot.Show(constraintPage, page == StartPage.Constraints);
-            HudRoot.Show(recordPage, page == StartPage.Records);
+            Apply();
             if (page == StartPage.Constraints) RefreshConstraints();
+            if (page == StartPage.Main) RefreshContinue();
+        }
+
+        private void Ask(bool asking)
+        {
+            IsAsking = asking;
+            Apply();
+        }
+
+        // 묻는 동안에는 면을 감춘다
+        private void Apply()
+        {
+            HudRoot.Show(main, !IsAsking && Page == StartPage.Main);
+            HudRoot.Show(constraintPage, !IsAsking && Page == StartPage.Constraints);
+            HudRoot.Show(recordPage, !IsAsking && Page == StartPage.Records);
+            HudRoot.Show(confirm, IsAsking);
+        }
+
+        private void Discard()
+        {
+            saver.DeleteSave();
+            Ask(false);
+            Launch();
+        }
+
+        // 저장 파일은 메뉴를 보여줄 때만 읽는다
+        private void RefreshContinue()
+        {
+            saved = saver.ReadSave(out string problem);
+            ShowContinue(problem);
+        }
+
+        private void ShowContinue(string problem)
+        {
+            ContinueButton.EnableInClassList("td-button--off", saved == null);
+            string text = problem != null ? $"이어할 수 없습니다: {problem}"
+                : saved != null
+                    ? $"{ScreenParts.Clock(saved.clock.elapsed)} · 난이도 {saved.score} · {saved.savedAt} 저장"
+                    : "";
+            continueInfo.text = text;
+            continueInfo.EnableInClassList("warn", problem != null);
+            HudRoot.Show(continueInfo, text.Length > 0);
         }
 
         private void BuildMain()
         {
             StartButton = ScreenParts.Button("게임 시작", Begin, "start__button");
-            ContinueButton = ScreenParts.Button("이어하기 (준비 중)", () => { }, "start__button", "td-button--off");
+            ContinueButton = ScreenParts.Button("이어하기", Continue, "start__button");
             RecordsButton = ScreenParts.Button("기록", ShowRecords, "start__button");
             SettingsButton = ScreenParts.Button("설정", () => settings.Open(), "start__button");
             QuitButton = ScreenParts.Button("종료", Quit, "start__button");
@@ -200,6 +277,20 @@ namespace TowerDefense.UI
             {
                 main.Add(button);
             }
+            continueInfo = ScreenParts.Label("", "muted", "start__continue");
+            main.Insert(main.IndexOf(ContinueButton) + 1, continueInfo);
+        }
+
+        private void BuildConfirm()
+        {
+            confirm.Add(ScreenParts.Label("새 판을 시작할까요?", "pause__question"));
+            confirm.Add(ScreenParts.Label("저장한 판이 사라집니다", "warn", "pause__question"));
+            VisualElement row = ScreenParts.Group("row", "pause__answers");
+            KeepButton = ScreenParts.Button("아니요  ESC", () => Ask(false), "pause__answer");
+            DiscardButton = ScreenParts.Button("예", Discard, "pause__answer");
+            row.Add(KeepButton);
+            row.Add(DiscardButton);
+            confirm.Add(row);
         }
 
         private void BuildConstraints()

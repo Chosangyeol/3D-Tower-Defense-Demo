@@ -7,5 +7,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="start-constraints" class="start__constraints hidden" picking-mode="Ignore" />
         <ui:VisualElement name="start-records" class="start__records hidden" picking-mode="Ignore" />
+        <!-- 저장한 판이 사라진다고 묻는 창 -->
+        <ui:VisualElement name="start-confirm" class="panel pause__box start__confirm hidden" />
     </ui:VisualElement>
 </ui:UXML>
