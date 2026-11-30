@@ -4,6 +4,7 @@ using System.Linq;
 using TowerDefense.Controls;
 using TowerDefense.Options;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UIElements;
 
 namespace TowerDefense.UI
@@ -32,7 +33,8 @@ namespace TowerDefense.UI
             (SettingsTab.Keys, "키 설정")
         };
 
-        [SerializeField] private HudRoot hud;
+        [FormerlySerializedAs("hud")]
+        [SerializeField] private ScreenRoot screens;
         [SerializeField] private GameInput input;
 
         private readonly Dictionary<SettingsTab, Button> tabButtons = new Dictionary<SettingsTab, Button>();
@@ -64,7 +66,7 @@ namespace TowerDefense.UI
         public void Open()
         {
             IsOpen = true;
-            HudRoot.Show(screen, true);
+            ScreenRoot.Show(screen, true);
             Select(Tab);
         }
 
@@ -72,7 +74,7 @@ namespace TowerDefense.UI
         {
             input.CancelRebind();
             IsOpen = false;
-            HudRoot.Show(screen, false);
+            ScreenRoot.Show(screen, false);
         }
 
         public void Select(SettingsTab tab)
@@ -100,10 +102,10 @@ namespace TowerDefense.UI
 
         private void Start()
         {
-            screen = hud.Find("settings-screen");
-            body = hud.Find<ScrollView>("settings-body").contentContainer;
-            message = hud.Find<Label>("settings-message");
-            VisualElement tabs = hud.Find("settings-tabs");
+            screen = screens.Find("settings-screen");
+            body = screens.Find<ScrollView>("settings-body").contentContainer;
+            message = screens.Find<Label>("settings-message");
+            VisualElement tabs = screens.Find("settings-tabs");
             foreach ((SettingsTab tab, string label) in Tabs)
             {
                 SettingsTab picked = tab;
@@ -111,7 +113,7 @@ namespace TowerDefense.UI
                 tabButtons.Add(tab, button);
                 tabs.Add(button);
             }
-            VisualElement footer = hud.Find("settings-footer");
+            VisualElement footer = screens.Find("settings-footer");
             ResetButton = ScreenParts.Button("기본값으로", ResetCurrent, "settings__footer-button");
             CloseButton = ScreenParts.Button("닫기  ESC", Close, "settings__footer-button");
             footer.Add(ResetButton);

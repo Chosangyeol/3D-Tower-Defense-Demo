@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Theme/Theme.uss" />
+    <!-- 시작 화면의 씬. 아래에 적은 것이 위에 그려진다 -->
+    <ui:Template name="Start" src="Start.uxml" />
+    <ui:Template name="Settings" src="../Settings/Settings.uxml" />
+    <ui:Instance template="Start" class="screen-host" picking-mode="Ignore" />
+    <ui:Instance template="Settings" class="screen-host" picking-mode="Ignore" />
+</ui:UXML>

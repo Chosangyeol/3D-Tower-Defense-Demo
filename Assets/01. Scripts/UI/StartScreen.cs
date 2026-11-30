@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
+using TowerDefense.Controls;
 using TowerDefense.Game;
 using TowerDefense.Records;
 using TowerDefense.Saving;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace TowerDefense.UI
@@ -17,21 +19,18 @@ namespace TowerDefense.UI
     }
 
     /// <summary>
-    /// 게임을 켜면 나오는 시작 화면. 연 동안에는 게임이 멈춰 있고, 시간은 시작할 때부터 흐른다.
+    /// 게임을 켜면 나오는 시작 화면. 게임 씬과 나뉜 씬에 있으며, 판의 시간은 게임 씬을 불러온 뒤부터 흐른다.
     /// 메뉴는 게임 시작, 이어하기(저장한 판이 있을 때 켜짐), 기록, 설정, 종료다. 저장한 판이 있는데 새 판을 시작하면
     /// 사라진다고 묻고 지운다.
-    /// 한 번 클리어했으면 게임 시작에서 제약을 고른다. 제약은 판이 시작할 때 적용되므로, 지금 판과 다르게 고르면
-    /// 씬을 다시 불러와 시작한다. 지금은 게임 씬 위에 겹치며 나중에 타이틀 씬으로 나눈다.
+    /// 한 번 클리어했으면 게임 시작에서 제약을 고른다. 고른 제약은 게임 씬이 만들어질 때 적용된다.
+    /// 이 씬의 메뉴 키(ESC)는 여기에서 받아 위에 열린 것부터 닫는다.
     /// </summary>
     public class StartScreen : MonoBehaviour
     {
-        [SerializeField] private HudRoot hud;
-        [SerializeField] private GameSetup setup;
-        [SerializeField] private RunConstraints constraints;
-        [SerializeField] private GamePause pause;
-        [SerializeField] private MatchController match;
+        [SerializeField] private ScreenRoot screens;
+        [SerializeField] private GameContentDefinition content;
+        [SerializeField] private GameInput input;
         [SerializeField] private SettingsPanel settings;
-        [SerializeField] private MatchSaver saver;
 
         private readonly List<Button> constraintButtons = new List<Button>();
         private readonly List<Button> recordButtons = new List<Button>();
@@ -49,10 +48,14 @@ namespace TowerDefense.UI
         private Label recordTitle;
         private VisualElement confirm;
         private Label continueInfo;
+        private SaveSlot slot;
         // 이어할 수 있는 저장. 없으면 null
         private MatchSave saved;
+        // 지난 프레임에 키를 바꾸는 중이었는지
+        private bool wasRebinding;
 
-        public bool IsOpen { get; private set; }
+        private CampaignDefinition Campaign => content.Campaign;
+
         public StartPage Page { get; private set; }
         public Button StartButton { get; private set; }
         public Button ContinueButton { get; private set; }
@@ -77,55 +80,49 @@ namespace TowerDefense.UI
         /// <summary>게임 시작. 제약을 고를 수 있으면 고르는 면으로 가고, 아니면 바로 시작한다.</summary>
         public void Begin()
         {
-            if (RunRecord.IsConstraintUnlocked(setup.Campaign)) ShowConstraints();
+            if (RunRecord.IsConstraintUnlocked(Campaign)) ShowConstraints();
             else Launch();
         }
 
         /// <summary>고른 제약으로 판을 시작한다.</summary>
         public void Launch()
         {
-            if (!IsOpen) return;
-
             // 저장 칸은 하나라 새 판을 시작하면 저장한 판이 사라진다
-            if (saver.HasSave)
+            if (slot.Exists)
             {
                 Ask(true);
                 return;
             }
-            if (Page == StartPage.Constraints) RunRecord.SaveSelection(setup.Campaign, selected);
-            // 고른 것이 이번 판에 적용한 것과 다르면 처음부터 다시 불러와야 한다
-            List<ConstraintDefinition> wanted = RunRecord.SelectedConstraints(setup.Campaign);
-            if (wanted.Count != constraints.Active.Count || wanted.Except(constraints.Active).Any())
-            {
-                match.Restart(SceneEntry.Play);
-                return;
-            }
-            IsOpen = false;
-            HudRoot.Show(screen, false);
-            pause.SetPaused(false);
+            if (Page == StartPage.Constraints) RunRecord.SaveSelection(Campaign, selected);
+            SceneStart.Load(SceneEntry.Play);
         }
 
         /// <summary>저장한 판을 이어서 한다. 이어할 수 있는 저장이 없으면 아무 일도 없다.</summary>
         public void Continue()
         {
-            if (!IsOpen || saved == null) return;
+            if (saved == null) return;
 
-            string problem = saver.Continue(saved);
-            if (problem == null) return;
-
-            saved = null;
-            ShowContinue(problem);
+            // 메뉴를 보여준 뒤에 데이터가 바뀌었을 수 있어 다시 확인한다
+            string problem = slot.FindProblem(saved);
+            if (problem != null)
+            {
+                saved = null;
+                ShowContinue(problem);
+                return;
+            }
+            SceneStart.Resume = saved;
+            SceneStart.Load(SceneEntry.Continue);
         }
 
         /// <summary>묻는 중이면 그만두고, 메뉴가 아닌 면이면 메뉴로 돌아간다. 할 것이 없었으면 false.</summary>
         public bool Back()
         {
-            if (IsOpen && IsAsking)
+            if (IsAsking)
             {
                 Ask(false);
                 return true;
             }
-            if (!IsOpen || Page == StartPage.Main) return false;
+            if (Page == StartPage.Main) return false;
 
             Show(StartPage.Main);
             return true;
@@ -133,13 +130,13 @@ namespace TowerDefense.UI
 
         public void ShowConstraints()
         {
-            selected = RunRecord.SelectedConstraints(setup.Campaign);
+            selected = RunRecord.SelectedConstraints(Campaign);
             Show(StartPage.Constraints);
         }
 
         public void ShowRecords()
         {
-            history = RunRecord.History(setup.Campaign);
+            history = RunRecord.History(Campaign);
             recordList.Clear();
             recordButtons.Clear();
             for (int i = 0; i < history.Count; i++)
@@ -154,13 +151,12 @@ namespace TowerDefense.UI
                 recordButtons.Add(button);
                 recordList.Add(button);
             }
-            CampaignDefinition campaign = setup.Campaign;
-            recordSummary.text = $"클리어 {RunRecord.ClearCount(campaign)}회 · "
-                                 + $"가장 오래 버틴 시간 {ScreenParts.Clock(RunRecord.BestSeconds(campaign))} · "
-                                 + $"최고 난이도 {RunRecord.BestScore(campaign)}";
-            HudRoot.Show(recordEmpty, history.Count == 0);
-            HudRoot.Show(Report, history.Count > 0);
-            HudRoot.Show(recordTitle, history.Count > 0);
+            recordSummary.text = $"클리어 {RunRecord.ClearCount(Campaign)}회 · "
+                                 + $"가장 오래 버틴 시간 {ScreenParts.Clock(RunRecord.BestSeconds(Campaign))} · "
+                                 + $"최고 난이도 {RunRecord.BestScore(Campaign)}";
+            ScreenRoot.Show(recordEmpty, history.Count == 0);
+            ScreenRoot.Show(Report, history.Count > 0);
+            ScreenRoot.Show(recordTitle, history.Count > 0);
             if (history.Count > 0) SelectRecord(0);
             Show(StartPage.Records);
         }
@@ -181,45 +177,64 @@ namespace TowerDefense.UI
             Report.Show(report);
         }
 
+        private void Awake()
+        {
+            slot = new SaveSlot(content);
+        }
+
+        private void OnEnable()
+        {
+            input.Menu.performed += OnMenu;
+        }
+
+        private void OnDisable()
+        {
+            input.Menu.performed -= OnMenu;
+        }
+
         private void Start()
         {
-            screen = hud.Find("start-screen");
-            main = hud.Find("start-main");
-            constraintPage = hud.Find("start-constraints");
-            recordPage = hud.Find("start-records");
-            confirm = hud.Find("start-confirm");
+            // 전투 모드에서 판이 끝나 돌아왔어도 포인터를 쓸 수 있게 한다
+            Time.timeScale = 1f;
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+
+            screen = screens.Find("start-screen");
+            main = screens.Find("start-main");
+            constraintPage = screens.Find("start-constraints");
+            recordPage = screens.Find("start-records");
+            confirm = screens.Find("start-confirm");
             BuildConfirm();
             BuildMain();
             BuildConstraints();
             BuildRecords();
 
-            SceneEntry entry = SceneStart.Next;
-            // 따로 정하지 않고 다시 불러오면 시작 화면이다
-            SceneStart.Next = SceneEntry.Title;
-            if (entry == SceneEntry.Play || entry == SceneEntry.Continue)
-            {
-                HudRoot.Show(screen, false);
-                return;
-            }
-            IsOpen = true;
-            pause.SetPaused(true);
-            if (entry == SceneEntry.Constraints && RunRecord.IsConstraintUnlocked(setup.Campaign)) ShowConstraints();
+            ScreenRoot.Show(screen, true);
+            bool reselect = SceneStart.Take() == SceneEntry.Constraints;
+            if (reselect && RunRecord.IsConstraintUnlocked(Campaign)) ShowConstraints();
             else Show(StartPage.Main);
         }
 
         private void LateUpdate()
         {
-            if (!IsOpen) return;
-
+            wasRebinding = input.IsRebinding;
             if (Page == StartPage.Constraints) RefreshConstraints();
             if (Page == StartPage.Records) Report.UpdateColors();
+        }
+
+        private void OnMenu(InputAction.CallbackContext context)
+        {
+            // 키를 바꾸는 중의 ESC는 취소다
+            if (wasRebinding || input.IsRebinding) return;
+
+            if (settings.IsOpen) settings.Close();
+            else Back();
         }
 
         private void Show(StartPage page)
         {
             Page = page;
             IsAsking = false;
-            HudRoot.Show(screen, IsOpen);
             Apply();
             if (page == StartPage.Constraints) RefreshConstraints();
             if (page == StartPage.Main) RefreshContinue();
@@ -234,15 +249,15 @@ namespace TowerDefense.UI
         // 묻는 동안에는 면을 감춘다
         private void Apply()
         {
-            HudRoot.Show(main, !IsAsking && Page == StartPage.Main);
-            HudRoot.Show(constraintPage, !IsAsking && Page == StartPage.Constraints);
-            HudRoot.Show(recordPage, !IsAsking && Page == StartPage.Records);
-            HudRoot.Show(confirm, IsAsking);
+            ScreenRoot.Show(main, !IsAsking && Page == StartPage.Main);
+            ScreenRoot.Show(constraintPage, !IsAsking && Page == StartPage.Constraints);
+            ScreenRoot.Show(recordPage, !IsAsking && Page == StartPage.Records);
+            ScreenRoot.Show(confirm, IsAsking);
         }
 
         private void Discard()
         {
-            saver.DeleteSave();
+            slot.Delete();
             Ask(false);
             Launch();
         }
@@ -250,7 +265,7 @@ namespace TowerDefense.UI
         // 저장 파일은 메뉴를 보여줄 때만 읽는다
         private void RefreshContinue()
         {
-            saved = saver.ReadSave(out string problem);
+            saved = slot.Read(out string problem);
             ShowContinue(problem);
         }
 
@@ -263,7 +278,7 @@ namespace TowerDefense.UI
                     : "";
             continueInfo.text = text;
             continueInfo.EnableInClassList("warn", problem != null);
-            HudRoot.Show(continueInfo, text.Length > 0);
+            ScreenRoot.Show(continueInfo, text.Length > 0);
         }
 
         private void BuildMain()
@@ -299,7 +314,7 @@ namespace TowerDefense.UI
             constraintPage.Add(ScreenParts.Label("고른 제약만큼 어려워지고 난이도 점수가 오릅니다", "muted"));
             constraintList = ScreenParts.Group("constraint-list");
             constraintPage.Add(constraintList);
-            foreach (ConstraintDefinition constraint in setup.Campaign.Constraints)
+            foreach (ConstraintDefinition constraint in Campaign.Constraints)
             {
                 if (constraint == null) continue;
 

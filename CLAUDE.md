@@ -39,7 +39,7 @@
 | 증강 등급 | 일반·상위. 나올 때마다 획득 방식의 확률로 무작위, 후보는 모두 같은 등급. 대습격·제단 80:20, 보스 30:70 |
 | 다시 뽑기 | 한 판 2번. 같은 등급에서 지금 후보를 제외하며, 새 후보 3개를 못 채우면 사용 불가 |
 | 증강 획득 | 방식을 데이터로 넣고 빼며 시험. 지금은 정해진 대습격(1·3·5번째), 보스 처치, 정예를 전진 전에 처치, 제단 구매는 구현 후 꺼 둠 |
-| UI | UI Toolkit, 마법 공학, Noto Sans KR, 위 자원 막대, 5단계(① 배치 화면 구현 ② 설치물·일자리·미니맵·맵 위 표시 구현 ③ 전투 화면·알림 구현 ④ 연구·증강·결과 구현 ⑤ 시작 화면·ESC 메뉴·설정 구현). 시작 화면은 바탕 화면 가운데 메뉴(게임 시작·이어하기·기록·설정·종료)이며 게임 씬 위에 겹치고 나중에 타이틀로 분리, 시간은 시작부터. 제약은 클리어 기록이 있으면 게임 시작에서 고름. ESC 메뉴와 결과 화면은 바로 다시 시작·제약 바꿔 시작·시작 화면으로를 나눔(판을 버릴 때는 확인). 키는 겹치면 서로 바꿈. 기록은 지난 판의 그래프·제약·증강·연구. 설치물 창은 아래 가운데, 일자리 창은 왼쪽, 미니맵은 오른쪽 위. 맵 위 설치물 표시는 다친 것은 막대, 문제는 아이콘이고 가리키면 글자. 전투 모드는 위쪽 패널을 줄이고 아래 가운데에 스킬·체력·마나(전투 전용 화면이 늘 것을 염두에 둠). 알림은 대습격·일시정지·쓰러짐은 큰 글자, 나머지(기지·플레이어 피격, 설치물 파괴, 대습격 격퇴, 둥지, 정예)는 미니맵 아래 목록. 연구는 전체 화면(왼쪽 갈래 목록 + 트리), 증강은 클릭 또는 1·2·3·R, 결과는 통계·증강·연구와 자원·마을의 시간대별 그래프. 내용은 GDD 7장 '정식 UI' |
+| UI | UI Toolkit, 마법 공학, Noto Sans KR, 위 자원 막대, 5단계(① 배치 화면 구현 ② 설치물·일자리·미니맵·맵 위 표시 구현 ③ 전투 화면·알림 구현 ④ 연구·증강·결과 구현 ⑤ 시작 화면·ESC 메뉴·설정 구현). 시작 화면은 바탕 화면 가운데 메뉴(게임 시작·이어하기·기록·설정·종료)이며 게임 씬과 나눈 타이틀 씬(2026-11-30 분리), 시간은 게임을 시작할 때부터. 에디터에서 게임 씬을 바로 실행해도 시작 화면으로 간다. 제약은 클리어 기록이 있으면 게임 시작에서 고름. ESC 메뉴와 결과 화면은 바로 다시 시작·제약 바꿔 시작·시작 화면으로를 나눔(판을 버릴 때는 확인). 키는 겹치면 서로 바꿈. 기록은 지난 판의 그래프·제약·증강·연구. 설치물 창은 아래 가운데, 일자리 창은 왼쪽, 미니맵은 오른쪽 위. 맵 위 설치물 표시는 다친 것은 막대, 문제는 아이콘이고 가리키면 글자. 전투 모드는 위쪽 패널을 줄이고 아래 가운데에 스킬·체력·마나(전투 전용 화면이 늘 것을 염두에 둠). 알림은 대습격·일시정지·쓰러짐은 큰 글자, 나머지(기지·플레이어 피격, 설치물 파괴, 대습격 격퇴, 둥지, 정예)는 미니맵 아래 목록. 연구는 전체 화면(왼쪽 갈래 목록 + 트리), 증강은 클릭 또는 1·2·3·R, 결과는 통계·증강·연구와 자원·마을의 시간대별 그래프. 내용은 GDD 7장 '정식 UI' |
 | 이어하기 | 2단계(① 저장 틀과 마을 구현 ② 전투·저장 시점·이어하기 화면 구현). 저장 칸 하나, 시작 화면으로 나갈 때·종료할 때·판의 시간 2분마다 저장, 판이 끝나면 삭제. 저장한 순간을 그대로 복원(투사체·시전 중인 스킬 제외)하고 일시정지한 채 시작. 새 판을 시작하면 묻고 덮어씀. 강제 종료 뒤 되돌리기는 허용. 읽을 수 없는 저장은 통째로 거절. 내용은 GDD 7장 '이어하기' |
 | 장식 보상 | 예정. 일정 난이도 이상 클리어 시 장식 보상. 종류·조건은 데이터로 늘릴 수 있게 |
 | 미정 | 영구 성장, 증강의 최종 획득 방식 |
@@ -87,7 +87,7 @@
 
 | 폴더 | 내용 |
 |------|------|
-| `00. Scene` | 씬 |
+| `00. Scene` | 씬. 시작 화면의 `Title`(빌드의 첫 번째)과 게임의 `Prototype` |
 | `01. Scripts` | 코드. 기능별 하위 폴더 |
 | `02. Datas` | ScriptableObject 데이터. 종류별 하위 폴더 |
 | `03. Prefabs` | 프리팹. 종류별 하위 폴더 |
@@ -110,7 +110,7 @@
   - 예외로 UI Toolkit의 마우스 입력은 씬의 `UI Input`(EventSystem)이 같은 입력 설정의 `UI` 맵으로 받는다. 키보드 탐색 액션은 비워 둔다.
   - 키는 `Assets/05. Input/GameControls.inputactions`에서 정의한다 (`Global`, `Build`, `Combat` 맵).
   - 설정 화면에서 키를 바꿀 수 있도록 바인딩 저장·불러오기를 `GameInput`이 맡는다.
-- 그리드에 설치하는 것은 `StructureDefinition` / `Structure`를 상속하고 `BuildMenu`의 목록에 넣는다. 설치·선택·제거는 `PlacementController`와 `StructureBuilder`가 공통으로 처리하므로 종류마다 따로 만들지 않는다.
+- 그리드에 설치하는 것은 `StructureDefinition` / `Structure`를 상속하고 게임 구성 데이터의 설치 목록에 넣는다(`BuildMenu`가 읽는다). 설치·선택·제거는 `PlacementController`와 `StructureBuilder`가 공통으로 처리하므로 종류마다 따로 만들지 않는다.
   - 건물은 `BuildingDefinition` / `Building`을 사용한다. 레벨별 비용과 설명은 건물 데이터에 둔다.
     특수 기능이 있는 건물은 `special`을 켠다. 설치 분류는 `StructureDefinition.Category`가 정한다.
     분류를 더하면 `BuildCategory`, `BuildBar`·`PlacementController`의 분류 목록, 입력 설정의 `Category<이름>` 액션을 함께 추가한다.
@@ -133,11 +133,12 @@
 ## UI
 - 화면은 UI Toolkit으로 만든다. 색과 크기는 `07. UI/Theme/Theme.uss`에서만 정한다. `OnGUI`는 쓰지 않는다.
 - 플레이 화면은 `07. UI/Hud/Hud.uxml`과 `HudRoot`이다. 화면을 채우는 컴포넌트는 `HudRoot.Find`로 요소를 찾고, 숨길 때는 `HudRoot.Show`를 쓴다.
-- 플레이 화면을 덮는 화면(연구, 증강, 결과, 시작, 메뉴, 설정)은 화면별 폴더의 UXML을 `Hud.uxml`에 `Instance`로 넣는다. `hud` 바깥의 가지라서 `HudRoot.Find`로 찾고 각 화면의 컴포넌트가 보이고 숨긴다. 뿌리에는 `screen` 클래스를 붙이고, 적은 순서대로 위에 그려진다. 맵을 가리는 화면은 `HudRoot.IsVisible`과 시점 고정(`TopDownCameraController.Locked`)을 고려한다.
+- 시작 화면의 씬은 `07. UI/Start/Title.uxml`과 `ScreenRoot`다. 두 씬이 함께 쓰는 화면(설정, 기록의 `ReportView`)은 `ScreenRoot`로 요소를 찾고 게임 씬의 컴포넌트를 참조하지 않는다. 두 씬의 UXML에 모두 넣는다.
+- 플레이 화면을 덮는 화면(연구, 증강, 결과, 메뉴, 설정)은 화면별 폴더의 UXML을 `Hud.uxml`에 `Instance`로 넣는다. `hud` 바깥의 가지라서 `HudRoot.Find`로 찾고 각 화면의 컴포넌트가 보이고 숨긴다. 뿌리에는 `screen` 클래스를 붙이고, 적은 순서대로 위에 그려진다. 맵을 가리는 화면은 `HudRoot.IsVisible`과 시점 고정(`TopDownCameraController.Locked`)을 고려한다.
 - 게임이 멈춘 선택 화면의 키는 입력 설정의 `Choice` 맵에 둔다. 이 맵은 `GamePause`가 멈춘 동안에만 켜진다.
-- ESC(`Menu` 액션)는 `PauseMenu`만 받아 위에 열린 것부터 닫는다. ESC로 닫는 화면을 새로 만들면 그 순서와 `wasClosable`에 더한다.
+- ESC(`Menu` 액션)는 게임 씬에서는 `PauseMenu`만, 시작 화면의 씬에서는 `StartScreen`만 받아 위에 열린 것부터 닫는다. 게임 씬에서 ESC로 닫는 화면을 새로 만들면 `PauseMenu`의 순서와 `wasClosable`에 더한다.
 - 설정에서 바꿀 수 있는 조작은 `GameInput`의 `Rebindable`에 적는다. 액션을 더하면 여기에도 더하고, 고정할 것은 `Fixed`에 둔다. 화면에 키 이름을 적을 때는 문자열로 쓰지 않고 `GameInput.KeyText`를 쓴다.
-- 시작 화면 없이 바로 시작하는 것처럼 씬을 다시 불러온 뒤의 첫 화면은 `MatchController.Restart(SceneEntry)`로 정한다. 제약은 판이 시작할 때만 적용하므로 바꾸면 씬을 다시 불러온다.
+- 씬은 `SceneStart.Load(SceneEntry)`로만 바꾼다(게임 씬에서는 `MatchController.Restart`). 새 판과 이어하기는 게임 씬, 시작 화면과 제약 선택은 시작 화면의 씬이다. 게임 씬을 `SceneStart`를 거치지 않고 실행하면 `MatchController`가 시작 화면으로 보낸다. 제약은 게임 씬이 만들어질 때만 적용한다.
 - 끝난 판의 내용을 보여주는 화면은 `ReportView`에 `MatchReport`를 넘긴다. 결과에 항목을 더하면 `MatchReport`, `MatchRecorder`, `ReportView`를 함께 고친다. `MatchReport`의 필드 이름은 파일에 저장되므로 바꾸지 않는다.
 - 결과 화면의 수치는 `MatchRecorder`가 모은다. 시간대별로 보여줄 값은 `MatchSample`에 더하고 간격은 진행 데이터의 `recordSeconds`다. 선 그래프는 `LineChart`를 쓴다.
 - 버튼은 `focusable`을 끈다. 켜 두면 Space 같은 단축키가 버튼을 누른다.
@@ -156,6 +157,7 @@
 
 | 데이터 | 클래스 | 읽는 곳 |
 |--------|--------|---------|
+| 게임 구성 | `GameContentDefinition` | `GameSetup`(게임 씬), `StartScreen`(저장 확인). 맵, 진행, 설치 목록(분류 안의 순서가 숫자 키), 플레이어 능력치. 두 씬이 같은 에셋을 읽는다 |
 | 타워 | `TowerDefinition` | `Tower`, 배치. 공격 대상(지상·공중), 기본 추가 대상 수, 벽 위 설치 여부(`mountable`), 연쇄 공격의 튀는 수·거리·감소 포함 |
 | 건물 | `BuildingDefinition` | `Building`, 배치, 레벨업 |
 | 마력 | `StructureDefinition`, `BuildingDefinition`, `MapDefinition`(기지) | `PowerGrid`, `Tower`, `ProductionBuilding` |
@@ -229,9 +231,9 @@
   - 다중 공격, 감속, 관통, 폭발, 기지 회복처럼 이미 있는 특수 기능은 `Stat`의 수치라서 `StatEffect` 데이터만으로 연구·제약·증강에 붙인다.
   - 판을 시작할 때만 읽는 수치(`StartResources`, `BaseHealth`)는 증강과 연구로 바꿔도 적용되지 않는다.
 - 판과 판 사이에 남는 기록은 `RunRecord`를 통해서만 읽고 쓴다. 지난 판의 결과는 `persistentDataPath/records`의 파일이다.
-- 진행 중인 판의 저장은 `Saving` 폴더가 맡는다. 파일은 `SaveFile`, 내용은 `MatchSave`, 되살리는 순서는 `MatchSaver`에만 적는다.
+- 진행 중인 판의 저장은 `Saving` 폴더가 맡는다. 파일은 `SaveFile`, 내용은 `MatchSave`, 되살리는 순서는 `MatchSaver`에만 적는다. 저장 칸을 읽고 지우고 되살릴 수 있는지 확인하는 것은 두 씬이 함께 쓰는 `SaveSlot`이다.
   - 판 안에서 바뀌는 상태를 새로 만들면 `MatchSave`에 더하고, 그 상태를 가진 컴포넌트에 `Capture`·`Restore`를 만든다. 다시 계산할 수 있는 것(길, 마력, 일손, `RunModifiers`)은 저장하지 않는다. 설치물의 종류를 더하면 `Structure.Capture`·`Restore`를 재정의한다.
-  - 데이터는 에셋 이름으로 적고 `DataCatalog`로 찾는다. 이름을 적는 필드를 더하면 `MatchSaver.FindProblem`에서도 확인한다. 저장 중에 에셋 이름을 바꾸면 예전 저장을 읽을 수 없다.
+  - 데이터는 에셋 이름으로 적고 `DataCatalog`로 찾는다. 이름을 적는 필드를 더하면 `SaveSlot.FindProblem`에서도 확인한다. `DataCatalog`는 게임 구성 데이터에서 닿는 것만 찾는다. 저장 중에 에셋 이름을 바꾸면 예전 저장을 읽을 수 없다.
   - `MatchSave`의 필드 이름이나 뜻을 바꾸면 `CurrentFormat`을 올린다.
   - `Restore`는 비용·해금 같은 규칙을 다시 확인하지 않고, 획득이나 사망 알림을 보내지 않는다.
   - 씬이 만들어질 때 필요한 것(맵 번호, 제약)은 `SceneStart.Resume`을 먼저 따른다.

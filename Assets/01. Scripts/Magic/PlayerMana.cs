@@ -1,4 +1,5 @@
 using TowerDefense.Effects;
+using TowerDefense.Game;
 using TowerDefense.Player;
 using UnityEngine;
 
@@ -9,10 +10,11 @@ namespace TowerDefense.Magic
     /// </summary>
     public class PlayerMana : MonoBehaviour
     {
-        [SerializeField] private PlayerStatsDefinition stats;
+        [SerializeField] private GameSetup setup;
         [SerializeField] private RunModifiers modifiers;
 
-        public float Max => modifiers.Get(Stat.PlayerMaxMana, stats.MaxMana);
+        private PlayerStatsDefinition Stats => setup.Content.Player;
+        public float Max => modifiers.Get(Stat.PlayerMaxMana, Stats.MaxMana);
         public float Current { get; private set; }
 
         private void Awake()
@@ -22,7 +24,7 @@ namespace TowerDefense.Magic
 
         private void Update()
         {
-            float regen = modifiers.Get(Stat.PlayerManaRegen, stats.ManaRegenPerSecond);
+            float regen = modifiers.Get(Stat.PlayerManaRegen, Stats.ManaRegenPerSecond);
             Current = Mathf.Min(Current + regen * Time.deltaTime, Max);
         }
 

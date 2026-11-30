@@ -714,7 +714,6 @@ GameObject:
   - component: {fileID: 265141040}
   - component: {fileID: 265141039}
   - component: {fileID: 265141041}
-  - component: {fileID: 265141042}
   - component: {fileID: 265141045}
   - component: {fileID: 265141043}
   - component: {fileID: 265141044}
@@ -861,8 +860,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18ec34dd57d68ba4eb50f54b536b76e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Game.StageController
-  map: {fileID: 11400000, guid: 3d23add24b5281e44ba6cb695d0a891a, type: 2}
-  campaign: {fileID: 11400000, guid: a1209be278af5014888300f0a8dc6361, type: 2}
+  content: {fileID: 11400000, guid: d87dc12a3907c3a4296e7e7ecc11d379, type: 2}
 --- !u!114 &265141011
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1357,25 +1355,6 @@ MonoBehaviour:
   constraints: {fileID: 265141016}
   augments: {fileID: 265141017}
   research: {fileID: 265141009}
---- !u!114 &265141042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 265141002}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4b50c37f9e0769e41a05cb43f1b294e0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.StartScreen
-  hud: {fileID: 867831350}
-  setup: {fileID: 265141010}
-  constraints: {fileID: 265141016}
-  pause: {fileID: 265141018}
-  match: {fileID: 265141004}
-  settings: {fileID: 265141043}
-  saver: {fileID: 265141046}
 --- !u!114 &265141043
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1388,7 +1367,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 044b96417c9fdb441a00596c7b231b85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.SettingsPanel
-  hud: {fileID: 867831350}
+  screens: {fileID: 867831350}
   input: {fileID: 265141008}
 --- !u!114 &265141044
 MonoBehaviour:
@@ -1421,7 +1400,6 @@ MonoBehaviour:
   match: {fileID: 265141004}
   setup: {fileID: 265141010}
   modeController: {fileID: 265141003}
-  startScreen: {fileID: 265141042}
   settings: {fileID: 265141043}
   research: {fileID: 265141013}
   jobs: {fileID: 265141028}
@@ -1448,7 +1426,6 @@ MonoBehaviour:
   spawner: {fileID: 640471811}
   research: {fileID: 265141009}
   augments: {fileID: 265141017}
-  menu: {fileID: 288478769}
   builder: {fileID: 288478770}
   wallet: {fileID: 265141011}
   rewards: {fileID: 265141012}
@@ -1578,24 +1555,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58be4200fa5d7704aa66c7a6bbc6bfe8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Placement.TowerSelection
-  entries:
-  - {fileID: 11400000, guid: bbbf8aa8fc74d484ba144d293a6d756e, type: 2}
-  - {fileID: 11400000, guid: 7f7360d1b5856e746bcb8d216987febc, type: 2}
-  - {fileID: 11400000, guid: 71138426a1c974749b80aa11b96841fc, type: 2}
-  - {fileID: 11400000, guid: 3ce06eee4fd18a64aa9e79927de44eac, type: 2}
-  - {fileID: 11400000, guid: 3865dea8a0ddbbd44a2a60c3396b867a, type: 2}
-  - {fileID: 11400000, guid: d910c5ee9641787448e697a5a5994627, type: 2}
-  - {fileID: 11400000, guid: 7361d0d2cbabda745a720505cd41f86d, type: 2}
-  - {fileID: 11400000, guid: bb4f4e52b5a04da42aadc71b6f891b12, type: 2}
-  - {fileID: 11400000, guid: ff12f19050953e74a829c8497e15ca79, type: 2}
-  - {fileID: 11400000, guid: 34f2a5cc5cc4d6e4380025adf92c1451, type: 2}
-  - {fileID: 11400000, guid: b92f2da9aafb75d48b467c1e11ad0946, type: 2}
-  - {fileID: 11400000, guid: fa524feca2fd8da44b4549a82a66c117, type: 2}
-  - {fileID: 11400000, guid: 6df12d3a47ae7984da297a9ec5dcc512, type: 2}
-  - {fileID: 11400000, guid: 03a4641d2b57e9d4fbd2c1234079b18e, type: 2}
-  - {fileID: 11400000, guid: e966a60a4d3f01b45b042b8d90daf0ac, type: 2}
-  - {fileID: 11400000, guid: 1e13f0d45ecf35d43879ccee21bef3d5, type: 2}
-  - {fileID: 11400000, guid: 6abb6c37c13e8ce44914c392c780214e, type: 2}
+  setup: {fileID: 265141010}
 --- !u!114 &288478770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2330,7 +2290,6 @@ MonoBehaviour:
   modeController: {fileID: 265141003}
   match: {fileID: 265141004}
   researchPanel: {fileID: 265141013}
-  startScreen: {fileID: 265141042}
 --- !u!114 &867831351
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2754,7 +2713,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a234336bf640648418a64c4253209ee5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Player.PlayerMana
-  stats: {fileID: 11400000, guid: 3aaef1ed9f7193a4a9a2224cc67052f7, type: 2}
+  setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
 --- !u!114 &1216316831
 MonoBehaviour:
@@ -2771,7 +2730,7 @@ MonoBehaviour:
   input: {fileID: 265141008}
   modeController: {fileID: 265141003}
   head: {fileID: 583177919}
-  stats: {fileID: 11400000, guid: 3aaef1ed9f7193a4a9a2224cc67052f7, type: 2}
+  setup: {fileID: 265141010}
   modifiers: {fileID: 265141014}
   terrain: {fileID: 1139177282}
   lookSensitivity: 0.1
@@ -2829,7 +2788,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e711aaafad7e9684099c2412dd27557d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Player.PlayerLife
-  stats: {fileID: 11400000, guid: 3aaef1ed9f7193a4a9a2224cc67052f7, type: 2}
+  setup: {fileID: 265141010}
   modeController: {fileID: 265141003}
   navigation: {fileID: 868717938}
   starter: {fileID: 265141030}
@@ -2849,7 +2808,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Magic.PlayerSkills
   input: {fileID: 265141008}
   modeController: {fileID: 265141003}
-  stats: {fileID: 11400000, guid: 3aaef1ed9f7193a4a9a2224cc67052f7, type: 2}
+  setup: {fileID: 265141010}
   research: {fileID: 265141009}
   head: {fileID: 583177919}
   grid: {fileID: 3070564}

@@ -17,7 +17,7 @@ namespace TowerDefense.Player
     [RequireComponent(typeof(Health), typeof(CharacterController))]
     public class PlayerLife : MonoBehaviour, IEnemyTarget
     {
-        [SerializeField] private PlayerStatsDefinition stats;
+        [SerializeField] private GameSetup setup;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private EnemyNavigation navigation;
         [SerializeField] private BaseStarter starter;
@@ -25,6 +25,7 @@ namespace TowerDefense.Player
         [Tooltip("쓰러진 동안 감추는 몸의 모형")]
         [SerializeField] private GameObject body;
 
+        private PlayerStatsDefinition Stats => setup.Content.Player;
         private Health health;
         private CharacterController controller;
         private FirstPersonController movement;
@@ -33,7 +34,7 @@ namespace TowerDefense.Player
         public Health Health => health != null ? health : health = GetComponent<Health>();
         public bool IsDead { get; private set; }
         /// <summary>몸이 안개를 걷는 시야의 반지름(칸).</summary>
-        public int SightRadius => stats.SightRadius;
+        public int SightRadius => Stats.SightRadius;
         /// <summary>쓰러진 횟수.</summary>
         public int Deaths { get; private set; }
         /// <summary>되살아나기까지 남은 시간(초). 살아 있으면 0.</summary>
@@ -54,7 +55,7 @@ namespace TowerDefense.Player
         {
             controller = GetComponent<CharacterController>();
             movement = GetComponent<FirstPersonController>();
-            Health.Initialize(stats.MaxHealth);
+            Health.Initialize(Stats.MaxHealth);
         }
 
         private void OnEnable()
@@ -85,8 +86,8 @@ namespace TowerDefense.Player
 
             if (sinceHit < float.MaxValue) sinceHit += deltaTime;
             // 회복이 시작되는 순간까지의 시간은 빼고 회복해, 프레임 속도에 따라 달라지지 않게 한다
-            float healing = Mathf.Min(deltaTime, sinceHit - stats.HealDelay);
-            if (healing > 0f) Health.Heal(stats.HealPerSecond * healing);
+            float healing = Mathf.Min(deltaTime, sinceHit - Stats.HealDelay);
+            if (healing > 0f) Health.Heal(Stats.HealPerSecond * healing);
         }
 
         /// <summary>몸의 위치와 체력, 사망의 상태를 적는다.</summary>
@@ -124,7 +125,7 @@ namespace TowerDefense.Player
         private void OnDied(Health dead)
         {
             IsDead = true;
-            RespawnRemaining = Mathf.Min(stats.RespawnSeconds + stats.RespawnIncrease * Deaths, stats.MaxRespawnSeconds);
+            RespawnRemaining = Mathf.Min(Stats.RespawnSeconds + Stats.RespawnIncrease * Deaths, Stats.MaxRespawnSeconds);
             Deaths++;
             modeController.CombatLocked = true;
             modeController.SetMode(GameMode.Build);
@@ -136,7 +137,7 @@ namespace TowerDefense.Player
         {
             IsDead = false;
             sinceHit = float.MaxValue;
-            Health.Initialize(stats.MaxHealth);
+            Health.Initialize(Stats.MaxHealth);
             mana.Refill();
             starter.MovePlayerToBase();
             Show(true);

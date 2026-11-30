@@ -10,6 +10,7 @@ namespace TowerDefense.Controls
     /// <summary>
     /// 게임의 모든 입력이 지나는 곳. 다른 컴포넌트는 키를 직접 읽지 않고 여기의 액션을 사용한다.
     /// 키 설정은 GameControls.inputactions에 있고, 게임 모드에 따라 배치·전투 액션을 켜고 끈다.
+    /// 게임 모드가 없는 씬(시작 화면)에서는 공통 액션만 켠다.
     /// 선택 화면이 게임을 멈춘 동안에는 선택 액션(Choice 맵)만 켠다.
     /// 설정 화면에서 바꾼 키는 SaveBindings로 저장되며 다음 실행 때 다시 적용된다. 바꿀 수 있는 조작은 Keys이고,
     /// 같은 모드에서 이미 쓰는 키를 고르면 서로 바꾼다.
@@ -385,17 +386,17 @@ namespace TowerDefense.Controls
         private void OnEnable()
         {
             globalMap.Enable();
-            modeController.ModeChanged += ApplyMode;
+            if (modeController != null) modeController.ModeChanged += ApplyMode;
         }
 
         private void Start()
         {
-            ApplyMode(modeController.CurrentMode);
+            if (modeController != null) ApplyMode(modeController.CurrentMode);
         }
 
         private void OnDisable()
         {
-            modeController.ModeChanged -= ApplyMode;
+            if (modeController != null) modeController.ModeChanged -= ApplyMode;
             CancelRebind();
             globalMap.Disable();
             buildMap.Disable();

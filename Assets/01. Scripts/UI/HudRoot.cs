@@ -6,46 +6,25 @@ using UnityEngine.UIElements;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// UI Toolkit으로 만든 플레이 화면의 뿌리. 화면 요소를 찾아 주고, 포인터가 화면 위에 있는지 알려준다.
+    /// UI Toolkit으로 만든 플레이 화면의 뿌리. 포인터가 화면 위에 있는지 알려준다.
     /// 클릭은 UI Toolkit이 직접 받으며, 그 위의 클릭이 맵에 전달되지 않게 PlacementController가 여기에 묻는다.
-    /// 시작 화면·연구 화면처럼 화면 전체를 덮는 것이 열리거나 판이 끝나면 숨긴다. 덮는 화면들은 같은 뿌리의 다른
+    /// 연구 화면처럼 화면 전체를 덮는 것이 열리거나 판이 끝나면 숨긴다. 덮는 화면들은 같은 뿌리의 다른
     /// 가지이며 각자의 컴포넌트가 보이고 숨긴다.
     /// 전투 모드에서는 화면에 hud--combat을 붙여, 위쪽의 패널이 줄어든 모양이 되게 한다(테마에서 정한다).
     /// </summary>
-    [RequireComponent(typeof(UIDocument))]
-    public class HudRoot : MonoBehaviour
+    public class HudRoot : ScreenRoot
     {
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private MatchController match;
         [SerializeField] private ResearchPanel researchPanel;
-        [SerializeField] private StartScreen startScreen;
 
-        private UIDocument document;
-
-        private VisualElement Root => (document != null ? document : document = GetComponent<UIDocument>())
-            .rootVisualElement;
-
-        public bool IsVisible => !researchPanel.IsOpen && !startScreen.IsOpen
-                                 && match.Result == MatchResult.InProgress;
+        public bool IsVisible => !researchPanel.IsOpen && match.Result == MatchResult.InProgress;
 
         /// <summary>
         /// 배치 모드의 버튼이 지금 작동하는지 여부. 선택 화면이 게임을 멈췄거나 판이 끝났으면 작동하지 않는다.
         /// </summary>
         public bool CanControl => modeController.CurrentMode == GameMode.Build && IsVisible && !input.IsMenuOnly;
-
-        /// <summary>이름으로 화면 요소를 찾는다. 없으면 오류를 남긴다.</summary>
-        public T Find<T>(string elementName) where T : VisualElement
-        {
-            T element = Root.Q<T>(elementName);
-            if (element == null) Debug.LogError($"화면에 '{elementName}' 요소가 없습니다.", this);
-            return element;
-        }
-
-        public VisualElement Find(string elementName)
-        {
-            return Find<VisualElement>(elementName);
-        }
 
         /// <summary>화면 좌표(왼쪽 아래 기준)가 패널이나 버튼 위인지 확인한다. 그 클릭은 맵이 받지 않는다.</summary>
         public bool IsPointerOver(Vector2 screenPoint)
@@ -84,12 +63,6 @@ namespace TowerDefense.UI
             VisualElement screen = Find("hud");
             Show(screen, IsVisible);
             screen.EnableInClassList("hud--combat", modeController.CurrentMode == GameMode.Combat);
-        }
-
-        /// <summary>요소를 보이거나 숨긴다.</summary>
-        public static void Show(VisualElement element, bool shown)
-        {
-            element?.EnableInClassList("hidden", !shown);
         }
     }
 }

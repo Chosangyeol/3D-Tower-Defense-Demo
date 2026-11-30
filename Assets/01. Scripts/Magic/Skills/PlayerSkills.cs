@@ -25,7 +25,7 @@ namespace TowerDefense.Magic
 
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
-        [SerializeField] private PlayerStatsDefinition stats;
+        [SerializeField] private GameSetup setup;
         [SerializeField] private ResearchState research;
         [SerializeField] private Transform head;
         [SerializeField] private BuildGrid grid;
@@ -45,7 +45,8 @@ namespace TowerDefense.Magic
         private float noticeUntil;
 
         /// <summary>플레이어의 스킬 목록. 잠긴 것도 들어 있다.</summary>
-        public IReadOnlyList<SkillDefinition> Skills => stats.Skills;
+        private PlayerStatsDefinition Stats => setup.Content.Player;
+        public IReadOnlyList<SkillDefinition> Skills => Stats.Skills;
         /// <summary>시전 중인 스킬. 없으면 null.</summary>
         public SkillDefinition Casting { get; private set; }
         /// <summary>시전의 진행도 (0~1).</summary>

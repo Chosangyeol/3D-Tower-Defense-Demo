@@ -18,7 +18,7 @@ namespace TowerDefense.Player
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private Transform head;
-        [SerializeField] private PlayerStatsDefinition stats;
+        [SerializeField] private GameSetup setup;
         [SerializeField] private RunModifiers modifiers;
         [Tooltip("느린 지형에서는 이동 속도가 줄어든다")]
         [SerializeField] private TerrainMap terrain;
@@ -28,6 +28,7 @@ namespace TowerDefense.Player
         [SerializeField] private float lookSensitivity = 0.1f;
         [SerializeField] private float maxPitch = 85f;
 
+        private PlayerStatsDefinition Stats => setup.Content.Player;
         private CharacterController controller;
         private float pitch;
         private float verticalVelocity;
@@ -73,7 +74,7 @@ namespace TowerDefense.Player
         private void Move(bool active)
         {
             Vector2 direction = active ? Vector2.ClampMagnitude(input.Move.ReadValue<Vector2>(), 1f) : Vector2.zero;
-            float baseSpeed = input.Sprint.IsPressed() ? stats.SprintSpeed : stats.WalkSpeed;
+            float baseSpeed = input.Sprint.IsPressed() ? Stats.SprintSpeed : Stats.WalkSpeed;
             float speed = modifiers.Get(Stat.PlayerMoveSpeed, baseSpeed) * terrain.GetSpeedAt(transform.position);
             Vector3 velocity = transform.rotation * new Vector3(direction.x, 0f, direction.y) * speed;
 
@@ -83,11 +84,11 @@ namespace TowerDefense.Player
                 verticalVelocity = -2f;
                 if (active && input.Jump.WasPressedThisFrame())
                 {
-                    verticalVelocity = Mathf.Sqrt(Mathf.Max(-2f * stats.Gravity * stats.JumpHeight, 0f));
+                    verticalVelocity = Mathf.Sqrt(Mathf.Max(-2f * Stats.Gravity * Stats.JumpHeight, 0f));
                 }
             }
 
-            verticalVelocity += stats.Gravity * Time.deltaTime;
+            verticalVelocity += Stats.Gravity * Time.deltaTime;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
         }

@@ -4,7 +4,6 @@ using TowerDefense.Controls;
 using TowerDefense.Spawning;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
 namespace TowerDefense.Game
@@ -34,6 +33,13 @@ namespace TowerDefense.Game
         /// <summary>승패가 정해지고 기록을 남긴 뒤에 호출된다.</summary>
         public event Action<MatchResult> Ended;
 
+        private void Awake()
+        {
+            // 시작 화면을 거치지 않고 게임 씬을 바로 실행하면 시작 화면으로 간다
+            SceneEntry entry = SceneStart.Take();
+            if (entry != SceneEntry.Play && entry != SceneEntry.Continue) SceneStart.Load(SceneEntry.Title);
+        }
+
         private void OnEnable()
         {
             baseHealth.Died += OnBaseDestroyed;
@@ -54,13 +60,11 @@ namespace TowerDefense.Game
             Time.timeScale = 1f;
         }
 
-        /// <summary>현재 씬을 처음부터 다시 불러온다.</summary>
-        /// <param name="entry">불러온 뒤에 처음 보여줄 것</param>
+        /// <summary>지금 판을 버리고 씬을 처음부터 불러온다.</summary>
+        /// <param name="entry">불러온 뒤에 처음 보여줄 것. 새 판이 아니면 시작 화면의 씬으로 간다</param>
         public void Restart(SceneEntry entry = SceneEntry.Play)
         {
-            SceneStart.Next = entry;
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().path);
+            SceneStart.Load(entry);
         }
 
         private void OnBaseDestroyed(Health health)

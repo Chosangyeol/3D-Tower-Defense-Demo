@@ -9,8 +9,8 @@ using UnityEngine;
 namespace TowerDefense.Saving
 {
     /// <summary>
-    /// 저장한 이름으로 데이터 에셋을 찾는다. 씬이 쓰는 데이터(맵, 진행, 설치 목록, 스킬)에서 시작해 직렬화 필드를
-    /// 따라가며 닿는 GameData를 모두 모은다. 데이터가 늘어도 여기는 고치지 않는다.
+    /// 저장한 이름으로 데이터 에셋을 찾는다. 게임 구성 데이터에서 시작해 직렬화 필드를 따라가며 닿는 GameData를
+    /// 모두 모은다. 데이터가 늘어도 여기는 고치지 않는다.
     /// </summary>
     public class DataCatalog
     {

@@ -10,8 +10,8 @@ using UnityEngine.UIElements;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 메뉴 키(ESC)를 맡는 곳과, 게임 중의 메뉴. 메뉴 키는 위에 열린 것부터 닫는다: 설정, 확인 창, 메뉴,
-    /// 시작 화면의 면. 게임 중에 닫을 것(설치 모드·선택·펼친 분류·연구·일자리)이 없으면 메뉴를 열고 게임을 멈춘다.
+    /// 게임 씬의 메뉴 키(ESC)를 맡는 곳과, 게임 중의 메뉴. 메뉴 키는 위에 열린 것부터 닫는다: 설정, 확인 창, 메뉴.
+    /// 닫을 것(설치 모드·선택·펼친 분류·연구·일자리)이 없으면 메뉴를 열고 게임을 멈춘다.
     /// 증강을 고르는 동안과 판이 끝난 뒤에는 열지 않는다. 시작 화면으로 갈 때는 판을 저장하고, 진행 중인 판을
     /// 버리는 것(다시 시작)은 한 번 더 묻고 저장도 지운다.
     /// </summary>
@@ -23,7 +23,6 @@ namespace TowerDefense.UI
         [SerializeField] private MatchController match;
         [SerializeField] private GameSetup setup;
         [SerializeField] private GameModeController modeController;
-        [SerializeField] private StartScreen startScreen;
         [SerializeField] private SettingsPanel settings;
         [SerializeField] private ResearchPanel research;
         [SerializeField] private JobPanel jobs;
@@ -53,7 +52,7 @@ namespace TowerDefense.UI
         /// <summary>게임을 멈추고 메뉴를 연다. 판이 끝났거나 다른 것이 게임을 멈췄으면 열지 않는다.</summary>
         public bool Open()
         {
-            if (IsOpen || startScreen.IsOpen || pause.IsPaused || match.Result != MatchResult.InProgress) return false;
+            if (IsOpen || pause.IsPaused || match.Result != MatchResult.InProgress) return false;
 
             IsOpen = true;
             confirmed = null;
@@ -132,7 +131,6 @@ namespace TowerDefense.UI
             if (settings.IsOpen) settings.Close();
             else if (IsAsking) Answer(false);
             else if (IsOpen) Close();
-            else if (startScreen.IsOpen) startScreen.Back();
             else if (!wasClosable) Open();
         }
 
