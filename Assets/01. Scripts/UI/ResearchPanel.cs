@@ -23,7 +23,7 @@ namespace TowerDefense.UI
         private const float TabWidth = 130f;
         private const float BranchHeight = 28f;
         private const float ColumnWidth = 250f;
-        private const float NodeHeight = 84f;
+        private const float NodeHeight = 96f;
         private const float NodeGap = 6f;
         private const float StepGap = 22f;
         private const float ButtonWidth = 108f;
@@ -388,7 +388,7 @@ namespace TowerDefense.UI
             if (!string.IsNullOrWhiteSpace(upgrade.ChoiceGroup)) name += " · 택 1";
             GUI.Label(new Rect(rect.x + 6f, rect.y + 4f, rect.width - ButtonWidth - 14f, 22f), name, heading);
             GUI.Label(new Rect(rect.x + 6f, rect.y + 28f, rect.width - 12f, 34f), upgrade.Description, small);
-            GUI.Label(new Rect(rect.x + 6f, rect.y + 63f, rect.width - 12f, 20f), DescribeCost(upgrade), small);
+            GUI.Label(new Rect(rect.x + 6f, rect.y + 63f, rect.width - 12f, 30f), DescribeCost(upgrade), small);
             GUI.color = previous;
 
             bool enabled = GUI.enabled;

@@ -40,9 +40,13 @@ MonoBehaviour:
     powerRange: 0
   - cost:
     - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
-      amount: 80
+      amount: 40
     - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
-      amount: 50
+      amount: 25
+    - resource: {fileID: 11400000, guid: e37e57a3efbdf4a4aa93fe7ca1d9e47b, type: 2}
+      amount: 20
+    - resource: {fileID: 11400000, guid: b5b72d466d9f9884b8f45bcd76473e1e, type: 2}
+      amount: 12
     description: 
     maxHealth: 0
     powerUse: 4
@@ -58,6 +62,7 @@ MonoBehaviour:
   harvestRadius: 3
   harvestLimit: 4
   product: {fileID: 0}
+  ingredients: []
   interval: 10
   amountPerLevel:
   - 1

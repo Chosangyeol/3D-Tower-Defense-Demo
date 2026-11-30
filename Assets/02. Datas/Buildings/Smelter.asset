@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 078c659c1d4a6e0479ec2d7ba1b5502d, type: 3}
+  m_Name: Smelter
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Buildings.ProductionBuildingDefinition
+  displayName: "\uC81C\uB828\uC18C"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 60
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 50
+  maxCount: 0
+  maxHealth: 80
+  barrier: 0
+  dragPlace: 0
+  powerUse: 3
+  workers: 2
+  prefab: {fileID: 3592482465433727361, guid: 9bea74468c662eb419e71ed9386c48f8, type: 3}
+  special: 0
+  description: 
+  levelUps: []
+  attachments: []
+  towerMountHeight: 0
+  housing: 0
+  powerSupply: 0
+  powerRange: 0
+  buildOn: {fileID: 0}
+  harvest: {fileID: 0}
+  harvestRadius: 3
+  harvestLimit: 6
+  product: {fileID: 11400000, guid: b5b72d466d9f9884b8f45bcd76473e1e, type: 2}
+  ingredients:
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 4
+  interval: 10
+  amountPerLevel:
+  - 2

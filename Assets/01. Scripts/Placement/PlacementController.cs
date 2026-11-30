@@ -35,7 +35,7 @@ namespace TowerDefense.Placement
         [SerializeField] private Minimap minimap;
 
         private static readonly BuildCategory[] Categories =
-            { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Special };
+            { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Production, BuildCategory.Special };
 
         // 끌어서 설치하는 중의 상태
         private StructureDefinition dragging;

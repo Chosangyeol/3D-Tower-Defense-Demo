@@ -17,6 +17,7 @@ namespace TowerDefense.Economy
 
         private readonly Dictionary<ResourceDefinition, int> amounts = new Dictionary<ResourceDefinition, int>();
         private readonly List<ResourceDefinition> kinds = new List<ResourceDefinition>();
+        private readonly Dictionary<ResourceDefinition, int> reserves = new Dictionary<ResourceDefinition, int>();
 
         /// <summary>보유량이 바뀔 때 호출된다.</summary>
         public event Action Changed;
@@ -29,6 +30,10 @@ namespace TowerDefense.Economy
             foreach (ResourceAmount start in modifiers.Scale(setup.Map.StartResources, Stat.StartResources))
             {
                 Add(start.resource, start.amount);
+            }
+            foreach (ResourceAmount reserve in setup.Map.ProcessingReserves)
+            {
+                SetReserve(reserve.resource, reserve.amount);
             }
         }
 
@@ -61,6 +66,29 @@ namespace TowerDefense.Economy
                 if (GetAmount(total.Key) < total.Value) return false;
             }
             return true;
+        }
+
+        /// <summary>가공에 쓰지 않고 창고에 남겨 두는 양. 정하지 않은 자원은 0.</summary>
+        public int GetReserve(ResourceDefinition resource)
+        {
+            return resource != null && reserves.TryGetValue(resource, out int amount) ? amount : 0;
+        }
+
+        public void SetReserve(ResourceDefinition resource, int amount)
+        {
+            if (resource == null) return;
+
+            reserves[resource] = Mathf.Max(amount, 0);
+        }
+
+        /// <summary>모든 자원이 쓰고 나서도 남길 양 이상일 때만 소모한다. 가공 시설이 쓴다.</summary>
+        public bool TrySpendAboveReserve(IReadOnlyList<ResourceAmount> cost)
+        {
+            foreach (KeyValuePair<ResourceDefinition, int> total in Sum(cost))
+            {
+                if (GetAmount(total.Key) - total.Value < GetReserve(total.Key)) return false;
+            }
+            return TrySpend(cost);
         }
 
         /// <summary>모든 자원이 충분할 때만 소모한다.</summary>

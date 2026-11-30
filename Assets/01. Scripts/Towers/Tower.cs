@@ -54,6 +54,10 @@ namespace TowerDefense.Towers
             if (stats.Damage > 0f) text += $" · 공격력 {stats.Damage:0.##}";
             if (stats.ExtraTargets > 0) text += $" · 추가 대상 {stats.ExtraTargets}";
             if (stats.SplashRadius > 0f) text += $" · 폭발 반경 {stats.SplashRadius:0.##}";
+            if (stats.ChainJumps > 0)
+            {
+                text += $" · 연쇄 {stats.ChainJumps}번 (거리 {stats.ChainRange:0.##}, 매번 −{stats.ChainFalloff * 100f:0.#}%)";
+            }
             if (stats.SlowRatio > 0f && stats.SlowSeconds > 0f)
             {
                 text += $" · 감속 {stats.SlowRatio * 100f:0.#}% {stats.SlowSeconds:0.##}초";

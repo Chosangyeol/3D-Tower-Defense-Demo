@@ -30,6 +30,9 @@ namespace TowerDefense.Towers
         [Tooltip("효과 없이도 한 번에 함께 공격하는 추가 대상 수")]
         [SerializeField, Min(0)] private int extraTargets;
 
+        [Tooltip("벽처럼 받쳐 주는 설치물 위에 올릴 수 있는지 여부")]
+        [SerializeField] private bool mountable = true;
+
         [Header("특수 (쓰지 않으면 0)")]
         [Tooltip("착탄한 곳에서 피해가 닿는 반경")]
         [SerializeField, Min(0f)] private float splashRadius;
@@ -37,11 +40,20 @@ namespace TowerDefense.Towers
         [SerializeField, Range(0f, 0.9f)] private float slowRatio;
         [Tooltip("감속이 이어지는 시간(초)")]
         [SerializeField, Min(0f)] private float slowSeconds;
+        [Tooltip("연쇄 공격이 맞은 적에서 다음 적으로 튀는 횟수")]
+        [SerializeField, Min(0)] private int chainJumps;
+        [Tooltip("튈 때 다음 적을 찾는 거리")]
+        [SerializeField, Min(0f)] private float chainRange;
+        [Tooltip("튈 때마다 피해가 줄어드는 비율. 0.15는 15%")]
+        [SerializeField, Range(0f, 1f)] private float chainFalloff;
 
         public override BuildCategory Category => BuildCategory.Tower;
         public override Structure Prefab => prefab;
-        public override bool Mountable => true;
-        public override string PlacementHint => "벽 위에도 설치";
+        public override bool Mountable => mountable;
+        public override string PlacementHint => mountable ? "벽 위에도 설치" : "";
+        public int ChainJumps => chainJumps;
+        public float ChainRange => chainRange;
+        public float ChainFalloff => chainFalloff;
         public float Range => range;
         public TowerAttack Attack => attack;
         public float Damage => damage;

@@ -99,6 +99,12 @@ namespace TowerDefense.Game
         [Tooltip("부족 상태에서 식량을 만들지 않는 시설의 속도")]
         [SerializeField, Range(0f, 1f)] private float hungrySpeed = 0.5f;
 
+        [Header("가공")]
+        [Tooltip("가공 시설이 쓰지 않고 창고에 남기는 양의 처음 값. 여기 적은 자원만 일자리 창에서 바꿀 수 있다")]
+        [SerializeField] private ResourceAmount[] processingReserves = new ResourceAmount[0];
+        [Tooltip("일자리 창에서 남길 양을 한 번에 바꾸는 크기")]
+        [SerializeField, Min(1)] private int reserveStep = 50;
+
         [Header("자원")]
         [Tooltip("시작할 때 지급. 여기 적은 순서대로 화면에 표시한다 (0개도 표시)")]
         [SerializeField] private ResourceAmount[] startResources = new ResourceAmount[0];
@@ -161,6 +167,8 @@ namespace TowerDefense.Game
         public int FoodToRecover => foodToRecover;
         public float HungrySpeed => hungrySpeed;
         public IReadOnlyList<ResourceAmount> StartResources => startResources;
+        public IReadOnlyList<ResourceAmount> ProcessingReserves => processingReserves;
+        public int ReserveStep => reserveStep;
         public float RefundRate => refundRate;
         public float FullRefundSeconds => fullRefundSeconds;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;

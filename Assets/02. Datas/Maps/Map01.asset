@@ -23,6 +23,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
   - {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
   - {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+  - {fileID: 11400000, guid: e37e57a3efbdf4a4aa93fe7ca1d9e47b, type: 2}
+  - {fileID: 11400000, guid: b5b72d466d9f9884b8f45bcd76473e1e, type: 2}
   - {fileID: 11400000, guid: 5ab033ae4dbaa964ea3767365abd5a59, type: 2}
   baseHousing: 6
   startResidents: 6
@@ -31,11 +33,21 @@ MonoBehaviour:
   foodPerResident: 1
   foodToRecover: 10
   hungrySpeed: 0.5
+  processingReserves:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 100
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 100
+  reserveStep: 50
   startResources:
   - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
     amount: 150
   - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
     amount: 80
+  - resource: {fileID: 11400000, guid: e37e57a3efbdf4a4aa93fe7ca1d9e47b, type: 2}
+    amount: 0
+  - resource: {fileID: 11400000, guid: b5b72d466d9f9884b8f45bcd76473e1e, type: 2}
+    amount: 0
   - resource: {fileID: 11400000, guid: 5ab033ae4dbaa964ea3767365abd5a59, type: 2}
     amount: 0
   - resource: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
@@ -74,6 +86,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f4a0f0b11f98fa645b77e3a85c07f842, type: 2}
   - {fileID: 11400000, guid: 69dd4879c89f5134198946182f9831ac, type: 2}
   - {fileID: 11400000, guid: 2e48a8d2fefabe44da64844d43ee4b82, type: 2}
+  - {fileID: 11400000, guid: f180ab0284bcfe1478fe3849b15bc6f3, type: 2}
   - {fileID: 11400000, guid: 22e58a3decda35d4aa261294fdfb2549, type: 2}
   - {fileID: 11400000, guid: d7e12c492d6182649bfc42c38672b4b3, type: 2}
   - {fileID: 11400000, guid: dcbb2b8d6e73c57458154e35b21f5070, type: 2}

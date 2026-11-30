@@ -30,8 +30,8 @@ namespace TowerDefense.UI
         private const float EmptyWidth = 260f;
 
         private static readonly BuildCategory[] Categories =
-            { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Special };
-        private static readonly string[] CategoryKeys = { "Z", "X", "V" };
+            { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Production, BuildCategory.Special };
+        private static readonly string[] CategoryKeys = { "Z", "X", "C", "V" };
 
         [SerializeField] private GameModeController modeController;
         [SerializeField] private BuildMenu menu;

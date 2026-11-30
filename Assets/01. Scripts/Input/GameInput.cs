@@ -25,7 +25,7 @@ namespace TowerDefense.Controls
         private InputActionMap buildMap;
         private InputActionMap combatMap;
         private readonly InputAction[] slots = new InputAction[SlotCount];
-        private readonly InputAction[] categories = new InputAction[3];
+        private readonly InputAction[] categories = new InputAction[System.Enum.GetValues(typeof(BuildCategory)).Length];
         private readonly Dictionary<SkillKey, InputAction> skills = new Dictionary<SkillKey, InputAction>();
 
         /// <summary>선택 화면처럼 포인터와 클릭만 받는 상태인지 여부.</summary>

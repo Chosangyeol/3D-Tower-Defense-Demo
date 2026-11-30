@@ -20,6 +20,8 @@ MonoBehaviour:
   maxHealth: 200
   barrier: 1
   dragPlace: 1
+  powerUse: 0
+  workers: 0
   prefab: {fileID: 512091109195327160, guid: 487afaa4ec177424f9a5ec0c3f4ead3b, type: 3}
   special: 0
   description: "\uC801\uC758 \uAE38\uC744 \uB9C9\uB294\uB2E4. \uAE38\uC774 \uC644\uC804\uD788
@@ -33,14 +35,27 @@ MonoBehaviour:
       amount: 3
     description: "\uCCB4\uB825 350"
     maxHealth: 350
+    powerUse: 0
+    powerSupply: 0
+    powerRange: 0
   - cost:
     - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
-      amount: 8
+      amount: 4
     - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
-      amount: 6
+      amount: 3
+    - resource: {fileID: 11400000, guid: e37e57a3efbdf4a4aa93fe7ca1d9e47b, type: 2}
+      amount: 2
+    - resource: {fileID: 11400000, guid: b5b72d466d9f9884b8f45bcd76473e1e, type: 2}
+      amount: 1
     description: "\uCCB4\uB825 550"
     maxHealth: 550
+    powerUse: 0
+    powerSupply: 0
+    powerRange: 0
   attachments:
   - {fileID: 11400000, guid: 8ae6bc8d460c0e74a85f0e974776f764, type: 2}
   - {fileID: 11400000, guid: a921bda4ca273fb499aa5b15a97fc1f0, type: 2}
   towerMountHeight: 1.42
+  housing: 0
+  powerSupply: 0
+  powerRange: 0

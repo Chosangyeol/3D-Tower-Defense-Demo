@@ -17,9 +17,13 @@ MonoBehaviour:
   branch: {fileID: 11400000, guid: a71fac44f2faaa84ca99249e1fff4353, type: 2}
   cost:
   - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
-    amount: 60
+    amount: 30
   - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
-    amount: 60
+    amount: 30
+  - resource: {fileID: 11400000, guid: e37e57a3efbdf4a4aa93fe7ca1d9e47b, type: 2}
+    amount: 15
+  - resource: {fileID: 11400000, guid: b5b72d466d9f9884b8f45bcd76473e1e, type: 2}
+    amount: 15
   - resource: {fileID: 11400000, guid: 5ab033ae4dbaa964ea3767365abd5a59, type: 2}
     amount: 4
   prerequisites:
@@ -31,4 +35,5 @@ MonoBehaviour:
   unlockStructures: []
   unlockLevels: []
   unlockAttachments: []
+  unlockSkills: []
   labLevel: 2

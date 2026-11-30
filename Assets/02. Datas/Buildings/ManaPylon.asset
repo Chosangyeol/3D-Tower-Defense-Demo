@@ -23,6 +23,7 @@ MonoBehaviour:
   barrier: 0
   dragPlace: 0
   powerUse: 0
+  workers: 0
   prefab: {fileID: 1046764082892060563, guid: 091b82acd22401e4089cf3d6ded34294, type: 3}
   special: 0
   description: "\uB9C8\uB825\uC744 \uACF5\uAE09\uD55C\uB2E4. \uB9C8\uB825\uC774 \uB2FF\uB294
@@ -40,9 +41,13 @@ MonoBehaviour:
     powerRange: 6
   - cost:
     - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
-      amount: 60
+      amount: 30
     - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
-      amount: 50
+      amount: 25
+    - resource: {fileID: 11400000, guid: e37e57a3efbdf4a4aa93fe7ca1d9e47b, type: 2}
+      amount: 15
+    - resource: {fileID: 11400000, guid: b5b72d466d9f9884b8f45bcd76473e1e, type: 2}
+      amount: 12
     description: "\uB9C8\uB825 \uACF5\uAE09 24, \uBC94\uC704 7\uCE78"
     maxHealth: 0
     powerUse: 0
@@ -50,5 +55,6 @@ MonoBehaviour:
     powerRange: 7
   attachments: []
   towerMountHeight: 0
+  housing: 0
   powerSupply: 10
   powerRange: 5

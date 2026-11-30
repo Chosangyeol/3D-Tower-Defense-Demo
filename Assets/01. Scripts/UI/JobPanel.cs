@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TowerDefense.Controls;
 using TowerDefense.Economy;
 using TowerDefense.Game;
@@ -8,7 +9,8 @@ using UnityEngine.InputSystem;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 일자리 창. 연구 버튼 아래의 버튼이나 단축키로 열며, 주민을 먼저 보낼 자원의 순서를 바꾼다.
+    /// 프로토타입용 임시 일자리 창. 연구 버튼 아래의 버튼이나 단축키로 열며, 주민을 먼저 보낼 자원의 순서와
+    /// 가공 시설이 쓰지 않고 남길 원자재의 양을 바꾼다.
     /// 맵을 가리지 않는 작은 창이라 연 채로 설치할 수 있다. 정식 UI가 생기면 교체한다.
     /// </summary>
     public class JobPanel : MonoBehaviour, IMapOverlay
@@ -22,6 +24,8 @@ namespace TowerDefense.UI
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private PopulationSystem population;
+        [SerializeField] private GameSetup setup;
+        [SerializeField] private ResourceWallet wallet;
         [SerializeField] private ResearchButton researchButton;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
@@ -46,7 +50,9 @@ namespace TowerDefense.UI
             if (!IsOpen) return default;
 
             Rect button = GetButtonRect();
-            float height = RowHeight * (population.JobOrder.Count + 1) + Padding * 2f;
+            int rows = population.JobOrder.Count + 1;
+            if (Reserves.Count > 0) rows += Reserves.Count + 1;
+            float height = RowHeight * rows + Padding * 2f;
             return new Rect(button.x, button.yMax + 6f, Width, height);
         }
 
@@ -62,6 +68,26 @@ namespace TowerDefense.UI
         {
             Rect row = GetRowRect(index);
             return new Rect(row.xMax - ArrowWidth, row.y + 2f, ArrowWidth, row.height - 4f);
+        }
+
+        /// <summary>index번째 남길 양을 줄이는 버튼 영역. GUI 좌표.</summary>
+        public Rect GetLessRect(int index)
+        {
+            return GetUpRect(GetReserveRow(index));
+        }
+
+        /// <summary>index번째 남길 양을 늘리는 버튼 영역. GUI 좌표.</summary>
+        public Rect GetMoreRect(int index)
+        {
+            return GetDownRect(GetReserveRow(index));
+        }
+
+        private IReadOnlyList<ResourceAmount> Reserves => setup.Map.ProcessingReserves;
+
+        // 남길 양의 줄은 일자리 순서와 안내 한 줄 아래에 있다
+        private int GetReserveRow(int index)
+        {
+            return population.JobOrder.Count + 1 + index;
         }
 
         public void SetOpen(bool open)
@@ -89,6 +115,15 @@ namespace TowerDefense.UI
             }
             if (!IsOpen) return;
 
+            for (int i = 0; i < Reserves.Count; i++)
+            {
+                int step = GetLessRect(i).Contains(point) ? -1 : GetMoreRect(i).Contains(point) ? 1 : 0;
+                if (step == 0) continue;
+
+                ResourceDefinition kept = Reserves[i].resource;
+                wallet.SetReserve(kept, wallet.GetReserve(kept) + step * setup.Map.ReserveStep);
+                return;
+            }
             for (int i = 0; i < population.JobOrder.Count; i++)
             {
                 if (GetUpRect(i).Contains(point))
@@ -171,6 +206,26 @@ namespace TowerDefense.UI
                 GUI.enabled = i < population.JobOrder.Count - 1;
                 GUI.Box(GetDownRect(i), "▼", GUI.skin.button);
                 GUI.enabled = enabled;
+            }
+            DrawReserves();
+        }
+
+        private void DrawReserves()
+        {
+            if (Reserves.Count == 0) return;
+
+            GUI.Label(GetRowRect(population.JobOrder.Count), "가공에 쓰지 않고 남길 양", label);
+            for (int i = 0; i < Reserves.Count; i++)
+            {
+                ResourceDefinition kept = Reserves[i].resource;
+                int amount = wallet.GetReserve(kept);
+                GUI.Label(GetRowRect(GetReserveRow(i)), $"{kept.DisplayName}  {amount}", label);
+
+                bool enabled = GUI.enabled;
+                GUI.enabled = amount > 0;
+                GUI.Box(GetLessRect(i), "−", GUI.skin.button);
+                GUI.enabled = enabled;
+                GUI.Box(GetMoreRect(i), "+", GUI.skin.button);
             }
         }
     }

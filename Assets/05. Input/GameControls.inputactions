@@ -100,7 +100,7 @@
                 {
                     "name": "",
                     "id": "452de2dc-1e79-4d14-9b0a-9f358942d7df",
-                    "path": "<Keyboard>/c",
+                    "path": "<Keyboard>/k",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -307,6 +307,15 @@
                     "name": "CategoryTower",
                     "type": "Button",
                     "id": "a16fe773-cc3f-4863-a087-7fb017472f90",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "CategoryProduction",
+                    "type": "Button",
+                    "id": "5b0f6c1e-2a47-4d0c-9a53-7e1c0f2b9d41",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -650,6 +659,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "CategoryTower",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c2d7a9f4-61b3-4e58-8f0a-3d5b17e6c9a2",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CategoryProduction",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

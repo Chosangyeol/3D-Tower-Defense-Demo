@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Globalization;
 using TowerDefense.Economy;
 using TowerDefense.Grid;
+using TowerDefense.Structures;
 using UnityEngine;
 
 namespace TowerDefense.Buildings
@@ -9,6 +11,7 @@ namespace TowerDefense.Buildings
     /// 자원을 주기마다 생산하는 건물. 세 가지 방식이 있다.
     /// 지을 노드를 정하면 그 노드 위에 지어 노드의 자원을 생산하고, 셀 노드를 정하면 빈 칸에 지어 주변에 있는 노드의
     /// 수만큼 그 자원을 생산한다. 둘 다 비우면 빈 칸에 지어 정한 자원을 정한 양만큼 생산한다.
+    /// 투입을 적으면 가공 시설이 되어, 한 번 생산할 때마다 창고에서 투입을 가져다 쓴다.
     /// 설명을 비우면 생산량과 주기로 자동으로 만든다.
     /// </summary>
     [CreateAssetMenu(menuName = "Tower Defense/Production Building Definition", fileName = "ProductionBuilding")]
@@ -25,6 +28,8 @@ namespace TowerDefense.Buildings
         [SerializeField, Min(1)] private int harvestLimit = 6;
         [Tooltip("두 노드를 모두 비웠을 때 생산하는 자원")]
         [SerializeField] private ResourceDefinition product;
+        [Tooltip("한 번 생산할 때 창고에서 가져다 쓰는 자원. 적으면 가공 시설이 되고, 창고에 남길 양보다 많을 때만 쓴다")]
+        [SerializeField] private ResourceAmount[] ingredients = new ResourceAmount[0];
         [Tooltip("생산 주기(초)")]
         [SerializeField, Min(0.5f)] private float interval = 10f;
         [Tooltip("한 번에 생산하는 양. 주변의 노드를 세는 시설은 노드 하나당. 1레벨부터 순서대로 적고, "
@@ -40,6 +45,10 @@ namespace TowerDefense.Buildings
         public ResourceDefinition Resource =>
             buildOn != null ? buildOn.Resource : harvest != null ? harvest.Resource : product;
         public override ResourceDefinition JobProduct => Resource;
+        public override BuildCategory Category => BuildCategory.Production;
+        /// <summary>한 번 생산할 때 쓰는 자원. 가공 시설이 아니면 비어 있다.</summary>
+        public IReadOnlyList<ResourceAmount> Ingredients => ingredients;
+        public bool Processes => ingredients.Length > 0;
         public float Interval => interval;
 
         public override string PlacementHint => buildOn != null ? $"{buildOn.DisplayName} 위에 설치" : "";
@@ -80,11 +89,13 @@ namespace TowerDefense.Buildings
             return Harvests ? $"주변의 {harvest.DisplayName} 하나당 {text} (최대 {harvestLimit}곳)" : text;
         }
 
-        /// <summary>"10초마다 목재 3 생산" 형태의 글자.</summary>
+        /// <summary>"10초마다 목재 3 생산", 가공 시설은 "10초마다 목재 6 → 판자 3" 형태의 글자.</summary>
         public string DescribeProduction(float amount, float seconds)
         {
             string resource = Resource != null ? Resource.DisplayName : "자원";
-            return $"{Format(seconds)}초마다 {resource} {Format(amount)} 생산";
+            return Processes
+                ? $"{Format(seconds)}초마다 {ResourceAmount.Describe(ingredients)} → {resource} {Format(amount)}"
+                : $"{Format(seconds)}초마다 {resource} {Format(amount)} 생산";
         }
 
         private static string Format(float value)

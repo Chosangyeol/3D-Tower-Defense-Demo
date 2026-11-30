@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38b13ef4fb27f7240a0c5f994eeb9b36, type: 3}
+  m_Name: LightningTower
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Towers.TowerDefinition
+  displayName: "\uBC88\uAC1C \uD0D1"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 30
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 30
+  - resource: {fileID: 11400000, guid: e37e57a3efbdf4a4aa93fe7ca1d9e47b, type: 2}
+    amount: 25
+  - resource: {fileID: 11400000, guid: b5b72d466d9f9884b8f45bcd76473e1e, type: 2}
+    amount: 20
+  maxCount: 0
+  maxHealth: 100
+  barrier: 0
+  dragPlace: 0
+  powerUse: 5
+  workers: 0
+  prefab: {fileID: 4295312996602591577, guid: 66f9748f77548e544a791621cfcba87f, type: 3}
+  range: 7
+  attack: {fileID: 11400000, guid: c246c13096d58e34a956ce6d4ada6dd3, type: 2}
+  damage: 18
+  fireInterval: 1
+  projectileSpeed: 25
+  targetsGround: 1
+  targetsAir: 1
+  extraTargets: 0
+  mountable: 0
+  splashRadius: 0
+  slowRatio: 0
+  slowSeconds: 0
+  chainJumps: 5
+  chainRange: 3
+  chainFalloff: 0.15

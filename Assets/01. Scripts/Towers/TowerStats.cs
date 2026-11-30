@@ -7,8 +7,11 @@ namespace TowerDefense.Towers
     {
         public TowerStats(float damage, float range, float fireInterval, float projectileSpeed,
             int extraTargets, float splashRadius, float slowRatio, float slowSeconds, float slowedDamageTaken,
-            bool targetsGround, bool targetsAir)
+            bool targetsGround, bool targetsAir, int chainJumps, float chainRange, float chainFalloff)
         {
+            ChainJumps = chainJumps;
+            ChainRange = chainRange;
+            ChainFalloff = chainFalloff;
             TargetsGround = targetsGround;
             TargetsAir = targetsAir;
             Damage = damage;
@@ -37,6 +40,13 @@ namespace TowerDefense.Towers
         /// <summary>감속이 이어지는 동안 적이 받는 피해가 늘어나는 비율. 효과가 없으면 0.</summary>
         public float SlowedDamageTaken { get; }
 
+        /// <summary>맞은 적에서 다음 적으로 튀는 횟수. 연쇄 공격이 아니면 0.</summary>
+        public int ChainJumps { get; }
+        /// <summary>튈 때 다음 적을 찾는 거리.</summary>
+        public float ChainRange { get; }
+        /// <summary>튈 때마다 피해가 줄어드는 비율.</summary>
+        public float ChainFalloff { get; }
+
         public bool TargetsGround { get; }
         public bool TargetsAir { get; }
 
@@ -60,7 +70,10 @@ namespace TowerDefense.Towers
                 // 타워 데이터에 기본값이 없고 효과로만 생긴다
                 modifiers.Get(Stat.TowerSlowedDamageTaken, 0f, tower),
                 tower.TargetsGround,
-                tower.TargetsAir);
+                tower.TargetsAir,
+                tower.ChainJumps,
+                tower.ChainRange,
+                tower.ChainFalloff);
         }
     }
 }

@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8312612e9a99bff4b95c2028d464cfc0, type: 3}
+  m_Name: ChainAttack
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Towers.ChainAttack
+  displayName: "\uC5F0\uC1C4 \uBC88\uAC1C"
+  arcPrefab: {fileID: 8861895513314893336, guid: 1d86c15276e66b2449eafecdb8bd26ec, type: 3}
