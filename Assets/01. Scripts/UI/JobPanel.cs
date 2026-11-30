@@ -5,135 +5,199 @@ using TowerDefense.Game;
 using TowerDefense.Population;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 일자리 창. 왼쪽의 일자리 버튼이나 단축키로 열며, 주민을 먼저 보낼 자원의 순서와
+    /// 일자리 창. 왼쪽의 일자리 버튼이나 단축키로 열며, 주민을 먼저 보낼 자원의 순서와
     /// 가공 시설이 쓰지 않고 남길 원자재의 양을 바꾼다.
-    /// 맵을 가리지 않는 작은 창이라 연 채로 설치할 수 있다. 정식 UI가 생기면 교체한다.
+    /// 맵을 가리지 않는 작은 창이라 연 채로 설치할 수 있다.
     /// </summary>
-    public class JobPanel : MonoBehaviour, IMapOverlay
+    public class JobPanel : MonoBehaviour
     {
-        private const float Width = 280f;
-        private const float RowHeight = 30f;
-        private const float ArrowWidth = 30f;
-        private const float Padding = 8f;
+        // 순서의 한 줄
+        private class JobRow
+        {
+            public ResourceDefinition Product;
+            public Label Rank;
+            public VisualElement Name;
+            public ResourceChip Chip;
+            public Label Workers;
+            public Button Up;
+            public Button Down;
+        }
 
+        // 남길 양의 한 줄
+        private class ReserveRow
+        {
+            public ResourceDefinition Resource;
+            public ResourceChip Chip;
+            public Button Less;
+            public Button More;
+        }
+
+        [SerializeField] private HudRoot hud;
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private PopulationSystem population;
         [SerializeField] private GameSetup setup;
         [SerializeField] private ResourceWallet wallet;
-        [SerializeField] private HudMenuView menuView;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
 
-        private GUIStyle label;
+        private readonly List<JobRow> jobs = new List<JobRow>();
+        private readonly List<ReserveRow> reserves = new List<ReserveRow>();
+        private VisualElement panel;
 
         public bool IsOpen { get; private set; }
 
         public bool IsVisible =>
             modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen;
 
-        /// <summary>연 창의 영역. 닫혀 있으면 빈 영역. GUI 좌표.</summary>
-        public Rect GetPanelRect()
-        {
-            if (!IsOpen) return default;
+        /// <summary>순서의 index번째 줄을 앞으로 올리는 버튼.</summary>
+        public Button GetUpButton(int index) => jobs[index].Up;
 
-            Rect button = menuView.JobButtonRect;
-            int rows = population.JobOrder.Count + 1;
-            if (Reserves.Count > 0) rows += Reserves.Count + 1;
-            float height = RowHeight * rows + Padding * 2f;
-            return new Rect(button.x, button.yMax + 6f, Width, height);
-        }
+        /// <summary>순서의 index번째 줄을 뒤로 내리는 버튼.</summary>
+        public Button GetDownButton(int index) => jobs[index].Down;
 
-        /// <summary>순서의 index번째 줄을 앞으로 올리는 버튼 영역. GUI 좌표.</summary>
-        public Rect GetUpRect(int index)
-        {
-            Rect row = GetRowRect(index);
-            return new Rect(row.xMax - ArrowWidth * 2f - 4f, row.y + 2f, ArrowWidth, row.height - 4f);
-        }
+        /// <summary>index번째 남길 양을 줄이는 버튼.</summary>
+        public Button GetLessButton(int index) => reserves[index].Less;
 
-        /// <summary>순서의 index번째 줄을 뒤로 내리는 버튼 영역. GUI 좌표.</summary>
-        public Rect GetDownRect(int index)
-        {
-            Rect row = GetRowRect(index);
-            return new Rect(row.xMax - ArrowWidth, row.y + 2f, ArrowWidth, row.height - 4f);
-        }
-
-        /// <summary>index번째 남길 양을 줄이는 버튼 영역. GUI 좌표.</summary>
-        public Rect GetLessRect(int index)
-        {
-            return GetUpRect(GetReserveRow(index));
-        }
-
-        /// <summary>index번째 남길 양을 늘리는 버튼 영역. GUI 좌표.</summary>
-        public Rect GetMoreRect(int index)
-        {
-            return GetDownRect(GetReserveRow(index));
-        }
-
-        private IReadOnlyList<ResourceAmount> Reserves => setup.Map.ProcessingReserves;
-
-        // 남길 양의 줄은 일자리 순서와 안내 한 줄 아래에 있다
-        private int GetReserveRow(int index)
-        {
-            return population.JobOrder.Count + 1 + index;
-        }
+        /// <summary>index번째 남길 양을 늘리는 버튼.</summary>
+        public Button GetMoreButton(int index) => reserves[index].More;
 
         public void SetOpen(bool open)
         {
             IsOpen = open && IsVisible;
         }
 
-        public bool IsPointerOver(Vector2 screenPoint)
+        private void Start()
         {
-            if (!IsVisible) return false;
-
-            return GetPanelRect().Contains(ToGui(screenPoint));
-        }
-
-        public void Click(Vector2 screenPoint)
-        {
-            if (!IsVisible) return;
-
-            Vector2 point = ToGui(screenPoint);
-            if (!IsOpen) return;
-
-            for (int i = 0; i < Reserves.Count; i++)
-            {
-                int step = GetLessRect(i).Contains(point) ? -1 : GetMoreRect(i).Contains(point) ? 1 : 0;
-                if (step == 0) continue;
-
-                ResourceDefinition kept = Reserves[i].resource;
-                wallet.SetReserve(kept, wallet.GetReserve(kept) + step * setup.Map.ReserveStep);
-                return;
-            }
+            panel = hud.Find("job-panel");
+            VisualElement jobList = hud.Find("job-list");
             for (int i = 0; i < population.JobOrder.Count; i++)
             {
-                if (GetUpRect(i).Contains(point))
-                {
-                    population.MoveJob(population.JobOrder[i], -1);
-                    return;
-                }
-                if (!GetDownRect(i).Contains(point)) continue;
-
-                population.MoveJob(population.JobOrder[i], 1);
-                return;
+                JobRow row = CreateJobRow(i);
+                jobs.Add(row);
+                jobList.Add(row.Up.parent);
+            }
+            IReadOnlyList<ResourceAmount> kept = setup.Map.ProcessingReserves;
+            HudRoot.Show(hud.Find("job-reserves"), kept.Count > 0);
+            VisualElement reserveList = hud.Find("reserve-list");
+            foreach (ResourceAmount item in kept)
+            {
+                ReserveRow row = CreateReserveRow(item.resource);
+                reserves.Add(row);
+                reserveList.Add(row.Less.parent);
             }
         }
 
-        private Rect GetRowRect(int index)
+        private JobRow CreateJobRow(int index)
         {
-            Rect panel = GetPanelRect();
-            return new Rect(panel.x + Padding, panel.y + Padding + RowHeight * (index + 1),
-                panel.width - Padding * 2f, RowHeight);
+            var row = new JobRow
+            {
+                Rank = CreateLabel("job__rank"),
+                Name = new VisualElement { pickingMode = PickingMode.Ignore },
+                Workers = CreateLabel("job__workers"),
+                Up = CreateButton("▲", () => Move(index, -1)),
+                Down = CreateButton("▼", () => Move(index, 1))
+            };
+            row.Name.AddToClassList("job__name");
+            VisualElement line = CreateLine();
+            line.Add(row.Rank);
+            line.Add(row.Name);
+            line.Add(row.Workers);
+            line.Add(row.Up);
+            line.Add(row.Down);
+            return row;
         }
 
-        private static Vector2 ToGui(Vector2 screenPoint)
+        private ReserveRow CreateReserveRow(ResourceDefinition resource)
         {
-            return new Vector2(screenPoint.x, Screen.height - screenPoint.y);
+            var row = new ReserveRow
+            {
+                Resource = resource,
+                Chip = new ResourceChip(resource),
+                Less = CreateButton("−", () => Keep(resource, -1)),
+                More = CreateButton("+", () => Keep(resource, 1))
+            };
+            row.Chip.AddToClassList("job__name");
+            VisualElement line = CreateLine();
+            line.Add(row.Chip);
+            line.Add(row.Less);
+            line.Add(row.More);
+            return row;
+        }
+
+        private static VisualElement CreateLine()
+        {
+            var line = new VisualElement { pickingMode = PickingMode.Ignore };
+            line.AddToClassList("job");
+            return line;
+        }
+
+        private static Label CreateLabel(string className)
+        {
+            var label = new Label { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("text");
+            label.AddToClassList(className);
+            return label;
+        }
+
+        // 키보드로는 누를 수 없게 한다
+        private Button CreateButton(string text, System.Action clicked)
+        {
+            var button = new Button(() =>
+            {
+                if (hud.CanControl && IsOpen) clicked();
+            }) { focusable = false, text = text };
+            button.AddToClassList("td-button");
+            button.AddToClassList("job__button");
+            return button;
+        }
+
+        private void Move(int index, int step)
+        {
+            if (index < population.JobOrder.Count) population.MoveJob(population.JobOrder[index], step);
+        }
+
+        private void Keep(ResourceDefinition resource, int step)
+        {
+            wallet.SetReserve(resource, wallet.GetReserve(resource) + step * setup.Map.ReserveStep);
+        }
+
+        private void LateUpdate()
+        {
+            bool visible = IsOpen && IsVisible;
+            HudRoot.Show(panel, visible);
+            if (!visible) return;
+
+            for (int i = 0; i < jobs.Count && i < population.JobOrder.Count; i++) Refresh(i, jobs[i]);
+            foreach (ReserveRow row in reserves)
+            {
+                int amount = wallet.GetReserve(row.Resource);
+                row.Chip.Set($"{row.Resource.DisplayName}  {amount}");
+                row.Less.EnableInClassList("td-button--off", amount <= 0);
+            }
+        }
+
+        private void Refresh(int index, JobRow row)
+        {
+            ResourceDefinition product = population.JobOrder[index];
+            if (row.Product != product)
+            {
+                row.Product = product;
+                row.Chip = new ResourceChip(product);
+                row.Chip.Set(product.DisplayName);
+                row.Name.Clear();
+                row.Name.Add(row.Chip);
+            }
+            population.GetJobs(product, out int workers, out int required);
+            row.Rank.text = $"{index + 1}";
+            row.Workers.text = $"일손 {workers}/{required}";
+            row.Up.EnableInClassList("td-button--off", index == 0);
+            row.Down.EnableInClassList("td-button--off", index == population.JobOrder.Count - 1);
         }
 
         private void OnEnable()
@@ -164,54 +228,6 @@ namespace TowerDefense.UI
         private void OnModeChanged(GameMode mode)
         {
             IsOpen = false;
-        }
-
-        private void OnGUI()
-        {
-            if (!IsVisible) return;
-
-            label ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
-            if (!IsOpen) return;
-
-            Rect panel = GetPanelRect();
-            GUI.Box(panel, GUIContent.none);
-            GUI.Box(panel, GUIContent.none);
-            GUI.Label(new Rect(panel.x + Padding, panel.y + Padding, panel.width - Padding * 2f, RowHeight),
-                "위에 있는 곳부터 주민이 일합니다", label);
-            for (int i = 0; i < population.JobOrder.Count; i++)
-            {
-                ResourceDefinition product = population.JobOrder[i];
-                population.GetJobs(product, out int workers, out int required);
-                Rect row = GetRowRect(i);
-                GUI.Label(row, $"{i + 1}. {product.DisplayName}  ·  일손 {workers}/{required}", label);
-
-                bool enabled = GUI.enabled;
-                GUI.enabled = i > 0;
-                GUI.Box(GetUpRect(i), "▲", GUI.skin.button);
-                GUI.enabled = i < population.JobOrder.Count - 1;
-                GUI.Box(GetDownRect(i), "▼", GUI.skin.button);
-                GUI.enabled = enabled;
-            }
-            DrawReserves();
-        }
-
-        private void DrawReserves()
-        {
-            if (Reserves.Count == 0) return;
-
-            GUI.Label(GetRowRect(population.JobOrder.Count), "가공에 쓰지 않고 남길 양", label);
-            for (int i = 0; i < Reserves.Count; i++)
-            {
-                ResourceDefinition kept = Reserves[i].resource;
-                int amount = wallet.GetReserve(kept);
-                GUI.Label(GetRowRect(GetReserveRow(i)), $"{kept.DisplayName}  {amount}", label);
-
-                bool enabled = GUI.enabled;
-                GUI.enabled = amount > 0;
-                GUI.Box(GetLessRect(i), "−", GUI.skin.button);
-                GUI.enabled = enabled;
-                GUI.Box(GetMoreRect(i), "+", GUI.skin.button);
-            }
         }
     }
 }

@@ -11,7 +11,7 @@ namespace TowerDefense.UI
     /// 연구 화면처럼 화면 전체를 덮는 것이 열리면 숨긴다.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class HudRoot : MonoBehaviour, IMapOverlay
+    public class HudRoot : MonoBehaviour
     {
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
@@ -45,21 +45,15 @@ namespace TowerDefense.UI
             return Find<VisualElement>(elementName);
         }
 
+        /// <summary>화면 좌표(왼쪽 아래 기준)가 패널이나 버튼 위인지 확인한다. 그 클릭은 맵이 받지 않는다.</summary>
         public bool IsPointerOver(Vector2 screenPoint)
-        {
-            return Covers(new Vector2(screenPoint.x, Screen.height - screenPoint.y));
-        }
-
-        // UI Toolkit이 클릭을 직접 받으므로 여기서는 할 일이 없다
-        public void Click(Vector2 screenPoint) { }
-
-        /// <summary>그 점이 화면의 패널이나 버튼에 가려지는지 확인한다. 화면 좌표(왼쪽 위 기준).</summary>
-        public bool Covers(Vector2 guiPoint)
         {
             IPanel panel = Root?.panel;
             if (panel == null || !IsVisible) return false;
 
-            return panel.Pick(RuntimePanelUtils.ScreenToPanel(panel, guiPoint)) != null;
+            // 패널의 좌표는 왼쪽 위 기준이다
+            var point = new Vector2(screenPoint.x, Screen.height - screenPoint.y);
+            return panel.Pick(RuntimePanelUtils.ScreenToPanel(panel, point)) != null;
         }
 
         /// <summary>화면 요소가 차지하는 영역. 화면 좌표(왼쪽 위 기준, 픽셀). 아직 배치되지 않았으면 빈 영역.</summary>

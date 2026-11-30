@@ -11,23 +11,19 @@ using TowerDefense.Towers;
 using TowerDefense.Vision;
 using TowerDefense.World;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 미니맵. 화면 오른쪽 위에 지형, 자원 노드, 설치물, 적, 둥지, 정예와 나타날 곳,
+    /// 미니맵. 화면 오른쪽 위에 지형, 자원 노드, 설치물, 적, 둥지, 정예와 나타날 곳,
     /// 적이 나오는 가장자리와 대습격이 오는 가장자리, 탑뷰가 보는 범위를 보여준다. 전장의 안개를 따라, 못 본 곳은
     /// 가리고 본 곳은 지형·자원·둥지만 어둡게 보여주며, 적은 보이는 것만 보여준다. 탑뷰에서 누르거나 누른 채 끌면
     /// 그곳으로 시점을 옮긴다. 북쪽이 위다.
-    /// 클릭은 PlacementController가 전달한다. 정식 UI가 생기면 교체한다.
+    /// 점의 색은 테마의 --minimap- 값이며, 지형과 자원 노드의 색은 데이터를 따른다.
     /// </summary>
-    public class Minimap : MonoBehaviour, IMapOverlay
+    public class Minimap : MonoBehaviour
     {
-        // 화면 가장자리 스크롤의 폭보다 넓게 띄워, 미니맵을 누를 때 화면이 밀리지 않게 한다
-        private const float Margin = 14f;
-        private const float MaxSize = 288f;
-        private const float ScreenRatio = 0.3f;
-        private const float Border = 2f;
         // 다시 그리는 간격(초). 게임 속도와 상관없다
         private const float RefreshSeconds = 0.15f;
         // 본 곳의 밝기
@@ -37,26 +33,20 @@ namespace TowerDefense.UI
         private const int RaidDepth = 3;
         private const float BlinkPerSecond = 2f;
 
-        private static readonly Color32 GroundColor = new Color32(46, 54, 60, 255);
-        private static readonly Color32 UnseenColor = new Color32(8, 10, 15, 255);
-        private static readonly Color32 AmbientColor = new Color32(150, 60, 50, 255);
-        private static readonly Color32 RaidColor = new Color32(255, 150, 30, 255);
-        private static readonly Color32 RaidDimColor = new Color32(170, 95, 25, 255);
-        private static readonly Color32 WallColor = new Color32(190, 190, 190, 255);
-        private static readonly Color32 TowerColor = new Color32(70, 230, 255, 255);
-        private static readonly Color32 BuildingColor = new Color32(255, 240, 200, 255);
-        private static readonly Color32 BaseColor = new Color32(255, 215, 40, 255);
-        private static readonly Color32 EnemyColor = new Color32(255, 50, 40, 255);
-        private static readonly Color32 FlyingColor = new Color32(255, 140, 210, 255);
-        private static readonly Color32 BossColor = new Color32(255, 0, 255, 255);
-        private static readonly Color32 NestColor = new Color32(190, 70, 230, 255);
-        private static readonly Color32 SleepingNestColor = new Color32(110, 60, 140, 255);
-        private static readonly Color32 GuardColor = new Color32(255, 120, 60, 255);
-        private static readonly Color32 EliteColor = new Color32(255, 170, 0, 255);
-        private static readonly Color32 PlayerColor = new Color32(60, 255, 90, 255);
-        private static readonly Color32 ViewColor = new Color32(255, 255, 255, 255);
+        // 테마에서 읽는 점의 색
+        private static readonly string[] ColorNames =
+        {
+            "ground", "unseen", "ambient", "raid", "raid-dim", "wall", "tower", "building", "base", "enemy", "flying",
+            "boss", "nest", "nest-quiet", "guard", "elite", "player", "view"
+        };
 
-        [SerializeField] private GameInput input;
+        private enum Dot
+        {
+            Ground, Unseen, Ambient, Raid, RaidDim, Wall, Tower, Building, Base, Enemy, Flying, Boss, Nest, NestQuiet,
+            Guard, Elite, Player, View
+        }
+
+        [SerializeField] private HudRoot hud;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private BuildGrid grid;
         [SerializeField] private TerrainMap terrain;
@@ -79,41 +69,39 @@ namespace TowerDefense.UI
         // 변하지 않는 지형과 자원 노드, 그리고 그 위에 그때그때의 것을 그리는 곳
         private Color32[] ground;
         private Color32[] pixels;
+        private readonly Color32[] colors = new Color32[ColorNames.Length];
+        // 지형이 없는 칸. 바탕색은 테마를 읽은 뒤에 칠한다
+        private bool[] bare;
+        private VisualElement panel;
+        private VisualElement image;
         private float nextRefresh;
-        private bool dragging;
 
         public bool IsVisible => !researchPanel.IsOpen && !constraintPanel.IsOpen;
         /// <summary>지금 그려 둔 그림. 칸 하나가 점 하나다.</summary>
         public Texture2D Texture => texture;
+        /// <summary>그림을 보여주는 화면 요소.</summary>
+        public VisualElement Image => image;
 
-        /// <summary>미니맵의 영역. GUI 좌표(왼쪽 위 기준).</summary>
+        /// <summary>테마에서 읽은 점의 색. 이름은 테마의 --minimap- 뒤의 것이다.</summary>
+        public Color32 GetColor(string dot)
+        {
+            return colors[System.Array.IndexOf(ColorNames, dot)];
+        }
+
+        /// <summary>미니맵의 영역. 화면 좌표(왼쪽 위 기준, 픽셀). 아직 배치되지 않았으면 빈 영역.</summary>
         public Rect GetRect()
         {
-            float size = Mathf.Floor(Mathf.Min(MaxSize, Screen.height * ScreenRatio));
-            return new Rect(Screen.width - size - Margin, Margin, size, size);
+            return hud.GetScreenRect(panel);
         }
 
         /// <summary>그 위치를 보여주는 미니맵 위의 점. 화면 좌표(왼쪽 아래 기준).</summary>
         public Vector2 GetScreenPoint(Vector3 world)
         {
-            Rect rect = GetRect();
+            Rect rect = hud.GetScreenRect(image);
             Vector3 local = world - grid.Origin;
             float u = local.x / (grid.Width * grid.CellSize);
             float v = local.z / (grid.Height * grid.CellSize);
             return new Vector2(rect.x + u * rect.width, Screen.height - rect.yMax + v * rect.height);
-        }
-
-        public bool IsPointerOver(Vector2 screenPoint)
-        {
-            return IsVisible && modeController.CurrentMode == GameMode.Build && GetRect().Contains(ToGui(screenPoint));
-        }
-
-        public void Click(Vector2 screenPoint)
-        {
-            if (!IsPointerOver(screenPoint)) return;
-
-            dragging = true;
-            MoveView(screenPoint);
         }
 
         /// <summary>지금 상태로 다시 그린다.</summary>
@@ -126,13 +114,19 @@ namespace TowerDefense.UI
             DrawStructures();
             DrawNests();
             // 곁에 선 플레이어를 그려도 보이도록 기지는 크게 그린다
-            if (navigation.HasBase) Fill(navigation.BaseCell, 2, BaseColor);
+            if (navigation.HasBase) Fill(navigation.BaseCell, 2, Color(Dot.Base));
             DrawEnemies();
             DrawElites();
-            if (!playerLife.IsDead) Fill(grid.WorldToCell(player.position), 1, PlayerColor);
+            if (!playerLife.IsDead) Fill(grid.WorldToCell(player.position), 1, Color(Dot.Player));
             if (modeController.CurrentMode == GameMode.Build) DrawView();
             texture.SetPixels32(pixels);
             texture.Apply(false);
+            image.MarkDirtyRepaint();
+        }
+
+        private Color32 Color(Dot dot)
+        {
+            return colors[(int)dot];
         }
 
         // 지형과 노드가 만들어진 뒤에 바탕을 만든다
@@ -140,17 +134,21 @@ namespace TowerDefense.UI
         {
             ground = new Color32[grid.Width * grid.Height];
             pixels = new Color32[ground.Length];
+            bare = new bool[ground.Length];
             for (int y = 0; y < grid.Height; y++)
             {
                 for (int x = 0; x < grid.Width; x++)
                 {
                     TerrainDefinition found = terrain.Get(new Vector2Int(x, y));
-                    ground[y * grid.Width + x] = found != null ? (Color32)found.MapColor : GroundColor;
+                    bare[y * grid.Width + x] = found == null;
+                    if (found != null) ground[y * grid.Width + x] = found.MapColor;
                 }
             }
             foreach (MapLayout.Node node in generator.Layout.Nodes)
             {
-                ground[node.Cell.y * grid.Width + node.Cell.x] = node.Definition.Resource.Color;
+                int index = node.Cell.y * grid.Width + node.Cell.x;
+                ground[index] = node.Definition.Resource.Color;
+                bare[index] = false;
             }
             texture = new Texture2D(grid.Width, grid.Height, TextureFormat.RGBA32, false)
             {
@@ -158,31 +156,66 @@ namespace TowerDefense.UI
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp
             };
+
+            panel = hud.Find("minimap");
+            image = hud.Find("minimap-image");
+            image.style.backgroundImage = new StyleBackground(texture);
+            image.RegisterCallback<CustomStyleResolvedEvent>(OnStyle);
+            image.RegisterCallback<PointerDownEvent>(OnPointerDown);
+            image.RegisterCallback<PointerMoveEvent>(OnPointerMove);
+            image.RegisterCallback<PointerUpEvent>(OnPointerUp);
+            ReadColors(image.customStyle);
             Redraw();
+        }
+
+        private void OnStyle(CustomStyleResolvedEvent change)
+        {
+            ReadColors(change.customStyle);
+            Redraw();
+        }
+
+        private void ReadColors(ICustomStyle style)
+        {
+            for (int i = 0; i < ColorNames.Length; i++)
+            {
+                if (style.TryGetValue(new CustomStyleProperty<Color>("--minimap-" + ColorNames[i]), out Color value))
+                {
+                    colors[i] = value;
+                }
+            }
+        }
+
+        // 누르거나 누른 채 끌면 그곳을 본다. 끌다가 미니맵을 벗어나도 이어진다
+        private void OnPointerDown(PointerDownEvent pointer)
+        {
+            if (pointer.button != 0 || !hud.CanControl) return;
+
+            image.CapturePointer(pointer.pointerId);
+            MoveView(pointer.localPosition);
+        }
+
+        private void OnPointerMove(PointerMoveEvent pointer)
+        {
+            if (!image.HasPointerCapture(pointer.pointerId)) return;
+
+            if (hud.CanControl) MoveView(pointer.localPosition);
+            else image.ReleasePointer(pointer.pointerId);
+        }
+
+        private void OnPointerUp(PointerUpEvent pointer)
+        {
+            if (pointer.button == 0 && image.HasPointerCapture(pointer.pointerId))
+            {
+                image.ReleasePointer(pointer.pointerId);
+            }
         }
 
         private void Update()
         {
-            if (dragging)
-            {
-                if (!input.Place.IsPressed() || !IsVisible || modeController.CurrentMode != GameMode.Build)
-                {
-                    dragging = false;
-                }
-                else
-                {
-                    MoveView(input.Point.ReadValue<Vector2>());
-                }
-            }
             if (!IsVisible || Time.unscaledTime < nextRefresh) return;
 
             nextRefresh = Time.unscaledTime + RefreshSeconds;
             Redraw();
-        }
-
-        private void OnDisable()
-        {
-            dragging = false;
         }
 
         private void OnDestroy()
@@ -191,12 +224,10 @@ namespace TowerDefense.UI
         }
 
         // 끌다가 미니맵을 벗어나면 가장자리를 본다
-        private void MoveView(Vector2 screenPoint)
+        private void MoveView(Vector2 local)
         {
-            Rect rect = GetRect();
-            Vector2 point = ToGui(screenPoint);
-            float u = Mathf.Clamp01((point.x - rect.x) / rect.width);
-            float v = Mathf.Clamp01((rect.yMax - point.y) / rect.height);
+            float u = Mathf.Clamp01(local.x / image.layout.width);
+            float v = Mathf.Clamp01(1f - local.y / image.layout.height);
             cameraRig.Focus(grid.Origin + new Vector3(u * grid.Width, 0f, v * grid.Height) * grid.CellSize);
         }
 
@@ -209,9 +240,10 @@ namespace TowerDefense.UI
                 {
                     var cell = new Vector2Int(x, y);
                     int index = y * grid.Width + x;
-                    pixels[index] = fog.IsVisible(cell) ? ground[index]
-                        : fog.IsExplored(cell) ? Dim(ground[index])
-                        : UnseenColor;
+                    Color32 floor = bare[index] ? Color(Dot.Ground) : ground[index];
+                    pixels[index] = fog.IsVisible(cell) ? floor
+                        : fog.IsExplored(cell) ? Dim(floor)
+                        : Color(Dot.Unseen);
                 }
             }
         }
@@ -227,14 +259,14 @@ namespace TowerDefense.UI
             float time = Mathf.Max(spawner.Elapsed, spawner.SpawnStartTime);
             foreach (SpawnPoint spawn in spawner.GetAmbientSpawns(time))
             {
-                DrawEdge(spawn, AmbientDepth, AmbientColor);
+                DrawEdge(spawn, AmbientDepth, Color(Dot.Ambient));
             }
             if (!spawner.TryGetAlert(out int number, out _, out _)) return;
 
             bool bright = Mathf.Repeat(Time.unscaledTime * BlinkPerSecond, 1f) < 0.5f;
             foreach (SpawnPoint side in spawner.GetRaidSides(number))
             {
-                DrawEdge(side, RaidDepth, bright ? RaidColor : RaidDimColor);
+                DrawEdge(side, RaidDepth, Color(bright ? Dot.Raid : Dot.RaidDim));
             }
         }
 
@@ -261,7 +293,8 @@ namespace TowerDefense.UI
 
                 // 타워가 올라간 벽은 타워로 보여준다
                 bool tower = structure is Tower || structure.Rider != null;
-                Paint(structure.Cell, tower ? TowerColor : structure.Definition.IsBarrier ? WallColor : BuildingColor);
+                Dot kind = tower ? Dot.Tower : structure.Definition.IsBarrier ? Dot.Wall : Dot.Building;
+                Paint(structure.Cell, Color(kind));
             }
         }
 
@@ -271,9 +304,9 @@ namespace TowerDefense.UI
             {
                 if (!enemy.IsAlive || !enemy.IsRevealed) continue;
 
-                if (enemy.Definition.IsBoss) Fill(enemy.Cell, 1, BossColor);
-                else if (enemy.IsGuarding) Paint(enemy.Cell, GuardColor);
-                else Paint(enemy.Cell, enemy.IsFlying ? FlyingColor : EnemyColor);
+                if (enemy.Definition.IsBoss) Fill(enemy.Cell, 1, Color(Dot.Boss));
+                else if (enemy.IsGuarding) Paint(enemy.Cell, Color(Dot.Guard));
+                else Paint(enemy.Cell, Color(enemy.IsFlying ? Dot.Flying : Dot.Enemy));
             }
         }
 
@@ -285,8 +318,8 @@ namespace TowerDefense.UI
             {
                 if (!fog.IsAnyExplored(nest.Cell, Nest.HalfSize)) continue;
 
-                Color32 color = !fog.IsAnyVisible(nest.Cell, Nest.HalfSize) ? Dim(NestColor)
-                    : nest.IsActive ? NestColor : SleepingNestColor;
+                Color32 color = !fog.IsAnyVisible(nest.Cell, Nest.HalfSize) ? Dim(Color(Dot.Nest))
+                    : Color(nest.IsActive ? Dot.Nest : Dot.NestQuiet);
                 Fill(nest.Cell, Nest.HalfSize, color);
             }
         }
@@ -299,15 +332,15 @@ namespace TowerDefense.UI
             {
                 if (visit.Enemy != null && visit.Enemy.IsRevealed)
                 {
-                    Fill(visit.Enemy.Cell, 1, EliteColor);
+                    Fill(visit.Enemy.Cell, 1, Color(Dot.Elite));
                     continue;
                 }
                 if (!bright) continue;
 
                 for (int i = -3; i <= 3; i++)
                 {
-                    Paint(visit.Cell + new Vector2Int(i, 0), EliteColor);
-                    Paint(visit.Cell + new Vector2Int(0, i), EliteColor);
+                    Paint(visit.Cell + new Vector2Int(i, 0), Color(Dot.Elite));
+                    Paint(visit.Cell + new Vector2Int(0, i), Color(Dot.Elite));
                 }
             }
         }
@@ -333,7 +366,7 @@ namespace TowerDefense.UI
                 for (int s = 0; s <= steps; s++)
                 {
                     Vector2 point = Vector2.Lerp(from, to, steps > 0 ? (float)s / steps : 0f);
-                    Paint(new Vector2Int(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y)), ViewColor);
+                    Paint(new Vector2Int(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y)), Color(Dot.View));
                 }
             }
         }
@@ -350,26 +383,6 @@ namespace TowerDefense.UI
         private void Paint(Vector2Int cell, Color32 color)
         {
             if (grid.Contains(cell)) pixels[cell.y * grid.Width + cell.x] = color;
-        }
-
-        private static Vector2 ToGui(Vector2 screenPoint)
-        {
-            return new Vector2(screenPoint.x, Screen.height - screenPoint.y);
-        }
-
-        private void OnGUI()
-        {
-            if (!IsVisible || texture == null) return;
-
-            // 맵 위의 글자보다 앞, 선택 화면보다 뒤에 그린다
-            GUI.depth = 5;
-            Rect rect = GetRect();
-            Color previous = GUI.color;
-            GUI.color = new Color(0.05f, 0.06f, 0.08f, 0.95f);
-            GUI.DrawTexture(new Rect(rect.x - Border, rect.y - Border, rect.width + Border * 2f,
-                rect.height + Border * 2f), Texture2D.whiteTexture);
-            GUI.color = previous;
-            GUI.DrawTexture(rect, texture);
         }
     }
 }

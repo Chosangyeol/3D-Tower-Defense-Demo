@@ -4,20 +4,20 @@ using TowerDefense.Game;
 using TowerDefense.Spawning;
 using UnityEngine;
 using UnityEngine.Serialization;
+using UnityEngine.UIElements;
 
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 습격 예고. 상시 습격의 적이 나오는 가장자리를 바닥에 표시하고,
-    /// 대습격을 알리는 동안에는 오는 가장자리를 칠하고 방향만 알린다. 종류, 수, 몰려나오는 구간은 알리지 않는다.
-    /// 정식 UI가 생기면 교체한다.
+    /// 습격 예고. 상시 습격의 적이 나오는 가장자리를 바닥에 표시하고,
+    /// 대습격을 알리는 동안에는 오는 가장자리를 칠하고 그 위에 방향만 알린다. 종류, 수, 몰려나오는 구간은 알리지 않는다.
     /// </summary>
+    [DefaultExecutionOrder(MapMarkerLayer.Order)]
     public class RaidForecastView : MonoBehaviour
     {
+        // 화면 가장자리와 글자 사이, 겹친 글자 사이의 간격 (패널 좌표)
         private const float Margin = 8f;
         private const float Gap = 2f;
-        private const float Padding = 16f;
-        private const float LabelHeight = 24f;
 
         // 글자가 피해야 하는 위쪽의 화면 요소
         private static readonly string[] TopPanels = { "top-left", "status" };
@@ -27,19 +27,18 @@ namespace TowerDefense.UI
         [FormerlySerializedAs("paths")]
         [SerializeField] private EnemyNavigation navigation;
         [SerializeField] private GameModeController modeController;
-        [SerializeField] private Camera viewCamera;
-        [Tooltip("탑뷰에서 글자가 위쪽의 화면을 가리지 않게 피한다")]
+        [Tooltip("탑뷰에서 글자가 위쪽의 화면과 미니맵을 가리지 않게 피한다")]
         [SerializeField] private HudRoot hud;
-        [Tooltip("글자가 미니맵을 가리지 않게 피한다")]
-        [SerializeField] private Minimap minimap;
+        [SerializeField] private MapMarkerLayer layer;
         [Tooltip("나오는 가장자리의 가운데에서 이만큼 위에 글자를 띄운다")]
         [SerializeField, Min(0f)] private float height = 2.5f;
 
+        private readonly List<VisualElement> labels = new List<VisualElement>();
+        private readonly List<Rect> placed = new List<Rect>();
         private List<SpawnPoint> sides = new List<SpawnPoint>();
         private List<SpawnPoint> ambient = new List<SpawnPoint>();
         // 지금 보여주는 것을 만든 상태. 달라지면 다시 만든다
         private (int raid, int directions) shown = (-1, -1);
-        private GUIStyle label;
 
         /// <summary>알리는 대습격이 오는 가장자리. 알리는 대습격이 없으면 비어 있다.</summary>
         public IReadOnlyList<SpawnPoint> Sides
@@ -77,78 +76,74 @@ namespace TowerDefense.UI
             sides = spawner.GetRaidSides(number);
         }
 
-        private void OnGUI()
+        private void LateUpdate()
         {
-            if (sides.Count == 0) return;
+            while (labels.Count < sides.Count) labels.Add(CreateLabel());
 
-            EnsureStyle();
-
-            // 다른 화면과 안내보다 뒤에 그린다
-            GUI.depth = 10;
-            var placed = new List<Rect>();
-            foreach (SpawnPoint side in sides)
+            placed.Clear();
+            for (int i = 0; i < labels.Count; i++)
             {
-                var content = new GUIContent(Describe(side));
-                if (!TryGetLabelRect(side, label.CalcSize(content).x + Padding, out Rect area)) continue;
+                VisualElement anchor = labels[i];
+                var label = (Label)anchor[0];
+                bool wanted = i < sides.Count && hud.IsVisible;
+                if (wanted) label.text = Describe(sides[i]);
+
+                Rect area = default;
+                bool visible = wanted && TryGetArea(sides[i], label.layout.size, out area);
+                // 크기를 재야 하므로 감추는 동안에도 배치는 해 둔다
+                anchor.style.visibility = visible ? Visibility.Visible : Visibility.Hidden;
+                if (!visible) continue;
 
                 // 가까운 글자끼리 겹치면 아래로 민다
-                for (int i = 0; i < placed.Count; i++)
+                for (int other = 0; other < placed.Count; other++)
                 {
-                    if (!area.Overlaps(placed[i])) continue;
+                    if (!area.Overlaps(placed[other])) continue;
 
-                    area.y = placed[i].yMax + Gap;
-                    i = -1;
+                    area.y = placed[other].yMax + Gap;
+                    other = -1;
                 }
                 placed.Add(area);
-
-                // 밝은 하늘이나 길 위에서도 읽히게 어두운 바탕을 깐다
-                Color previous = GUI.color;
-                GUI.color = new Color(0.06f, 0.07f, 0.09f, 0.85f);
-                GUI.DrawTexture(area, Texture2D.whiteTexture);
-                GUI.color = previous;
-                GUI.Label(area, content, label);
+                MapMarkerLayer.Place(anchor, new Vector2(area.center.x, area.yMax));
             }
         }
 
-        private void EnsureStyle()
+        private VisualElement CreateLabel()
         {
-            if (label != null) return;
-
-            label = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontStyle = FontStyle.Bold,
-                wordWrap = false
-            };
-            var text = new Color(1f, 0.8f, 0.4f);
-            label.normal.textColor = text;
-            label.hover.textColor = text;
+            var label = new Label();
+            label.AddToClassList("text");
+            label.AddToClassList("bold");
+            label.AddToClassList("tag");
+            label.AddToClassList("tag--raid");
+            VisualElement anchor = layer.Create(label);
+            anchor.style.visibility = Visibility.Hidden;
+            return anchor;
         }
 
         // 탑뷰에서는 화면 밖의 것도 가장자리에 보여주고, 1인칭에서는 보이는 방향일 때만 보여준다
-        private bool TryGetLabelRect(SpawnPoint spawn, float width, out Rect area)
+        private bool TryGetArea(SpawnPoint spawn, Vector2 size, out Rect area)
         {
             area = default;
-            Vector3 screen = viewCamera.WorldToScreenPoint(spawn.Position + Vector3.up * height);
-            if (screen.z <= 0f) return false;
+            if (float.IsNaN(size.x) || size.x <= 0f) return false;
+            if (!layer.TryProject(spawn.Position + Vector3.up * height, out Vector2 point)) return false;
 
-            area = new Rect(screen.x - width * 0.5f, Screen.height - screen.y - LabelHeight, width, LabelHeight);
-            Rect map = minimap.GetRect();
+            area = new Rect(point.x - size.x * 0.5f, point.y - size.y, size.x, size.y);
+            Vector2 screen = layer.Size;
+            Rect map = hud.Find("minimap").worldBound;
             if (modeController.CurrentMode != GameMode.Build)
             {
-                bool onScreen = area.Overlaps(new Rect(0f, 0f, Screen.width, Screen.height));
-                if (area.Overlaps(map)) area.x = map.x - width - Margin;
+                bool onScreen = area.Overlaps(new Rect(Vector2.zero, screen));
+                if (area.Overlaps(map)) area.x = map.x - size.x - Margin;
                 return onScreen;
             }
 
-            area.x = Mathf.Clamp(area.x, Margin, Screen.width - width - Margin);
-            area.y = Mathf.Clamp(area.y, Margin, Screen.height - LabelHeight - Margin);
+            area.x = Mathf.Clamp(area.x, Margin, screen.x - size.x - Margin);
+            area.y = Mathf.Clamp(area.y, Margin, screen.y - size.y - Margin);
             foreach (string panel in TopPanels)
             {
-                Rect taken = hud.GetScreenRect(hud.Find(panel));
-                if (area.Overlaps(taken)) area.y = taken.yMax;
+                Rect taken = hud.Find(panel).worldBound;
+                if (area.Overlaps(taken)) area.y = taken.yMax + Gap;
             }
-            if (area.Overlaps(map)) area.x = map.x - width - Margin;
+            if (area.Overlaps(map)) area.x = map.x - size.x - Margin;
             return true;
         }
     }

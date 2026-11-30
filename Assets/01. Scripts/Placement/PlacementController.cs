@@ -27,11 +27,8 @@ namespace TowerDefense.Placement
         [SerializeField] private StructureBuilder builder;
         [SerializeField] private PlacementPreview preview;
         [SerializeField] private HudRoot hud;
-        [SerializeField] private StructureWindow window;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
-        [SerializeField] private JobPanel jobPanel;
-        [SerializeField] private Minimap minimap;
 
         private static readonly BuildCategory[] Categories =
             { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Production, BuildCategory.Special };
@@ -47,6 +44,8 @@ namespace TowerDefense.Placement
         public Structure Selected { get; private set; }
         /// <summary>설치 모드에서 미리보기를 보여주는 칸. 없으면 null.</summary>
         public Vector2Int? PreviewCell { get; private set; }
+        /// <summary>포인터가 가리키는 설치물. 맵을 가리키지 않거나 배치 모드가 아니면 null.</summary>
+        public Structure Hovered { get; private set; }
         /// <summary>설치 막대에서 펼친 분류. 접혀 있으면 null.</summary>
         public BuildCategory? OpenCategory { get; private set; }
 
@@ -171,6 +170,7 @@ namespace TowerDefense.Placement
         private void Update()
         {
             PreviewCell = null;
+            Hovered = null;
             if (modeController.CurrentMode != GameMode.Build)
             {
                 preview.Hide();
@@ -192,10 +192,9 @@ namespace TowerDefense.Placement
             Vector2 pointer = input.Point.ReadValue<Vector2>();
             bool pressed = input.Place.WasPressedThisFrame();
 
-            IMapOverlay overlay = FindOverlay(pointer);
-            if (overlay != null)
+            // 화면의 패널과 버튼 위의 클릭은 화면이 받는다
+            if (hud.IsPointerOver(pointer))
             {
-                if (pressed) overlay.Click(pointer);
                 ShowSelected();
                 return;
             }
@@ -203,14 +202,6 @@ namespace TowerDefense.Placement
             bool onGrid = TryGetPointedCell(pointer, out Vector2Int cell);
             if (Placing != null) UpdatePlacing(onGrid, cell, pressed);
             else UpdateSelecting(onGrid, cell, pressed);
-        }
-
-        private IMapOverlay FindOverlay(Vector2 pointer)
-        {
-            if (window.IsPointerOver(pointer)) return window;
-            if (jobPanel.IsPointerOver(pointer)) return jobPanel;
-            if (minimap.IsPointerOver(pointer)) return minimap;
-            return hud.IsPointerOver(pointer) ? (IMapOverlay)hud : null;
         }
 
         private void UpdatePlacing(bool onGrid, Vector2Int cell, bool pressed)
@@ -221,6 +212,7 @@ namespace TowerDefense.Placement
                 return;
             }
 
+            if (builder.TryGetTopStructure(cell, out Structure under)) Hovered = under;
             // 이미 설치한 칸에서는 그것의 범위를 보여준다. 그 위에 올릴 수 있으면 고스트를 보여준다
             if (!builder.TryGetSupport(Placing, cell, out _)
                 && builder.TryGetTopStructure(cell, out Structure occupied))
@@ -279,6 +271,7 @@ namespace TowerDefense.Placement
         {
             Structure hovered = null;
             if (onGrid) builder.TryGetTopStructure(cell, out hovered);
+            Hovered = hovered;
             // 빈 곳을 클릭하면 선택이 풀린다. 설치물을 선택하면 창이 가려지지 않게 목록을 접는다
             if (pressed)
             {

@@ -10,9 +10,8 @@ using UnityEngine.Rendering;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 마력 표시. 마력과 관계있는 것을 설치하거나 선택하면 바닥에 마력이 닿는 칸을 칠하고,
-    /// 마력탑은 그 탑의 범위를 다른 색으로 보여준다. 마력이 닿지 않는 설치물 위에는 글자를 띄운다.
-    /// 정식 UI가 생기면 교체한다.
+    /// 마력 범위 표시. 마력과 관계있는 것을 설치하거나 선택하면 바닥에 마력이 닿는 칸을 칠하고,
+    /// 마력탑은 그 탑의 범위를 다른 색으로 보여준다. 마력이 닿지 않는 설치물의 알림은 StructureMarkers가 맡는다.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class PowerView : MonoBehaviour
@@ -25,22 +24,13 @@ namespace TowerDefense.UI
             Off      // 연결되지 않은 마력탑의 범위
         }
 
-        private const float LabelWidth = 76f;
-        private const float LabelHeight = 20f;
-
         [SerializeField] private PowerGrid power;
         [SerializeField] private BuildGrid grid;
         [SerializeField] private PlacementController placement;
-        [SerializeField] private StructureRegistry registry;
         [SerializeField] private GameModeController modeController;
-        [SerializeField] private Camera viewCamera;
-        [SerializeField] private ResearchPanel researchPanel;
-        [SerializeField] private HudRoot hud;
         [Tooltip("바닥 칠의 높이. 물과 늪보다 높고 경로 표시보다 낮아야 한다")]
         [SerializeField] private float heightOffset = 0.07f;
         [SerializeField, Range(0.1f, 1f)] private float tileFill = 0.86f;
-        [Tooltip("설치물의 바닥에서 이만큼 위에 글자를 띄운다")]
-        [SerializeField, Min(0f)] private float labelHeight = 3.3f;
         [Header("바닥 색")]
         [SerializeField] private Material coveredMaterial;
         [SerializeField] private Material addedMaterial;
@@ -49,7 +39,6 @@ namespace TowerDefense.UI
         // 지금 칠한 것을 만든 상태. 달라지면 다시 칠한다
         private (int version, bool shown, int range, Vector2Int cell) drawn = (-1, false, 0, default);
         private Mesh mesh;
-        private GUIStyle label;
 
         /// <summary>바닥에 마력이 닿는 칸을 칠하고 있는지 여부.</summary>
         public bool IsShowingArea => drawn.shown;
@@ -146,51 +135,6 @@ namespace TowerDefense.UI
                 vertices.Add(transform.InverseTransformPoint(middle + new Vector3(half, 0f, -half)));
                 target.AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3 });
             }
-        }
-
-        private void OnGUI()
-        {
-            if (researchPanel.IsOpen) return;
-
-            // 다른 화면과 안내보다 뒤에 그린다
-            GUI.depth = 20;
-            if (label == null)
-            {
-                label = new GUIStyle(GUI.skin.label)
-                    { alignment = TextAnchor.MiddleCenter, fontSize = 11, fontStyle = FontStyle.Bold, wordWrap = false };
-                label.normal.textColor = new Color(1f, 0.55f, 0.5f);
-                label.hover.textColor = label.normal.textColor;
-            }
-
-            foreach (Structure structure in registry.Placed)
-            {
-                string message = GetWarning(structure);
-                if (message == null) continue;
-
-                // 위에 타워가 있는 것은 타워 쪽에 글자를 띄우므로, 올라간 것은 그 높이만큼 위에 둔다
-                Vector3 screen = viewCamera.WorldToScreenPoint(structure.transform.position + Vector3.up * labelHeight);
-                if (screen.z <= 0f) continue;
-
-                var area = new Rect(screen.x - LabelWidth * 0.5f, Screen.height - screen.y - LabelHeight, LabelWidth,
-                    LabelHeight);
-                if (hud.Covers(area.center)) continue;
-
-                Color previous = GUI.color;
-                GUI.color = new Color(0.06f, 0.07f, 0.09f, 0.85f);
-                GUI.DrawTexture(area, Texture2D.whiteTexture);
-                GUI.color = previous;
-                GUI.Label(area, message, label);
-            }
-        }
-
-        /// <summary>설치물 위에 띄울 글자. 문제가 없으면 null.</summary>
-        public static string GetWarning(Structure structure)
-        {
-            if (structure.PowerUse > 0 && !structure.IsPowered) return "마력 없음";
-
-            return structure.Definition.GetPowerSupply(structure.Level) > 0 && !structure.IsConnectedSource
-                ? "연결 안 됨"
-                : null;
         }
     }
 }

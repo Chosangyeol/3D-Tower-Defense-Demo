@@ -25,9 +25,8 @@ namespace TowerDefense.UI
         {
             public StructureDefinition Definition;
             public Button Button;
-            public VisualElement Costs;
+            public CostRow Costs;
             public Label Meta;
-            public readonly List<ResourceChip> Chips = new List<ResourceChip>();
         }
 
         private static readonly BuildCategory[] Categories =
@@ -48,12 +47,12 @@ namespace TowerDefense.UI
 
         private readonly Dictionary<BuildCategory, Button> categoryButtons = new Dictionary<BuildCategory, Button>();
         private readonly List<Slot> slots = new List<Slot>();
-        private readonly List<ResourceChip> tooltipChips = new List<ResourceChip>();
         private VisualElement bottom;
         private VisualElement categoryBar;
         private VisualElement slotList;
         private VisualElement tooltip;
-        private VisualElement tooltipCosts;
+        private CostRow tooltipCosts;
+        private VisualElement window;
         private Label tooltipTitle;
         private Label tooltipBody;
         private Label tooltipNote;
@@ -66,12 +65,15 @@ namespace TowerDefense.UI
         public Button SpeedButton { get; private set; }
         public Button PauseButton { get; private set; }
 
-        /// <summary>막대의 위쪽 끝. 목록을 펼치면 목록의 위쪽 끝. 화면 좌표(왼쪽 위 기준).</summary>
+        /// <summary>
+        /// 아래 가운데 화면의 위쪽 끝. 설치물 창이나 펼친 목록이 있으면 그 위쪽 끝이다. 화면 좌표(왼쪽 위 기준).
+        /// </summary>
         public float Top
         {
             get
             {
-                Rect area = hud.GetScreenRect(placement.OpenCategory != null ? slotList : categoryBar);
+                Rect area = hud.GetScreenRect(placement.Selected != null ? window
+                    : placement.OpenCategory != null ? slotList : categoryBar);
                 // 화면을 배치하기 전에는 대략의 높이를 쓴다
                 return area.height > 0f ? area.y : Screen.height - 80f;
             }
@@ -95,7 +97,9 @@ namespace TowerDefense.UI
             categoryBar = hud.Find("category-bar");
             slotList = hud.Find("slot-list");
             tooltip = hud.Find("tooltip");
-            tooltipCosts = hud.Find("tooltip-costs");
+            window = hud.Find("structure-window");
+            tooltipCosts = new CostRow();
+            hud.Find("tooltip-costs").Add(tooltipCosts);
             tooltipTitle = hud.Find<Label>("tooltip-title");
             tooltipBody = hud.Find<Label>("tooltip-body");
             tooltipNote = hud.Find<Label>("tooltip-note");
@@ -199,8 +203,7 @@ namespace TowerDefense.UI
             var title = new Label(key + definition.DisplayName) { pickingMode = PickingMode.Ignore };
             title.AddToClassList("text");
             title.AddToClassList("bold");
-            slot.Costs = new VisualElement { pickingMode = PickingMode.Ignore };
-            slot.Costs.AddToClassList("slot__costs");
+            slot.Costs = new CostRow();
             slot.Meta = new Label { pickingMode = PickingMode.Ignore };
             slot.Meta.AddToClassList("text");
             slot.Meta.AddToClassList("slot__meta");
@@ -219,31 +222,9 @@ namespace TowerDefense.UI
             bool available = unlocked && !full;
             slot.Button.EnableInClassList("td-button--on", definition == placement.Placing);
             slot.Button.EnableInClassList("td-button--off", !available);
-            ShowCosts(slot.Costs, slot.Chips,
-                available ? builder.GetCost(definition) : new List<ResourceAmount>());
+            // 모자라는 자원은 눈에 띄게 한다
+            slot.Costs.Set(available ? builder.GetCost(definition) : null, wallet);
             slot.Meta.text = !unlocked ? "잠김 · 연구에서 해금" : full ? "건설됨" : DescribeNeeds(definition);
-        }
-
-        // 모자라는 자원은 눈에 띄게 한다
-        private void ShowCosts(VisualElement area, List<ResourceChip> chips, IReadOnlyList<ResourceAmount> cost)
-        {
-            bool same = chips.Count == cost.Count;
-            for (int i = 0; same && i < chips.Count; i++) same = chips[i].Resource == cost[i].resource;
-            if (!same)
-            {
-                chips.Clear();
-                area.Clear();
-                foreach (ResourceAmount item in cost)
-                {
-                    var chip = new ResourceChip(item.resource, true);
-                    chips.Add(chip);
-                    area.Add(chip);
-                }
-            }
-            for (int i = 0; i < chips.Count; i++)
-            {
-                chips[i].Set($"{cost[i].amount}", wallet.GetAmount(cost[i].resource) < cost[i].amount);
-            }
         }
 
         private static string DescribeNeeds(StructureDefinition definition)
@@ -264,14 +245,8 @@ namespace TowerDefense.UI
 
             tooltipTitle.text = hovered.DisplayName;
             tooltipBody.text = Describe(hovered);
-            List<ResourceAmount> cost = builder.GetCost(hovered);
-            ShowCosts(tooltipCosts, tooltipChips, cost);
             // 설명에서는 자원의 이름까지 보여준다
-            for (int i = 0; i < tooltipChips.Count; i++)
-            {
-                tooltipChips[i].Set($"{cost[i].resource.DisplayName} {cost[i].amount}",
-                    wallet.GetAmount(cost[i].resource) < cost[i].amount);
-            }
+            tooltipCosts.Set(builder.GetCost(hovered), wallet, true);
 
             var notes = new List<string>();
             string needs = DescribeNeeds(hovered);

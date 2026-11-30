@@ -1,6 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="../Theme/Theme.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <!-- 맵 위의 표시. 다른 화면보다 뒤에 그린다 -->
+        <ui:VisualElement name="world" class="world" picking-mode="Ignore" />
+
         <ui:VisualElement name="top-left" class="top-left" picking-mode="Ignore">
             <ui:VisualElement name="resources" class="panel">
                 <ui:VisualElement name="resource-chips" class="resources__line" />
@@ -14,6 +17,14 @@
             <ui:VisualElement name="menu-column" class="menu-column" picking-mode="Ignore">
                 <ui:Button name="research" class="td-button" focusable="false" />
                 <ui:Button name="jobs" class="td-button" focusable="false" />
+            </ui:VisualElement>
+            <ui:VisualElement name="job-panel" class="panel job-panel hidden">
+                <ui:Label class="text muted job-panel__title" text="위에 있는 곳부터 주민이 일합니다" picking-mode="Ignore" />
+                <ui:VisualElement name="job-list" picking-mode="Ignore" />
+                <ui:VisualElement name="job-reserves" picking-mode="Ignore">
+                    <ui:Label class="text muted job-panel__title" text="가공에 쓰지 않고 남길 양" picking-mode="Ignore" />
+                    <ui:VisualElement name="reserve-list" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -32,11 +43,40 @@
             <ui:VisualElement name="bosses" picking-mode="Ignore" />
         </ui:VisualElement>
 
+        <ui:VisualElement name="top-right" class="top-right" picking-mode="Ignore">
+            <ui:VisualElement name="minimap" class="panel minimap">
+                <ui:VisualElement name="minimap-image" class="minimap__image" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <ui:VisualElement name="bottom-center" class="bottom-center" picking-mode="Ignore">
+            <ui:VisualElement name="structure-window" class="panel window hidden">
+                <ui:VisualElement class="window__header" picking-mode="Ignore">
+                    <ui:VisualElement class="window__heading" picking-mode="Ignore">
+                        <ui:Label name="window-title" class="text bold window__title" picking-mode="Ignore" />
+                        <ui:VisualElement class="window__health" picking-mode="Ignore">
+                            <ui:VisualElement class="bar window__bar" picking-mode="Ignore">
+                                <ui:VisualElement name="window-health-fill" class="bar__fill" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:Label name="window-health" class="text muted" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="window-tabs" class="window__tabs" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="window-content" class="window__content" picking-mode="Ignore">
+                    <ui:VisualElement name="window-info" picking-mode="Ignore">
+                        <ui:Label name="window-description" class="text window__text" picking-mode="Ignore" />
+                        <ui:Label name="window-state" class="text window__text muted" picking-mode="Ignore" />
+                        <ui:VisualElement name="window-attachments" class="window__line" picking-mode="Ignore" />
+                        <ui:VisualElement name="window-actions" class="window__line" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="window-bottom" class="window__line window__bottom" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:VisualElement name="tooltip" class="panel tooltip hidden" picking-mode="Ignore">
                 <ui:Label name="tooltip-title" class="text bold tooltip__title" picking-mode="Ignore" />
                 <ui:Label name="tooltip-body" class="text tooltip__body" picking-mode="Ignore" />
-                <ui:VisualElement name="tooltip-costs" class="slot__costs" picking-mode="Ignore" />
+                <ui:VisualElement name="tooltip-costs" picking-mode="Ignore" />
                 <ui:Label name="tooltip-note" class="text slot__meta muted" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="hint" class="text panel hint hidden" picking-mode="Ignore" />

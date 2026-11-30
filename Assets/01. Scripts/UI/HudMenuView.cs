@@ -36,9 +36,6 @@ namespace TowerDefense.UI
 
         public bool IsHelpOpen { get; private set; }
 
-        /// <summary>일자리 버튼의 영역. 화면 좌표(왼쪽 위 기준). 아직 배치되지 않았으면 빈 영역.</summary>
-        public Rect JobButtonRect => hud.GetScreenRect(jobButton);
-
         private void Start()
         {
             researchButton = hud.Find<Button>("research");

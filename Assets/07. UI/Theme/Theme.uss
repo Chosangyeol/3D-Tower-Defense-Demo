@@ -14,6 +14,12 @@
     --gold: rgb(255, 209, 102);
     --health: rgb(224, 82, 74);
     --track: rgb(34, 48, 82);
+    --good: rgb(96, 214, 112);
+    --nest: rgb(191, 89, 230);
+    --elite: rgb(255, 173, 26);
+    --power: rgb(255, 122, 107);
+    --unlinked: rgb(255, 209, 102);
+    --marker-bg: rgba(10, 14, 28, 0.88);
     /* 화면 가장자리 스크롤 영역에 걸치지 않게 띄우는 간격 */
     --screen-margin: 20px;
 }
@@ -187,6 +193,14 @@
     background-color: var(--health);
 }
 
+.bar__fill--middle {
+    background-color: var(--gold);
+}
+
+.bar__fill--good {
+    background-color: var(--good);
+}
+
 .status__base {
     width: 240px;
     margin: 2px 0 4px 0;
@@ -260,11 +274,6 @@
     -unity-text-align: upper-left;
 }
 
-.slot__costs {
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-
 .slot__meta {
     font-size: 13px;
 }
@@ -312,4 +321,305 @@
     margin-bottom: 6px;
     max-width: 460px;
     font-size: 14px;
+}
+
+/* 비용과 비용이 붙은 버튼 */
+
+.costs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.cost-button {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+}
+
+.cost-button .costs {
+    margin-left: 8px;
+}
+
+.cost-button .chip {
+    margin-right: 6px;
+}
+
+/* 설치물 창 */
+
+.window {
+    width: 580px;
+    margin-bottom: 6px;
+    padding: 10px 12px;
+}
+
+.window__header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.window__heading {
+    flex-shrink: 1;
+}
+
+.window__title {
+    font-size: 18px;
+    color: var(--title);
+}
+
+.window__health {
+    flex-direction: row;
+    align-items: center;
+    font-size: 13px;
+}
+
+.window__bar {
+    width: 160px;
+    margin-right: 8px;
+}
+
+.window__tabs {
+    flex-direction: row;
+}
+
+.window__tab {
+    min-width: 64px;
+    margin-left: 4px;
+    font-size: 14px;
+}
+
+.window__switch {
+    margin-right: 8px;
+    font-size: 14px;
+}
+
+.window__content {
+    min-height: 62px;
+    margin: 8px 0;
+}
+
+.window__text {
+    font-size: 14px;
+}
+
+.window__line {
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.window__line .cost-button {
+    margin: 4px 2px 0 2px;
+    font-size: 14px;
+}
+
+.window__bottom {
+    margin: 0 -2px;
+}
+
+#window-attachments, #window-actions {
+    margin: 0 -2px;
+}
+
+.window__grow {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.window__work {
+    min-width: 110px;
+}
+
+.window__wide {
+    margin-top: 8px;
+    min-height: 34px;
+    font-size: 14px;
+}
+
+/* 일자리 창 */
+
+.job-panel {
+    width: 300px;
+    margin-top: 2px;
+}
+
+.job-panel__title {
+    margin: 2px 0 4px 0;
+    font-size: 13px;
+}
+
+.job {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.job__rank {
+    width: 18px;
+    color: var(--muted);
+}
+
+.job__name {
+    flex-grow: 1;
+}
+
+.job__workers {
+    margin-right: 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.job__button {
+    width: 32px;
+    height: 28px;
+    margin-left: 4px;
+    padding: 0;
+    font-size: 13px;
+}
+
+/* 오른쪽 위: 미니맵 */
+
+.top-right {
+    position: absolute;
+    right: var(--screen-margin);
+    top: var(--screen-margin);
+}
+
+.minimap {
+    padding: 3px;
+}
+
+.minimap__image {
+    width: 288px;
+    height: 288px;
+    --minimap-ground: rgb(46, 54, 60);
+    --minimap-unseen: rgb(8, 10, 15);
+    --minimap-ambient: rgb(150, 60, 50);
+    --minimap-raid: rgb(255, 150, 30);
+    --minimap-raid-dim: rgb(170, 95, 25);
+    --minimap-wall: rgb(190, 190, 190);
+    --minimap-tower: rgb(70, 230, 255);
+    --minimap-building: rgb(255, 240, 200);
+    --minimap-base: rgb(255, 215, 40);
+    --minimap-enemy: rgb(255, 50, 40);
+    --minimap-flying: rgb(255, 140, 210);
+    --minimap-boss: rgb(255, 0, 255);
+    --minimap-nest: rgb(190, 70, 230);
+    --minimap-nest-quiet: rgb(110, 60, 140);
+    --minimap-guard: rgb(255, 120, 60);
+    --minimap-elite: rgb(255, 170, 0);
+    --minimap-player: rgb(60, 255, 90);
+    --minimap-view: rgb(255, 255, 255);
+}
+
+/* 맵 위의 표시 */
+
+.world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+/* 맵의 한 점에 놓는 자리. 안의 내용은 그 점의 위쪽 가운데에 온다 */
+.anchor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+.anchor__body {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    translate: -50% 0;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.anchor__body .text {
+    white-space: nowrap;
+}
+
+.marker__bar {
+    width: 46px;
+    height: 7px;
+    border-width: 1px;
+    border-color: var(--marker-bg);
+    background-color: var(--marker-bg);
+}
+
+.marker__icons {
+    flex-direction: row;
+    margin-bottom: 2px;
+}
+
+.marker__icon {
+    width: 22px;
+    height: 22px;
+    margin: 0 1px;
+    border-radius: 11px;
+    border-width: 1px;
+    border-color: var(--marker-bg);
+    background-color: var(--marker-bg);
+}
+
+.marker__icon--power {
+    color: var(--power);
+    border-color: var(--power);
+}
+
+.marker__icon--unlinked {
+    color: var(--unlinked);
+    border-color: var(--unlinked);
+}
+
+.marker__note {
+    margin-bottom: 2px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: var(--marker-bg);
+    font-size: 13px;
+}
+
+.tag {
+    padding: 3px 10px;
+    border-radius: 6px;
+    border-width: 1px;
+    background-color: var(--marker-bg);
+    font-size: 13px;
+}
+
+.tag .bar {
+    width: 90px;
+    height: 6px;
+    margin-top: 2px;
+}
+
+.tag--nest {
+    border-color: var(--nest);
+}
+
+.tag--nest .bar__fill {
+    background-color: var(--nest);
+}
+
+.tag--elite {
+    border-color: var(--elite);
+}
+
+.tag--elite .bar__fill {
+    background-color: var(--elite);
+}
+
+.tag--raid {
+    border-color: var(--gold);
+    color: var(--gold);
+    font-size: 15px;
 }
