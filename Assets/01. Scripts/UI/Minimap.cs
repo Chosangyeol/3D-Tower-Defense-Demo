@@ -8,6 +8,7 @@ using TowerDefense.Player;
 using TowerDefense.Spawning;
 using TowerDefense.Structures;
 using TowerDefense.Towers;
+using TowerDefense.Vision;
 using TowerDefense.World;
 using UnityEngine;
 
@@ -15,7 +16,9 @@ namespace TowerDefense.UI
 {
     /// <summary>
     /// 프로토타입용 임시 미니맵. 화면 오른쪽 위에 지형, 자원 노드, 설치물, 적, 둥지, 정예와 나타날 곳,
-    /// 적이 나오는 가장자리와 대습격의 구간, 탑뷰가 보는 범위를 보여준다. 탑뷰에서 누르거나 누른 채 끌면 그곳으로 시점을 옮긴다. 북쪽이 위다.
+    /// 적이 나오는 가장자리와 대습격이 오는 가장자리, 탑뷰가 보는 범위를 보여준다. 전장의 안개를 따라, 못 본 곳은
+    /// 가리고 본 곳은 지형·자원·둥지만 어둡게 보여주며, 적은 보이는 것만 보여준다. 탑뷰에서 누르거나 누른 채 끌면
+    /// 그곳으로 시점을 옮긴다. 북쪽이 위다.
     /// 클릭은 PlacementController가 전달한다. 정식 UI가 생기면 교체한다.
     /// </summary>
     public class Minimap : MonoBehaviour, IMapOverlay
@@ -27,12 +30,15 @@ namespace TowerDefense.UI
         private const float Border = 2f;
         // 다시 그리는 간격(초). 게임 속도와 상관없다
         private const float RefreshSeconds = 0.15f;
+        // 본 곳의 밝기
+        private const float ExploredBrightness = 0.45f;
         // 가장자리의 표시를 안쪽으로 칠하는 칸 수
         private const int AmbientDepth = 1;
         private const int RaidDepth = 3;
         private const float BlinkPerSecond = 2f;
 
         private static readonly Color32 GroundColor = new Color32(46, 54, 60, 255);
+        private static readonly Color32 UnseenColor = new Color32(8, 10, 15, 255);
         private static readonly Color32 AmbientColor = new Color32(150, 60, 50, 255);
         private static readonly Color32 RaidColor = new Color32(255, 150, 30, 255);
         private static readonly Color32 RaidDimColor = new Color32(170, 95, 25, 255);
@@ -66,6 +72,7 @@ namespace TowerDefense.UI
         [SerializeField] private PlayerLife playerLife;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
+        [SerializeField] private FogOfWar fog;
 
         private readonly Vector2[] corners = new Vector2[4];
         private Texture2D texture;
@@ -114,7 +121,7 @@ namespace TowerDefense.UI
         {
             if (texture == null) return;
 
-            System.Array.Copy(ground, pixels, ground.Length);
+            DrawGround();
             DrawSpawns();
             DrawStructures();
             DrawNests();
@@ -193,6 +200,28 @@ namespace TowerDefense.UI
             cameraRig.Focus(grid.Origin + new Vector3(u * grid.Width, 0f, v * grid.Height) * grid.CellSize);
         }
 
+        // 지형과 자원 노드를 시야에 맞춰 칠한다
+        private void DrawGround()
+        {
+            for (int y = 0; y < grid.Height; y++)
+            {
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    int index = y * grid.Width + x;
+                    pixels[index] = fog.IsVisible(cell) ? ground[index]
+                        : fog.IsExplored(cell) ? Dim(ground[index])
+                        : UnseenColor;
+                }
+            }
+        }
+
+        private static Color32 Dim(Color32 color)
+        {
+            return new Color32((byte)(color.r * ExploredBrightness), (byte)(color.g * ExploredBrightness),
+                (byte)(color.b * ExploredBrightness), 255);
+        }
+
         private void DrawSpawns()
         {
             float time = Mathf.Max(spawner.Elapsed, spawner.SpawnStartTime);
@@ -203,9 +232,9 @@ namespace TowerDefense.UI
             if (!spawner.TryGetAlert(out int number, out _, out _)) return;
 
             bool bright = Mathf.Repeat(Time.unscaledTime * BlinkPerSecond, 1f) < 0.5f;
-            foreach (SpawnForecast entrance in spawner.GetForecast(number))
+            foreach (SpawnPoint side in spawner.GetRaidSides(number))
             {
-                DrawEdge(entrance.Spawn, RaidDepth, bright ? RaidColor : RaidDimColor);
+                DrawEdge(side, RaidDepth, bright ? RaidColor : RaidDimColor);
             }
         }
 
@@ -240,7 +269,7 @@ namespace TowerDefense.UI
         {
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (!enemy.IsAlive) continue;
+                if (!enemy.IsAlive || !enemy.IsRevealed) continue;
 
                 if (enemy.Definition.IsBoss) Fill(enemy.Cell, 1, BossColor);
                 else if (enemy.IsGuarding) Paint(enemy.Cell, GuardColor);
@@ -248,22 +277,27 @@ namespace TowerDefense.UI
             }
         }
 
-        // 적을 보내는 둥지는 밝게, 아직 조용한 둥지는 어둡게 칠한다
+        // 발견한 둥지만 보여준다. 시야 안이면 적을 보내는 둥지는 밝게, 조용한 둥지는 어둡게 칠하고,
+        // 본 곳의 둥지는 지금의 상태를 알 수 없어 흐리게 칠한다
         private void DrawNests()
         {
             foreach (Nest nest in nests.Nests)
             {
-                Fill(nest.Cell, Nest.HalfSize, nest.IsActive ? NestColor : SleepingNestColor);
+                if (!fog.IsAnyExplored(nest.Cell, Nest.HalfSize)) continue;
+
+                Color32 color = !fog.IsAnyVisible(nest.Cell, Nest.HalfSize) ? Dim(NestColor)
+                    : nest.IsActive ? NestColor : SleepingNestColor;
+                Fill(nest.Cell, Nest.HalfSize, color);
             }
         }
 
-        // 나타난 정예는 크게, 예고한 곳은 깜빡이는 십자로 보여준다
+        // 보이는 정예는 크게, 예고한 곳과 안개에 가려진 정예가 나타난 곳은 깜빡이는 십자로 보여준다
         private void DrawElites()
         {
             bool bright = Mathf.Repeat(Time.unscaledTime * BlinkPerSecond, 1f) < 0.5f;
             foreach (RoamingElites.Visit visit in elites.Visits)
             {
-                if (visit.Enemy != null)
+                if (visit.Enemy != null && visit.Enemy.IsRevealed)
                 {
                     Fill(visit.Enemy.Cell, 1, EliteColor);
                     continue;

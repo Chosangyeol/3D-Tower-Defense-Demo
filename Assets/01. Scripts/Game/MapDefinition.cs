@@ -80,6 +80,8 @@ namespace TowerDefense.Game
         [SerializeField, Min(0)] private int basePowerSupply = 20;
         [Tooltip("기지의 마력이 닿는 반지름(칸)")]
         [SerializeField, Min(0)] private int basePowerRange = 7;
+        [Tooltip("기지의 시야 반지름(칸)")]
+        [SerializeField, Min(0)] private int baseSight = 14;
 
         [Header("주민과 식량")]
         [SerializeField] private ResourceDefinition food;
@@ -157,6 +159,7 @@ namespace TowerDefense.Game
         public int BaseHealth => baseHealth;
         public int BasePowerSupply => basePowerSupply;
         public int BasePowerRange => basePowerRange;
+        public int BaseSight => baseSight;
         public ResourceDefinition Food => food;
         public IReadOnlyList<ResourceDefinition> JobOrder => jobOrder;
         public int BaseHousing => baseHousing;

@@ -22,6 +22,10 @@ MonoBehaviour:
   maxHealth: 150
   barrier: 0
   dragPlace: 0
+  powerUse: 0
+  workers: 0
+  sight: 4
+  sightBeyondPower: 0
   prefab: {fileID: 1740419773155109625, guid: 6310783d7e868b24f9cd13679bc6b9f1, type: 3}
   special: 1
   description: "\uC5F0\uAD6C\uB97C \uD560 \uC218 \uC788\uAC8C \uD574 \uC900\uB2E4.
@@ -34,3 +38,12 @@ MonoBehaviour:
       amount: 40
     description: "\uD0C0\uC6CC\uC640 \uB9C8\uBC95\uC758 \uD2B9\uC218 \uB2A5\uB825
       \uC5F0\uAD6C \uAC00\uB2A5"
+    maxHealth: 0
+    powerUse: 0
+    powerSupply: 0
+    powerRange: 0
+  attachments: []
+  towerMountHeight: 0
+  housing: 0
+  powerSupply: 0
+  powerRange: 0

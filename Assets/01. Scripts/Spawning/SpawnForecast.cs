@@ -37,18 +37,5 @@ namespace TowerDefense.Spawning
             if (index < 0) entries.Add(new Entry(enemy, count));
             else entries[index] = new Entry(enemy, entries[index].Count + count);
         }
-
-        /// <summary>"일반 11, 탱커 2" 형태의 글자.</summary>
-        public string DescribeEnemies()
-        {
-            var parts = new List<string>();
-            foreach (Entry entry in entries)
-            {
-                parts.Add(entry.Enemy.IsBoss
-                    ? $"보스 {entry.Enemy.DisplayName}"
-                    : $"{entry.Enemy.DisplayName} {entry.Count}");
-            }
-            return string.Join(", ", parts);
-        }
     }
 }

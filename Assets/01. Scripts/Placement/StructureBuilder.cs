@@ -8,6 +8,7 @@ using TowerDefense.Game;
 using TowerDefense.Grid;
 using TowerDefense.Structures;
 using TowerDefense.Upgrades;
+using TowerDefense.Vision;
 using UnityEngine;
 
 namespace TowerDefense.Placement
@@ -27,6 +28,8 @@ namespace TowerDefense.Placement
         [SerializeField] private RunModifiers modifiers;
         [SerializeField] private ResearchState research;
         [SerializeField] private StructureRegistry registry;
+        [Tooltip("지금 시야 안에만 설치할 수 있다")]
+        [SerializeField] private FogOfWar fog;
 
         /// <summary>설치물이 부서져 사라질 때 호출된다.</summary>
         public event Action<Structure> Destroyed;
@@ -211,10 +214,10 @@ namespace TowerDefense.Placement
             return position;
         }
 
-        /// <summary>그것을 설치할 수 있는 칸인지 확인한다. 비용은 따로 확인한다.</summary>
+        /// <summary>그것을 설치할 수 있는 칸인지 확인한다. 지금 시야 안이어야 한다. 비용은 따로 확인한다.</summary>
         public bool CanPlace(StructureDefinition definition, Vector2Int cell)
         {
-            if (definition == null
+            if (definition == null || !fog.IsVisible(cell)
                 || (!TryGetSupport(definition, cell, out _) && !definition.FitsCell(grid, cell))) return false;
 
             // 지상의 적의 몸이 걸치거나 플레이어가 서 있는 칸에는 설치할 수 없다

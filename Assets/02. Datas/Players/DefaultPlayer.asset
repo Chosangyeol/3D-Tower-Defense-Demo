@@ -17,6 +17,7 @@ MonoBehaviour:
   sprintSpeed: 8
   jumpHeight: 1.2
   gravity: -20
+  sightRadius: 12
   maxMana: 100
   manaRegenPerSecond: 12
   maxHealth: 100

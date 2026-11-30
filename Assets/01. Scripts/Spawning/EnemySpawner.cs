@@ -143,6 +143,17 @@ namespace TowerDefense.Spawning
             return result;
         }
 
+        /// <summary>그 대습격의 적이 나오는 가장자리 전체. 구간을 숨기고 방향만 알릴 때 쓴다.</summary>
+        public List<SpawnPoint> GetRaidSides(int number)
+        {
+            var result = new List<SpawnPoint>();
+            foreach (SpawnForecast entrance in GetForecast(number))
+            {
+                result.Add(navigation.Find(entrance.Spawn.Name));
+            }
+            return result;
+        }
+
         /// <summary>그 대습격의 적이 그 가장자리에서 몰려나오는 구간.</summary>
         public SpawnPoint GetRaidSpawn(int number, SpawnPoint side)
         {
@@ -163,17 +174,6 @@ namespace TowerDefense.Spawning
 
                 SpawnPoint spawn = navigation.Find(unlock.entrance);
                 if (spawn != null && !result.Contains(spawn)) result.Add(spawn);
-            }
-            return result;
-        }
-
-        /// <summary>그 시각의 상시 습격에 나오는 적의 종류.</summary>
-        public List<EnemyDefinition> GetAmbientEnemies(float time)
-        {
-            var result = new List<EnemyDefinition>();
-            foreach (AmbientEnemy entry in Campaign.AmbientEnemies)
-            {
-                if (entry.time <= time && entry.enemy != null && !result.Contains(entry.enemy)) result.Add(entry.enemy);
             }
             return result;
         }

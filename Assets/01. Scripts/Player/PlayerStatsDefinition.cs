@@ -19,6 +19,9 @@ namespace TowerDefense.Player
         [SerializeField, Min(0f)] private float jumpHeight = 1.2f;
         [SerializeField] private float gravity = -20f;
 
+        [Tooltip("전장의 안개를 걷는 시야의 반지름(칸)")]
+        [SerializeField, Min(0)] private int sightRadius = 12;
+
         [Header("마나")]
         [SerializeField, Min(1f)] private float maxMana = 100f;
         [SerializeField, Min(0f)] private float manaRegenPerSecond = 12f;
@@ -39,6 +42,7 @@ namespace TowerDefense.Player
         [Header("스킬 (화면에 보이는 순서)")]
         [SerializeField] private SkillDefinition[] skills = new SkillDefinition[0];
 
+        public int SightRadius => sightRadius;
         public float MaxHealth => maxHealth;
         public float HealDelay => healDelay;
         public float HealPerSecond => healPerSecond;

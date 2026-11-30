@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TowerDefense.Effects;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Spawning;
@@ -10,7 +9,7 @@ namespace TowerDefense.UI
 {
     /// <summary>
     /// 프로토타입용 임시 습격 예고. 상시 습격의 적이 나오는 가장자리를 바닥에 표시하고,
-    /// 대습격을 알리는 동안에는 몰려나오는 구간과 그 위의 적의 종류와 수를 보여준다.
+    /// 대습격을 알리는 동안에는 오는 가장자리를 칠하고 방향만 알린다. 종류, 수, 몰려나오는 구간은 알리지 않는다.
     /// 정식 UI가 생기면 교체한다.
     /// </summary>
     public class RaidForecastView : MonoBehaviour
@@ -27,92 +26,70 @@ namespace TowerDefense.UI
         [SerializeField] private EnemySpawner spawner;
         [FormerlySerializedAs("paths")]
         [SerializeField] private EnemyNavigation navigation;
-        [SerializeField] private RunModifiers modifiers;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private Camera viewCamera;
         [Tooltip("탑뷰에서 글자가 위쪽의 화면을 가리지 않게 피한다")]
         [SerializeField] private HudRoot hud;
         [Tooltip("글자가 미니맵을 가리지 않게 피한다")]
         [SerializeField] private Minimap minimap;
-        [Tooltip("나오는 구간의 가운데에서 이만큼 위에 글자를 띄운다")]
+        [Tooltip("나오는 가장자리의 가운데에서 이만큼 위에 글자를 띄운다")]
         [SerializeField, Min(0f)] private float height = 2.5f;
 
-        private List<SpawnForecast> forecast = new List<SpawnForecast>();
-        private readonly List<SpawnPoint> marked = new List<SpawnPoint>();
-        private bool stale = true;
+        private List<SpawnPoint> sides = new List<SpawnPoint>();
+        private List<SpawnPoint> ambient = new List<SpawnPoint>();
         // 지금 보여주는 것을 만든 상태. 달라지면 다시 만든다
-        private (int raid, int directions) shown;
+        private (int raid, int directions) shown = (-1, -1);
         private GUIStyle label;
 
-        /// <summary>알리는 대습격의 곳별 적. 알리는 대습격이 없으면 비어 있다.</summary>
-        public IReadOnlyList<SpawnForecast> Forecast
+        /// <summary>알리는 대습격이 오는 가장자리. 알리는 대습격이 없으면 비어 있다.</summary>
+        public IReadOnlyList<SpawnPoint> Sides
         {
             get
             {
                 Refresh();
-                return forecast;
+                return sides;
             }
         }
 
-        /// <summary>나오는 가장자리 위의 글자.</summary>
-        public static string Describe(SpawnForecast entrance)
+        /// <summary>대습격이 오는 가장자리 위의 글자.</summary>
+        public static string Describe(SpawnPoint side)
         {
-            return $"{entrance.Spawn.Name} · {entrance.DescribeEnemies()}";
-        }
-
-        private void OnEnable()
-        {
-            modifiers.Changed += Invalidate;
-            stale = true;
-        }
-
-        private void OnDisable()
-        {
-            modifiers.Changed -= Invalidate;
+            return $"{side.Name} · 대습격";
         }
 
         private void Update()
         {
             Refresh();
-            navigation.ShowSpawns(marked);
-        }
-
-        // 효과가 바뀌면 적의 수가 달라질 수 있다
-        private void Invalidate()
-        {
-            stale = true;
+            navigation.ShowSpawns(ambient, sides);
         }
 
         private void Refresh()
         {
-            spawner.TryGetAlert(out int number, out RaidDefinition raid, out _);
+            spawner.TryGetAlert(out int number, out _, out _);
             // 적이 나오기 전에는 처음에 나올 곳을 미리 보여준다
             float time = Mathf.Max(spawner.Elapsed, spawner.SpawnStartTime);
             List<SpawnPoint> spawns = spawner.GetAmbientSpawns(time);
             var state = (number, spawns.Count);
-            if (!stale && state == shown) return;
+            if (state == shown) return;
 
-            stale = false;
             shown = state;
-            forecast = spawner.GetForecast(number);
-            marked.Clear();
-            marked.AddRange(spawns);
-            foreach (SpawnForecast entrance in forecast) marked.Add(entrance.Spawn);
+            ambient = spawns;
+            sides = spawner.GetRaidSides(number);
         }
 
         private void OnGUI()
         {
-            if (forecast.Count == 0) return;
+            if (sides.Count == 0) return;
 
             EnsureStyle();
 
             // 다른 화면과 안내보다 뒤에 그린다
             GUI.depth = 10;
             var placed = new List<Rect>();
-            foreach (SpawnForecast entrance in forecast)
+            foreach (SpawnPoint side in sides)
             {
-                var content = new GUIContent(Describe(entrance));
-                if (!TryGetLabelRect(entrance.Spawn, label.CalcSize(content).x + Padding, out Rect area)) continue;
+                var content = new GUIContent(Describe(side));
+                if (!TryGetLabelRect(side, label.CalcSize(content).x + Padding, out Rect area)) continue;
 
                 // 가까운 글자끼리 겹치면 아래로 민다
                 for (int i = 0; i < placed.Count; i++)

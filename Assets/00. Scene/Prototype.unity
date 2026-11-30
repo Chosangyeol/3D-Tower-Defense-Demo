@@ -363,6 +363,7 @@ MonoBehaviour:
   viewCamera: {fileID: 1602437872}
   researchPanel: {fileID: 265141013}
   hud: {fileID: 867831350}
+  fog: {fileID: 1478004093}
   heightOffset: 0.1
   rangeFill: 0.5
   nodeFill: 0.96
@@ -1020,6 +1021,7 @@ MonoBehaviour:
   harvest: {fileID: 435236622}
   wallet: {fileID: 265141011}
   modifiers: {fileID: 265141014}
+  fog: {fileID: 1478004093}
 --- !u!114 &265141021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1082,7 +1084,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.WaveForecastView
   spawner: {fileID: 640471811}
   navigation: {fileID: 868717938}
-  modifiers: {fileID: 265141014}
   modeController: {fileID: 265141003}
   viewCamera: {fileID: 1602437872}
   hud: {fileID: 867831350}
@@ -1153,6 +1154,7 @@ MonoBehaviour:
   playerLife: {fileID: 1216316835}
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
+  fog: {fileID: 1478004093}
 --- !u!114 &265141030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1244,6 +1246,7 @@ MonoBehaviour:
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
   hud: {fileID: 867831350}
+  fog: {fileID: 1478004093}
 --- !u!114 &265141035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1436,6 +1439,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 03a4641d2b57e9d4fbd2c1234079b18e, type: 2}
   - {fileID: 11400000, guid: e966a60a4d3f01b45b042b8d90daf0ac, type: 2}
   - {fileID: 11400000, guid: 1e13f0d45ecf35d43879ccee21bef3d5, type: 2}
+  - {fileID: 11400000, guid: 6abb6c37c13e8ce44914c392c780214e, type: 2}
 --- !u!114 &288478770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1455,6 +1459,7 @@ MonoBehaviour:
   modifiers: {fileID: 265141014}
   research: {fileID: 265141009}
   registry: {fileID: 288478771}
+  fog: {fileID: 1478004093}
 --- !u!114 &288478771
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2695,6 +2700,134 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Combat.Health
   team: 0
   max: 10
+--- !u!1 &1478004089
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1478004094}
+  - component: {fileID: 1478004093}
+  - component: {fileID: 1478004092}
+  - component: {fileID: 1478004091}
+  - component: {fileID: 1478004090}
+  m_Layer: 0
+  m_Name: Fog Of War
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1478004090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478004089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf550f1d47983bf4d89016dc6c4729d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Vision.FogView
+  fog: {fileID: 1478004093}
+  grid: {fileID: 3070564}
+  terrain: {fileID: 1139177282}
+  nodeRoot: {fileID: 281224163}
+  nests: {fileID: 265141033}
+  altar: {fileID: 1748090910}
+  viewCamera: {fileID: 1602437872}
+--- !u!23 &1478004091
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478004089}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: e8b5dd8f02781cf49b39c1ea3e8374d9, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1478004092
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478004089}
+  m_Mesh: {fileID: 0}
+--- !u!114 &1478004093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478004089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b807bbf932bbb6419b9598b5c2c474f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Vision.FogOfWar
+  grid: {fileID: 3070564}
+  setup: {fileID: 265141010}
+  navigation: {fileID: 868717938}
+  registry: {fileID: 288478771}
+  player: {fileID: 1216316835}
+--- !u!4 &1478004094
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478004089}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1546775540
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3318,3 +3451,4 @@ SceneRoots:
   - {fileID: 515623649}
   - {fileID: 867831352}
   - {fileID: 412669355}
+  - {fileID: 1478004094}

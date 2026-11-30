@@ -4,6 +4,7 @@ using TowerDefense.Game;
 using TowerDefense.Grid;
 using TowerDefense.Placement;
 using TowerDefense.Structures;
+using TowerDefense.Vision;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -36,6 +37,8 @@ namespace TowerDefense.UI
         [SerializeField] private Camera viewCamera;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private HudRoot hud;
+        [Tooltip("안개 속의 칸을 가리키면 노드를 알려주지 않는다")]
+        [SerializeField] private FogOfWar fog;
         [Tooltip("바닥 칠의 높이. 마력 표시와 경로 표시보다 높아야 보인다")]
         [SerializeField] private float heightOffset = 0.1f;
         [SerializeField, Range(0.1f, 1f)] private float rangeFill = 0.5f;
@@ -82,7 +85,7 @@ namespace TowerDefense.UI
             if (modeController.CurrentMode == GameMode.Build)
             {
                 if (placement.Placing is ProductionBuildingDefinition placing && placing.Harvests
-                    && placement.PreviewCell != null)
+                    && placement.PreviewCell != null && fog.IsVisible(placement.PreviewCell.Value))
                 {
                     definition = placing;
                     cell = placement.PreviewCell.Value;

@@ -24,6 +24,8 @@ MonoBehaviour:
   dragPlace: 0
   powerUse: 0
   workers: 0
+  sight: 4
+  sightBeyondPower: 1
   prefab: {fileID: 1046764082892060563, guid: 091b82acd22401e4089cf3d6ded34294, type: 3}
   special: 0
   description: "\uB9C8\uB825\uC744 \uACF5\uAE09\uD55C\uB2E4. \uB9C8\uB825\uC774 \uB2FF\uB294

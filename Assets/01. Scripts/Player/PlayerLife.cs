@@ -31,6 +31,8 @@ namespace TowerDefense.Player
 
         public Health Health => health != null ? health : health = GetComponent<Health>();
         public bool IsDead { get; private set; }
+        /// <summary>몸이 안개를 걷는 시야의 반지름(칸).</summary>
+        public int SightRadius => stats.SightRadius;
         /// <summary>쓰러진 횟수.</summary>
         public int Deaths { get; private set; }
         /// <summary>되살아나기까지 남은 시간(초). 살아 있으면 0.</summary>

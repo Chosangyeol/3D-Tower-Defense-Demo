@@ -26,7 +26,6 @@
                 <ui:Label name="counts" class="text status__line muted" />
                 <ui:Label name="raid" class="text status__line gold" />
                 <ui:Label name="ambient" class="text status__line muted" />
-                <ui:Label name="forecast" class="text status__line gold hidden" />
             </ui:VisualElement>
             <ui:Label name="banner" class="text panel banner bold hidden" picking-mode="Ignore" />
             <ui:Label name="elites" class="text panel banner banner--raid hidden" picking-mode="Ignore" />

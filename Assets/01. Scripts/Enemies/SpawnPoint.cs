@@ -11,10 +11,9 @@ namespace TowerDefense.Enemies
     public class SpawnPoint
     {
         public SpawnPoint(string name, MapSide side, IReadOnlyList<Vector2Int> cells, Vector2Int center,
-            Vector3 position, bool isSegment = false)
+            Vector3 position)
         {
             Side = side;
-            IsSegment = isSegment;
             Name = name;
             Cells = cells;
             Cell = center;
@@ -23,8 +22,6 @@ namespace TowerDefense.Enemies
 
         public string Name { get; }
         public MapSide Side { get; }
-        /// <summary>가장자리의 일부 구간인지 여부.</summary>
-        public bool IsSegment { get; }
         /// <summary>적이 나올 수 있는 칸.</summary>
         public IReadOnlyList<Vector2Int> Cells { get; }
         /// <summary>가장자리(구간)의 가운데 칸. 글자의 기준이다.</summary>

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TowerDefense.Towers
 {
     /// <summary>
-    /// 설치된 타워. 사거리 안에서 공격할 수 있는(지상·공중) 앞선 적을 골라 타워 데이터의 공격 방식으로 공격한다.
+    /// 설치된 타워. 사거리 안에서 보이고 공격할 수 있는(지상·공중) 앞선 적을 골라 타워 데이터의 공격 방식으로 공격한다.
     /// 배치·전투 모드와 관계없이 동작한다. 적의 능력으로 잠시 멈출 수 있고, 플레이어의 과충전으로 잠시 빨라진다.
     /// 마력이 닿아야 작동하며, 모자라면 그만큼 느리게 쏜다.
     /// </summary>
@@ -177,7 +177,8 @@ namespace TowerDefense.Towers
 
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (!enemy.IsAlive || !(enemy.IsFlying ? Definition.TargetsAir : Definition.TargetsGround)) continue;
+                if (!enemy.IsAlive || !enemy.IsRevealed
+                    || !(enemy.IsFlying ? Definition.TargetsAir : Definition.TargetsGround)) continue;
 
                 // 사거리 원과 같게 수평 거리만 본다
                 Vector3 offset = enemy.transform.position - transform.position;

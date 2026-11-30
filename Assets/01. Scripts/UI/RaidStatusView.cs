@@ -11,8 +11,8 @@ using UnityEngine.UIElements;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 가운데 위의 진행 안내: 판의 시간, 기지 체력, 적과 둥지의 수, 상시 습격과 다음 대습격, 대습격·일시정지 알림,
-    /// 정예의 예고, 살아 있는 보스의 체력.
+    /// 가운데 위의 진행 안내: 판의 시간, 기지 체력, 처치와 둥지의 수, 상시 습격의 방향과 다음 대습격,
+    /// 대습격(방향만)·일시정지 알림, 정예의 예고, 보이는 보스의 체력. 안개에 가려진 적의 수와 종류는 알리지 않는다.
     /// </summary>
     public class RaidStatusView : MonoBehaviour
     {
@@ -39,7 +39,6 @@ namespace TowerDefense.UI
         private Label counts;
         private Label raid;
         private Label ambient;
-        private Label forecastLines;
         private Label banner;
         private Label elites;
         private VisualElement bosses;
@@ -51,7 +50,6 @@ namespace TowerDefense.UI
             counts = hud.Find<Label>("counts");
             raid = hud.Find<Label>("raid");
             ambient = hud.Find<Label>("ambient");
-            forecastLines = hud.Find<Label>("forecast");
             banner = hud.Find<Label>("banner");
             elites = hud.Find<Label>("elites");
             bosses = hud.Find("bosses");
@@ -70,11 +68,6 @@ namespace TowerDefense.UI
             HudRoot.Show(raid, spawner.NextRaid != null);
             ambient.text = DescribeAmbient();
 
-            string lines = string.Join("\n",
-                forecast.Forecast.Select(entrance => $"대습격 {entrance.Spawn.Name}: {entrance.DescribeEnemies()}"));
-            forecastLines.text = lines;
-            HudRoot.Show(forecastLines, lines.Length > 0);
-
             string message = DescribeBanner();
             banner.text = message;
             HudRoot.Show(banner, message.Length > 0);
@@ -90,19 +83,8 @@ namespace TowerDefense.UI
 
         private string DescribeCounts()
         {
-            // 자리를 지키는 적은 몰려오는 적과 따로 센다
-            int guarding = 0;
-            foreach (Enemy enemy in Enemy.Active)
-            {
-                if (enemy.IsAlive && enemy.IsGuarding) guarding++;
-            }
-            string text = $"기지 {baseHealth.Current:0}/{baseHealth.Max:0} · 적 {spawner.AliveCount - guarding}"
-                          + $" · 처치 {spawner.KilledCount}";
-            if (nests.TotalCount > 0)
-            {
-                int active = nests.Nests.Count(nest => nest.IsActive);
-                text += $" · 둥지 {nests.Nests.Count}/{nests.TotalCount} (활동 {active})";
-            }
+            string text = $"기지 {baseHealth.Current:0}/{baseHealth.Max:0} · 처치 {spawner.KilledCount}";
+            if (nests.TotalCount > 0) text += $" · 남은 둥지 {nests.Nests.Count}/{nests.TotalCount}";
             if (constraints.Active.Count > 0)
             {
                 text += $"\n제약 {constraints.Active.Count}개 · 난이도 {constraints.Score}";
@@ -119,9 +101,7 @@ namespace TowerDefense.UI
             }
             string directions = string.Join(", ",
                 spawner.GetAmbientSpawns(spawner.Elapsed).Select(spawn => spawn.Name));
-            string kinds = string.Join(", ",
-                spawner.GetAmbientEnemies(spawner.Elapsed).Select(enemy => enemy.DisplayName));
-            return $"상시 습격: {directions} · {kinds}";
+            return $"상시 습격: {directions}";
         }
 
         private string DescribeBanner()
@@ -130,7 +110,7 @@ namespace TowerDefense.UI
             if (!spawner.TryGetAlert(out int number, out _, out float secondsLeft)) return "";
 
             string name = number == spawner.RaidCount ? "마지막 대습격" : $"대습격 {number}";
-            string directions = string.Join(", ", forecast.Forecast.Select(entrance => entrance.Spawn.Name));
+            string directions = string.Join(", ", forecast.Sides.Select(side => side.Name));
             return secondsLeft > 0f
                 ? $"{name} · {Clock(secondsLeft)} 뒤 · {directions}"
                 : $"{name} 진행 중 · {directions}";
@@ -141,7 +121,7 @@ namespace TowerDefense.UI
             int count = 0;
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (!enemy.IsAlive || !enemy.Definition.IsBoss) continue;
+                if (!enemy.IsAlive || !enemy.IsRevealed || !enemy.Definition.IsBoss) continue;
 
                 if (count == bossRows.Count) bossRows.Add(CreateBossRow());
                 BossRow row = bossRows[count++];

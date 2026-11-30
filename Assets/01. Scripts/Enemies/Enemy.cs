@@ -103,6 +103,8 @@ namespace TowerDefense.Enemies
         public bool IsSlowed => slowRemaining > 0f;
         /// <summary>스킬로 멈춘 상태인지 여부. 움직이지도 공격하지도 않고 능력도 쓰지 않는다.</summary>
         public bool IsFrozen => frozenRemaining > 0f;
+        /// <summary>안개에 가려지지 않아 보이는지 여부. 타워는 보이는 적만 공격한다.</summary>
+        public bool IsRevealed { get; private set; } = true;
         /// <summary>플레이어에게 닿아서 공격하는 중인지 여부.</summary>
         public bool IsAttackingPlayer => IsAttacking && playerTarget != null;
         /// <summary>능력의 속도 변화와 감속을 반영한 이동 속도.</summary>
@@ -247,6 +249,18 @@ namespace TowerDefense.Enemies
             offset = Vector2.ClampMagnitude(offset, CollisionRadius);
             Vector3 position = transform.position + new Vector3(offset.x, 0f, offset.y);
             transform.position = navigation.Resolve(position, CollisionRadius);
+        }
+
+        /// <summary>보이는지를 바꾸고 모형을 보이거나 감춘다. 전장의 안개(FogOfWar)가 정한다.</summary>
+        public void SetRevealed(bool revealed)
+        {
+            if (IsRevealed == revealed) return;
+
+            IsRevealed = revealed;
+            foreach (Renderer part in GetComponentsInChildren<Renderer>(true))
+            {
+                part.enabled = revealed;
+            }
         }
 
         public void RequestSummon(EnemyDefinition summoned, int count)

@@ -26,6 +26,10 @@ namespace TowerDefense.Structures
         [SerializeField, Min(0)] private int powerUse;
         [Tooltip("최대 속도로 작동하는 데 필요한 주민. 0이면 일손이 필요 없다")]
         [SerializeField, Min(0)] private int workers;
+        [Tooltip("전장의 안개를 걷는 시야의 반지름(칸)")]
+        [SerializeField, Min(0)] private int sight = 4;
+        [Tooltip("마력을 공급하는 것은 마력이 닿는 범위보다 이만큼 더 넓게 본다. 0이면 위의 시야만 쓴다")]
+        [SerializeField, Min(0)] private int sightBeyondPower;
 
         /// <summary>하단 설치 막대에서 속하는 분류.</summary>
         public abstract BuildCategory Category { get; }
@@ -54,6 +58,13 @@ namespace TowerDefense.Structures
         public virtual int GetPowerSupply(int level) => 0;
         /// <summary>그 레벨에서 마력이 닿는 반지름(칸).</summary>
         public virtual int GetPowerRange(int level) => 0;
+
+        /// <summary>그 레벨의 시야 반지름(칸).</summary>
+        public int GetSight(int level)
+        {
+            int range = GetPowerRange(level);
+            return sightBeyondPower > 0 && range > 0 ? Mathf.Max(sight, range + sightBeyondPower) : sight;
+        }
 
         /// <summary>설치할 수 있는 곳이 따로 있으면 안내 문구. 빈 칸이면 어디든 되는 것은 빈 글자.</summary>
         public virtual string PlacementHint => "";

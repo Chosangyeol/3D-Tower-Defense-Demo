@@ -61,6 +61,7 @@ namespace TowerDefense.Enemies
 
         private readonly List<SpawnPoint> spawns = new List<SpawnPoint>();
         private readonly List<SpawnPoint> shown = new List<SpawnPoint>();
+        private readonly List<SpawnPoint> shownRaid = new List<SpawnPoint>();
         // 앞의 칸을 살펴볼 때 쓴다
         private readonly Vector2Int[] ahead = new Vector2Int[LookAhead];
         // 칸의 상태. 그리드가 바뀌면 다시 읽는다
@@ -145,7 +146,7 @@ namespace TowerDefense.Enemies
             Vector2Int center = spawn.Cell;
             if (horizontal) center.x = start + width / 2;
             else center.y = start + width / 2;
-            return new SpawnPoint(spawn.Name, spawn.Side, cells, center, grid.CellToWorld(center), true);
+            return new SpawnPoint(spawn.Name, spawn.Side, cells, center, grid.CellToWorld(center));
         }
 
         /// <summary>그 가장자리에서 적이 나올 위치를 무작위로 고른다.</summary>
@@ -387,16 +388,25 @@ namespace TowerDefense.Enemies
             return result != null;
         }
 
-        /// <summary>적이 나올 것으로 알리는 가장자리와 구간을 바닥에 표시한다.</summary>
-        public void ShowSpawns(IReadOnlyList<SpawnPoint> places)
+        /// <summary>적이 나올 것으로 알리는 가장자리를 바닥에 표시한다.</summary>
+        /// <param name="ambient">상시 습격의 가장자리</param>
+        /// <param name="raid">대습격이 오는 가장자리. 눈에 띄게 칠한다</param>
+        public void ShowSpawns(IReadOnlyList<SpawnPoint> ambient, IReadOnlyList<SpawnPoint> raid)
         {
-            bool same = shown.Count == places.Count;
-            for (int i = 0; same && i < shown.Count; i++) same = shown[i] == places[i];
-            if (same) return;
+            if (Same(shown, ambient) && Same(shownRaid, raid)) return;
 
             shown.Clear();
-            shown.AddRange(places);
+            shown.AddRange(ambient);
+            shownRaid.Clear();
+            shownRaid.AddRange(raid);
             DrawMarks();
+        }
+
+        private static bool Same(List<SpawnPoint> current, IReadOnlyList<SpawnPoint> places)
+        {
+            bool same = current.Count == places.Count;
+            for (int i = 0; same && i < current.Count; i++) same = current[i] == places[i];
+            return same;
         }
 
         private void Awake()
@@ -636,13 +646,18 @@ namespace TowerDefense.Enemies
         private void DrawMarks()
         {
             var fills = new Dictionary<Vector2Int, float>();
-            foreach (SpawnPoint place in shown)
+            Mark(shown, spawnDotFill);
+            // 대습격이 오는 가장자리는 점이 아니라 칸을 채워 눈에 띄게 한다
+            Mark(shownRaid, tileFill);
+
+            void Mark(List<SpawnPoint> places, float fill)
             {
-                // 대습격이 몰려나오는 구간은 점이 아니라 칸을 채워 눈에 띄게 한다
-                foreach (Vector2Int cell in place.Cells)
+                foreach (SpawnPoint place in places)
                 {
-                    float fill = place.IsSegment ? tileFill : spawnDotFill;
-                    if (!fills.TryGetValue(cell, out float current) || fill > current) fills[cell] = fill;
+                    foreach (Vector2Int cell in place.Cells)
+                    {
+                        if (!fills.TryGetValue(cell, out float current) || fill > current) fills[cell] = fill;
+                    }
                 }
             }
 

@@ -24,6 +24,8 @@ MonoBehaviour:
   dragPlace: 0
   powerUse: 3
   workers: 3
+  sight: 4
+  sightBeyondPower: 0
   prefab: {fileID: 3592482465433727361, guid: e7a0b1bf24f8a0745a76d056f4164de5, type: 3}
   special: 0
   description: 
@@ -38,6 +40,7 @@ MonoBehaviour:
   harvestRadius: 3
   harvestLimit: 6
   product: {fileID: 0}
+  ingredients: []
   interval: 40
   amountPerLevel:
   - 1

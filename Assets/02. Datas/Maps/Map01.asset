@@ -18,6 +18,7 @@ MonoBehaviour:
   baseClearRadius: 6
   basePowerSupply: 20
   basePowerRange: 7
+  baseSight: 14
   food: {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}
   jobOrder:
   - {fileID: 11400000, guid: fe79a3e640948b94085a500b36f5e71f, type: 2}

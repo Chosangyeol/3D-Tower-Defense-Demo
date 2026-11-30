@@ -24,6 +24,8 @@ MonoBehaviour:
   dragPlace: 0
   powerUse: 3
   workers: 2
+  sight: 4
+  sightBeyondPower: 0
   prefab: {fileID: 5880670582331744553, guid: 3c0995476ee107c42b4b9a825a3a0caa, type: 3}
   special: 0
   description: 

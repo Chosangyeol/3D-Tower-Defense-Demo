@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54d4addbf1aca42469193359b000ab96, type: 3}
+  m_Name: Watchtower
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Buildings.BuildingDefinition
+  displayName: "\uAC10\uC2DC\uD0D1"
+  cost:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 40
+  - resource: {fileID: 11400000, guid: f5dfe8f2920b394449e19444f225adbf, type: 2}
+    amount: 10
+  maxCount: 0
+  maxHealth: 100
+  barrier: 0
+  dragPlace: 0
+  powerUse: 0
+  workers: 0
+  sight: 14
+  sightBeyondPower: 0
+  prefab: {fileID: 5757194475786386763, guid: dcce8496155af364c9c6fab9804ff8fa, type: 3}
+  special: 0
+  description: "\uB113\uC740 \uC2DC\uC57C\uB85C \uC804\uC7A5\uC758 \uC548\uAC1C\uB97C
+    \uAC77\uB294\uB2E4. \uACF5\uACA9\uD558\uC9C0 \uC54A\uC73C\uBA70 \uB9C8\uB825\uACFC
+    \uC77C\uC190\uC774 \uD544\uC694 \uC5C6\uB2E4"
+  levelUps: []
+  attachments: []
+  towerMountHeight: 0
+  housing: 0
+  powerSupply: 0
+  powerRange: 0

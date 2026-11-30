@@ -9,6 +9,7 @@ using TowerDefense.Placement;
 using TowerDefense.Power;
 using TowerDefense.Structures;
 using TowerDefense.Towers;
+using TowerDefense.Vision;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -43,6 +44,7 @@ namespace TowerDefense.UI
         [SerializeField] private HarvestSystem harvest;
         [SerializeField] private ResourceWallet wallet;
         [SerializeField] private RunModifiers modifiers;
+        [SerializeField] private FogOfWar fog;
 
         private readonly Dictionary<BuildCategory, Button> categoryButtons = new Dictionary<BuildCategory, Button>();
         private readonly List<Slot> slots = new List<Slot>();
@@ -320,7 +322,11 @@ namespace TowerDefense.UI
             string name = placing.DisplayName;
             if (placing.PlacementHint.Length > 0) name += $" ({placing.PlacementHint})";
             string how = placing.DragPlace ? "끌어서 이어 설치" : "Shift: 연속 설치";
-            hint.text = $"설치 중: {name} · {how} · 우클릭/ESC: 취소{GetHarvestPreview()}{GetPowerWarning()}";
+            // 안개 속의 칸은 노드나 마력을 알려주지 않는다
+            string note = placement.PreviewCell != null && !fog.IsVisible(placement.PreviewCell.Value)
+                ? " · <color=#ff7a6b>시야 밖에는 지을 수 없음</color>"
+                : GetHarvestPreview() + GetPowerWarning();
+            hint.text = $"설치 중: {name} · {how} · 우클릭/ESC: 취소{note}";
         }
 
         // 주변의 노드를 세는 시설은 가리킨 칸에 지으면 얼마나 생산하는지 알려준다

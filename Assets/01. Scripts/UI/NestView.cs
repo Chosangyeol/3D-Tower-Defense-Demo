@@ -4,12 +4,13 @@ using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Nests;
 using TowerDefense.Spawning;
+using TowerDefense.Vision;
 using UnityEngine;
 
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 화면. 둥지의 레벨과 체력, 정예의 체력을 그 위에 보여준다. 정예의 예고와 둥지를 부숴
+    /// 프로토타입용 임시 화면. 보이는 둥지의 레벨과 체력, 보이는 정예의 체력을 그 위에 보여준다. 정예의 예고와 둥지를 부숴
     /// 얻은 자원의 알림 글자도 만들며, 이것은 가운데 위의 안내가 보여준다. 정식 UI로 옮기면 교체한다.
     /// </summary>
     public class NestView : MonoBehaviour
@@ -33,6 +34,7 @@ namespace TowerDefense.UI
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private HudRoot hud;
+        [SerializeField] private FogOfWar fog;
 
         private GUIStyle label;
         private string notice = "";
@@ -80,13 +82,15 @@ namespace TowerDefense.UI
             GUI.depth = 21;
             foreach (Nest nest in nests.Nests)
             {
+                if (!fog.IsAnyVisible(nest.Cell, Nest.HalfSize)) continue;
+
                 string state = nest.IsActive ? "" : " (조용함)";
                 DrawMarker(nest.transform.position + Vector3.up * NestHeight, $"둥지 Lv.{nest.Level}{state}",
                     nest.Health.Current, nest.Health.Max, new Color(0.75f, 0.35f, 0.9f));
             }
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (!enemy.IsAlive || !IsElite(enemy)) continue;
+                if (!enemy.IsAlive || !enemy.IsRevealed || !IsElite(enemy)) continue;
 
                 DrawMarker(enemy.transform.position + Vector3.up * EliteHeight, "정예", enemy.Health.Current,
                     enemy.Health.Max, new Color(1f, 0.68f, 0.1f));

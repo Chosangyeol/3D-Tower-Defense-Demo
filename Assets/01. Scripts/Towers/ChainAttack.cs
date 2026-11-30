@@ -7,7 +7,8 @@ namespace TowerDefense.Towers
 {
     /// <summary>
     /// 연쇄 번개. 대상에게 바로 피해를 주고, 그 적에서 가까운 다른 적으로 정해진 횟수만큼 튀며 피해를 준다.
-    /// 튈 때마다 피해가 줄고, 한 번의 공격에 같은 적은 한 번만 맞는다. 튀는 적은 타워의 사거리 밖이어도 된다.
+    /// 튈 때마다 피해가 줄고, 한 번의 공격에 같은 적은 한 번만 맞는다. 튀는 적은 타워의 사거리 밖이어도 되지만
+    /// 안개에 가려진 적에게는 튀지 않는다.
     /// </summary>
     [CreateAssetMenu(menuName = "Tower Defense/Tower Attack/Chain", fileName = "ChainAttack")]
     public class ChainAttack : TowerAttack
@@ -50,7 +51,10 @@ namespace TowerDefense.Towers
             float best = stats.ChainRange * stats.ChainRange;
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (!enemy.IsAlive || !stats.CanHit(enemy.IsFlying) || struck.Contains(enemy)) continue;
+                if (!enemy.IsAlive || !enemy.IsRevealed || !stats.CanHit(enemy.IsFlying) || struck.Contains(enemy))
+                {
+                    continue;
+                }
 
                 // 사거리와 같게 수평 거리만 본다
                 Vector3 offset = enemy.transform.position - from.transform.position;
