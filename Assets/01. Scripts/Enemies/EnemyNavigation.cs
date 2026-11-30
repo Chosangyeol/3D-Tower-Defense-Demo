@@ -6,36 +6,28 @@ using TowerDefense.Structures;
 using TowerDefense.World;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 
 namespace TowerDefense.Enemies
 {
     /// <summary>
-    /// 적의 이동. 맵 데이터로 적이 나오는 가장자리를 정하고, 기지를 놓은 뒤에는 설치물이 바뀔 때마다 길을 다시 계산한다.
+    /// 적의 이동. 맵 데이터로 적이 나오는 가장자리를 정하고 바닥에 표시한다.
+    /// 지상의 적은 기지로 곧장 간다. 지나갈 수 없는 지형과 자원 노드만 돌아가며, 설치물은 돌아가지 않고 부순다.
     /// 적은 칸에 상관없이 움직이며, 여기의 칸은 길을 찾고 부딪히는 것을 확인하는 데만 쓴다.
     /// 지형·자원 노드·설치물에 몸이 겹치지 않게 막고, 지상의 적끼리는 서로 밀어낸다.
-    /// 나오는 가장자리와 예상 경로를 바닥에 표시한다.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class EnemyNavigation : MonoBehaviour
     {
-        // 바닥 표시의 종류. 순서는 머티리얼 목록과 같고, 값이 클수록 겹치는 칸에서 우선한다
-        private enum Mark
-        {
-            Spawn, // 예상하는 적이 나오는 가장자리
-            Route, // 그 적이 지날 길
-            Break, // 그 길에서 부수고 지나갈 설치물
-            Flight // 비행하는 적이 지날 직선
-        }
-
-        private static readonly int MarkCount = System.Enum.GetValues(typeof(Mark)).Length;
-
-        // 설치물이 다치면 부수고 가는 길이 달라질 수 있어, 이 간격(게임 시간)으로 확인한다
-        private const float HealthCheckSeconds = 1f;
         // 길을 따라 다음 칸에서 이만큼 더 앞의 칸까지, 곧장 갈 수 있으면 그곳을 향한다
         private const int LookAhead = 5;
         // 곧장 갈 수 있는지 확인하는 간격
         private const float SampleStep = 0.4f;
+        // 곧장 가는 적은 몸 앞의 이 거리에 설치물이 있으면 막힌 것으로 본다
+        private const float BlockProbe = 0.3f;
+        // 몸의 너비를 확인하는 위치 (반지름에 대한 비율)
+        private const float BlockSide = 0.9f;
 
         // 지키는 적이 플레이어나 돌아갈 곳으로 가는 길 하나
         private class Trail
@@ -53,14 +45,6 @@ namespace TowerDefense.Enemies
         // 쫓는 길을 돌아가는 길과 구분하는 값
         private static readonly Vector2Int ChaseKey = new Vector2Int(-1, -1);
 
-        private class FieldEntry
-        {
-            public FlowField Field;
-            // 계산할 때의 칸 상태와 길의 상태
-            public int Cells = -1;
-            public int Revision = -1;
-        }
-
         [SerializeField] private BuildGrid grid;
         [SerializeField] private GameSetup setup;
         [SerializeField] private TerrainMap terrain;
@@ -69,38 +53,30 @@ namespace TowerDefense.Enemies
         [SerializeField, Range(0.1f, 1f)] private float tileFill = 0.9f;
         [Tooltip("기지의 반지름. 비행하는 적은 이 앞에서 멈춘다")]
         [SerializeField, Min(0f)] private float goalRadius = 0.9f;
-        [Tooltip("길의 칸을 작게 그리는 비율")]
-        [SerializeField, Range(0.1f, 1f)] private float routeFill = 0.45f;
-        [Header("바닥 표시 색")]
+        [Header("바닥 표시")]
         [SerializeField] private Material spawnMaterial;
-        [SerializeField] private Material routeMaterial;
-        [SerializeField] private Material breakMaterial;
-        [SerializeField] private Material flightMaterial;
-        [Tooltip("비행 경로와 나오는 가장자리의 점 크기 (칸에 대한 비율)")]
-        [SerializeField, Range(0.05f, 1f)] private float flightFill = 0.25f;
+        [Tooltip("나오는 가장자리의 점 크기 (칸에 대한 비율)")]
+        [FormerlySerializedAs("flightFill")]
+        [SerializeField, Range(0.05f, 1f)] private float spawnDotFill = 0.25f;
 
         private readonly List<SpawnPoint> spawns = new List<SpawnPoint>();
-        private readonly List<RouteRequest> shown = new List<RouteRequest>();
+        private readonly List<SpawnPoint> shown = new List<SpawnPoint>();
         // 앞의 칸을 살펴볼 때 쓴다
         private readonly Vector2Int[] ahead = new Vector2Int[LookAhead];
-        // 부수는 수고가 같은 적은 같은 길을 쓴다
-        private readonly Dictionary<float, FieldEntry> fields = new Dictionary<float, FieldEntry>();
         // 칸의 상태. 그리드가 바뀌면 다시 읽는다
         private Structure[] structures;
         private bool[] impassable;
         private int cellsVersion = -1;
-        // 길을 다시 계산해야 할 때마다 늘어난다
-        private int revision;
-        // 체력만 달라진 길을 다시 계산한 프레임, 그리고 지금까지 계산한 횟수
-        private int refreshedFrame = -1;
-        private int computes;
-        private float healthSum;
+        // 지상의 적이 지나갈 수 없는 것을 돌아가는 길
+        private FlowField march;
+        private int marchVersion = -1;
+        // 칸마다 기지까지 지나갈 수 없는 것에 닿지 않고 곧장 갈 수 있는지. 지나갈 수 없는 칸이 바뀌면 다시 계산한다
+        private bool[] straight;
+        private bool straightStale = true;
         private readonly Dictionary<(Vector2Int key, float weight), Trail> trails
             = new Dictionary<(Vector2Int, float), Trail>();
         // 길 하나를 계산한 프레임. 여러 길의 계산이 한 프레임에 몰리지 않게 한다
         private int trailFrame = -1;
-        private float nextHealthCheck;
-        private (int revision, int computes) shownState = (-1, -1);
         private EnemyCrowd crowd;
         private Mesh mesh;
 
@@ -132,36 +108,6 @@ namespace TowerDefense.Enemies
             HasBase = true;
             BasePlaced?.Invoke();
             return true;
-        }
-
-        /// <summary>
-        /// 그 종류의 적이 따르는, 지금의 설치물을 반영한 길. 빠르고 약한 적일수록 멀리 돌아가고,
-        /// 느리고 강한 적일수록 부수고 지나간다. 기지를 놓기 전에는 길이 없다.
-        /// 설치물이 놓이거나 치워지면 바로 다시 계산하고, 설치물의 체력만 달라진 경우에는 여러 길의 계산이
-        /// 한 프레임에 몰리지 않게 프레임마다 하나씩 다시 계산한다.
-        /// </summary>
-        public FlowField GetField(EnemyDefinition enemy)
-        {
-            RefreshCells();
-            float weight = GetBreakWeight(enemy);
-            if (!fields.TryGetValue(weight, out FieldEntry entry))
-            {
-                entry = new FieldEntry { Field = new FlowField(grid.Width, grid.Height) };
-                fields.Add(weight, entry);
-            }
-            if (!HasBase || entry.Revision == revision) return entry.Field;
-
-            if (entry.Cells == cellsVersion)
-            {
-                if (refreshedFrame == Time.frameCount) return entry.Field;
-
-                refreshedFrame = Time.frameCount;
-            }
-            entry.Cells = cellsVersion;
-            entry.Revision = revision;
-            entry.Field.Compute(BaseCell, GetBreakHealth, weight, GetLength);
-            computes++;
-            return entry.Field;
         }
 
         /// <summary>그 이름의 나오는 곳. 이름을 비우거나 없는 이름이면 첫 번째.</summary>
@@ -273,25 +219,71 @@ namespace TowerDefense.Enemies
             return position;
         }
 
-        /// <summary>길의 바로 다음 칸에 설치물이 있어, 부숴야 지나갈 수 있는지 확인한다.</summary>
-        public bool TryGetBlocking(FlowField field, Vector3 position, out Structure blocking, out Vector2Int blockingCell)
-        {
-            blocking = field.TryGetNext(grid.WorldToCell(position), out blockingCell) ? GetStructure(blockingCell) : null;
-            return blocking != null;
-        }
-
         /// <summary>
-        /// 길을 따라 지금 향할 위치. 길의 바로 다음 칸에 설치물이 있으면 그 칸이고,
-        /// 아니면 몸이 걸리지 않고 곧장 갈 수 있는 가장 앞의 칸이다.
+        /// 지상의 적이 기지로 가려고 지금 향할 위치. 지나갈 수 없는 것에 닿지 않고 갈 수 있으면 기지로 곧장 가고,
+        /// 아니면 가장 짧게 돌아가는 길을 따른다. 바로 앞을 설치물이 막고 있으면 그것도 알려주며, 위치는 그 칸이다.
         /// </summary>
-        public Vector3 GetWaypoint(FlowField field, Vector3 position, float radius)
+        public Vector3 GetMarchWaypoint(Vector3 position, float radius, out Structure blocking,
+            out Vector2Int blockingCell)
         {
-            return Follow(field, position, radius, Goal);
+            blocking = null;
+            blockingCell = default;
+            RefreshMarch();
+            Vector2Int here = grid.WorldToCell(position);
+            if (IsStraight(here))
+            {
+                Vector3 goal = Level(Goal, position.y);
+                Vector3 forward = goal - position;
+                if (forward.sqrMagnitude < 0.0001f) return goal;
+
+                forward.Normalize();
+                var side = new Vector3(-forward.z, 0f, forward.x) * (radius * BlockSide);
+                Vector3 front = position + forward * (radius + BlockProbe);
+                // 가운데를 먼저 보고, 몸의 양옆이 걸리는 것도 확인한다
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 probe = i == 0 ? front : i == 1 ? front + side : front - side;
+                    blockingCell = grid.WorldToCell(probe);
+                    blocking = GetStructure(blockingCell);
+                    if (blocking != null) return Level(grid.CellToWorld(blockingCell), position.y);
+                }
+                return goal;
+            }
+
+            if (!march.TryGetNext(here, out Vector2Int next)) return Level(Goal, position.y);
+
+            blocking = GetStructure(next);
+            if (blocking != null)
+            {
+                blockingCell = next;
+                return Level(grid.CellToWorld(next), position.y);
+            }
+            return Follow(march, position, radius, Goal, true);
+        }
+
+        /// <summary>그곳에서 기지까지 지상으로 남은 거리. 갈 길이 없으면 아주 큰 값.</summary>
+        public float GetRemainingDistance(Vector3 position)
+        {
+            RefreshMarch();
+            Vector2Int cell = grid.WorldToCell(position);
+            if (IsStraight(cell)) return Vector3.Distance(position, Level(Goal, position.y));
+            if (!march.TryGetNext(cell, out Vector2Int next)) return float.MaxValue;
+
+            // 다음 칸에서의 길이에 그 칸까지의 거리를 더한다
+            return march.GetDistance(next) * grid.CellSize
+                   + Vector3.Distance(position, Level(grid.CellToWorld(next), position.y));
+        }
+
+        /// <summary>그 칸에서 지상의 적이 설치물을 부수면서 기지까지 갈 수 있는지 확인한다.</summary>
+        public bool CanReachBase(Vector2Int cell)
+        {
+            RefreshMarch();
+            return march.GetDistance(cell) >= 0f;
         }
 
         /// <summary>
-        /// 지키는 적이 지금 향할 위치. 가까운 곳에 곧장 갈 수 있으면 그곳이고, 아니면 기지로 가는 길처럼
-        /// 돌아가는 것과 부수고 가는 것 중 빠른 쪽을 따른다. 길의 바로 다음 칸에 설치물이 있으면 그것도 알려준다.
+        /// 지키는 적이 지금 향할 위치. 가까운 곳에 곧장 갈 수 있으면 그곳이고, 아니면 돌아가는 것과 부수고 가는 것 중
+        /// 빠른 쪽을 따른다. 길의 바로 다음 칸에 설치물이 있으면 그것도 알려준다.
         /// </summary>
         /// <param name="destination">가려는 위치 (플레이어나 지키는 자리)</param>
         /// <param name="home">돌아갈 때 길이 향하는 칸. 쫓을 때는 쓰지 않는다</param>
@@ -316,7 +308,7 @@ namespace TowerDefense.Enemies
                 blockingCell = next;
                 return Level(grid.CellToWorld(next), position.y);
             }
-            return Follow(field, position, radius, destination);
+            return Follow(field, position, radius, destination, false);
         }
 
         private FlowField GetTrail(EnemyDefinition enemy, Vector2Int goal, bool chase)
@@ -341,8 +333,8 @@ namespace TowerDefense.Enemies
             return trail.Field;
         }
 
-        // 길을 따라 향할 위치. 길이 없거나 목표 칸이면 fallback
-        private Vector3 Follow(FlowField field, Vector3 position, float radius, Vector3 fallback)
+        // 길을 따라 향할 위치. 길이 없거나 목표 칸이면 fallback. throughSlow가 아니면 느린 지형을 질러가지 않는다
+        private Vector3 Follow(FlowField field, Vector3 position, float radius, Vector3 fallback, bool throughSlow)
         {
             Vector2Int cell = grid.WorldToCell(position);
             if (!field.TryGetNext(cell, out Vector2Int next)) return Level(fallback, position.y);
@@ -358,24 +350,13 @@ namespace TowerDefense.Enemies
                 previous = further;
             }
             // 트인 곳에서는 가장 앞의 칸이 바로 되므로, 먼 것부터 확인한다
-            bool inSlow = terrain.GetSpeed(cell) < 1f;
+            bool inSlow = throughSlow || terrain.GetSpeed(cell) < 1f;
             for (int i = count - 1; i >= 0; i--)
             {
                 Vector3 candidate = Level(grid.CellToWorld(ahead[i]), position.y);
                 if (IsClear(position, candidate, radius, inSlow)) return candidate;
             }
             return nearest;
-        }
-
-        /// <summary>지금 칸에서 길을 따라 몇 칸 안에 그 칸이 있는지 확인한다.</summary>
-        public bool IsOnPath(FlowField field, Vector3 position, Vector2Int target, int steps)
-        {
-            Vector2Int cell = grid.WorldToCell(position);
-            for (int i = 0; i < steps && field.TryGetNext(cell, out cell); i++)
-            {
-                if (cell == target) return true;
-            }
-            return false;
         }
 
         /// <summary>몸의 가장자리에서 range 안에 있는, 가장 가까운 타워나 건물을 찾는다. 벽처럼 길만 막는 것은 뺀다.</summary>
@@ -406,60 +387,31 @@ namespace TowerDefense.Enemies
             return result != null;
         }
 
-        /// <summary>그곳에서 그 종류의 적이 기지까지 지나는 칸. 시작 칸은 넣고 기지 칸은 뺀다.</summary>
-        public List<Vector2Int> GetRoute(Vector2Int from, EnemyDefinition enemy)
+        /// <summary>적이 나올 것으로 알리는 가장자리와 구간을 바닥에 표시한다.</summary>
+        public void ShowSpawns(IReadOnlyList<SpawnPoint> places)
         {
-            var route = new List<Vector2Int>();
-            if (!HasBase) return route;
-
-            Vector2Int cell = from;
-            FlowField field = GetField(enemy);
-            // 길이 이어지지 않는 경우에도 멈추도록 칸 수만큼만 따라간다
-            for (int i = 0; i < grid.Width * grid.Height && cell != BaseCell; i++)
-            {
-                route.Add(cell);
-                if (!field.TryGetNext(cell, out cell)) break;
-            }
-            return route;
-        }
-
-        /// <summary>
-        /// 나올 적의 길을 표시한다. 비행하는 적은 기지까지의 직선을, 나머지는 길과 부수고 지나갈 곳을 표시한다.
-        /// </summary>
-        public void ShowRoutes(IReadOnlyList<RouteRequest> routes)
-        {
-            RefreshCells();
-            if (shownState == (revision, computes) && Matches(routes)) return;
+            bool same = shown.Count == places.Count;
+            for (int i = 0; same && i < shown.Count; i++) same = shown[i] == places[i];
+            if (same) return;
 
             shown.Clear();
-            shown.AddRange(routes);
-            // 그리면서 길을 계산했으면 다음에 다시 그려, 아직 계산하지 못했던 길까지 반영한다
-            shownState = (revision, computes);
+            shown.AddRange(places);
             DrawMarks();
-        }
-
-        private bool Matches(IReadOnlyList<RouteRequest> routes)
-        {
-            if (shown.Count != routes.Count) return false;
-
-            for (int i = 0; i < shown.Count; i++)
-            {
-                if (shown[i].Spawn != routes[i].Spawn || shown[i].Enemy != routes[i].Enemy) return false;
-            }
-            return true;
         }
 
         private void Awake()
         {
             structures = new Structure[grid.Width * grid.Height];
             impassable = new bool[grid.Width * grid.Height];
+            straight = new bool[grid.Width * grid.Height];
+            march = new FlowField(grid.Width, grid.Height);
             crowd = new EnemyCrowd(grid);
             CreateSpawns();
 
             var meshRenderer = GetComponent<MeshRenderer>();
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            meshRenderer.sharedMaterials = new[] { spawnMaterial, routeMaterial, breakMaterial, flightMaterial };
-            mesh = new Mesh { name = "EnemyRoutes" };
+            meshRenderer.sharedMaterial = spawnMaterial;
+            mesh = new Mesh { name = "EnemySpawns" };
             GetComponent<MeshFilter>().sharedMesh = mesh;
         }
 
@@ -489,23 +441,6 @@ namespace TowerDefense.Enemies
             DrawMarks();
         }
 
-        private void Update()
-        {
-            if (!HasBase || Time.time < nextHealthCheck) return;
-
-            nextHealthCheck = Time.time + HealthCheckSeconds;
-            RefreshCells();
-            float sum = 0f;
-            foreach (Structure structure in structures)
-            {
-                if (structure != null) sum += structure.Health.Current;
-            }
-            if (Mathf.Approximately(sum, healthSum)) return;
-
-            healthSum = sum;
-            revision++;
-        }
-
         // 모든 적이 움직인 뒤에 겹친 것을 벌린다
         private void LateUpdate()
         {
@@ -522,20 +457,98 @@ namespace TowerDefense.Enemies
             if (cellsVersion == grid.Version) return;
 
             cellsVersion = grid.Version;
-            revision++;
             for (int y = 0; y < grid.Height; y++)
             {
                 for (int x = 0; x < grid.Width; x++)
                 {
                     var cell = new Vector2Int(x, y);
                     int index = Index(cell);
-                    impassable[index] = grid.IsImpassable(cell);
+                    bool closed = grid.IsImpassable(cell);
+                    straightStale |= impassable[index] != closed;
+                    impassable[index] = closed;
                     structures[index] = grid.TryGetOccupant(cell, out GameObject occupant)
                                         && occupant.TryGetComponent(out Structure found)
                         ? found
                         : null;
                 }
             }
+        }
+
+        // 설치물이 놓이거나 치워지면 돌아가는 길을 다시 계산한다. 설치물은 길이에 치지 않아 돌아가지 않는다
+        private void RefreshMarch()
+        {
+            RefreshCells();
+            if (!HasBase) return;
+
+            if (marchVersion != cellsVersion)
+            {
+                marchVersion = cellsVersion;
+                march.Compute(BaseCell, GetMarchHealth, 0f);
+            }
+            if (!straightStale) return;
+
+            straightStale = false;
+            bool[] near = GetNearImpassable();
+            for (int y = 0; y < grid.Height; y++)
+            {
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    straight[Index(cell)] = IsLineOpen(cell, near);
+                }
+            }
+        }
+
+        private bool IsStraight(Vector2Int cell)
+        {
+            return grid.Contains(cell) && straight[Index(cell)];
+        }
+
+        // 지나갈 수 없는 칸과 그 둘레의 칸. 곧장 가는 적의 몸이 걸리지 않게 둘레까지 피한다. 기지는 뺀다
+        private bool[] GetNearImpassable()
+        {
+            var near = new bool[impassable.Length];
+            for (int y = 0; y < grid.Height; y++)
+            {
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (cell == BaseCell || !impassable[Index(cell)]) continue;
+
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            var around = new Vector2Int(x + dx, y + dy);
+                            if (grid.Contains(around)) near[Index(around)] = true;
+                        }
+                    }
+                }
+            }
+            return near;
+        }
+
+        // 칸의 가운데에서 기지까지의 직선이 지나갈 수 없는 것의 둘레를 지나지 않는지 확인한다
+        private bool IsLineOpen(Vector2Int from, bool[] near)
+        {
+            Vector3 start = grid.CellToWorld(from);
+            Vector3 line = Goal - start;
+            float length = line.magnitude;
+            float step = grid.CellSize * 0.5f;
+            // 기지에 닿는 마지막 부분은 확인하지 않는다
+            for (float d = 0f; d < length - grid.CellSize * 1.5f; d += step)
+            {
+                Vector2Int cell = grid.WorldToCell(start + line * (d / length));
+                if (near[Index(cell)]) return false;
+            }
+            return true;
+        }
+
+        // 지나갈 수 없는 칸은 음수, 설치물이 있는 칸은 양수. 모서리만 맞닿은 설치물 사이를 지나지 않게 구분한다
+        private float GetMarchHealth(Vector2Int cell)
+        {
+            int index = Index(cell);
+            return impassable[index] ? -1f : structures[index] != null ? 1f : 0f;
         }
 
         private int Index(Vector2Int cell)
@@ -622,91 +635,37 @@ namespace TowerDefense.Enemies
 
         private void DrawMarks()
         {
-            var marks = new Dictionary<Vector2Int, Mark>();
-            var drawn = new HashSet<SpawnPoint>();
-            // 대습격이 몰려나오는 구간은 점이 아니라 칸을 채워 눈에 띄게 한다
-            var segments = new HashSet<Vector2Int>();
-            foreach (RouteRequest request in shown)
+            var fills = new Dictionary<Vector2Int, float>();
+            foreach (SpawnPoint place in shown)
             {
-                // 같은 가장자리는 한 번만 표시한다
-                if (drawn.Add(request.Spawn))
+                // 대습격이 몰려나오는 구간은 점이 아니라 칸을 채워 눈에 띄게 한다
+                foreach (Vector2Int cell in place.Cells)
                 {
-                    if (request.Spawn.IsSegment) segments.UnionWith(request.Spawn.Cells);
-                    foreach (Vector2Int cell in request.Spawn.Cells)
-                    {
-                        if (!marks.ContainsKey(cell)) marks[cell] = Mark.Spawn;
-                    }
-                }
-                if (request.Enemy.Flying) continue;
-
-                foreach (Vector2Int cell in GetRoute(request.Spawn.Cell, request.Enemy))
-                {
-                    if (GetStructure(cell) != null) marks[cell] = Mark.Break;
-                    else if (!marks.TryGetValue(cell, out Mark current) || current < Mark.Route) marks[cell] = Mark.Route;
+                    float fill = place.IsSegment ? tileFill : spawnDotFill;
+                    if (!fills.TryGetValue(cell, out float current) || fill > current) fills[cell] = fill;
                 }
             }
 
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
-            var triangles = new List<int>[MarkCount];
-            for (int m = 0; m < triangles.Length; m++) triangles[m] = new List<int>();
-
-            foreach (KeyValuePair<Vector2Int, Mark> mark in marks)
+            var triangles = new List<int>();
+            foreach (KeyValuePair<Vector2Int, float> mark in fills)
             {
-                // 부술 칸은 설치물 위에 보이도록 띄운다. 위에 타워가 있으면 그 높이만큼 더 띄운다
-                float lift = heightOffset;
-                float fill = routeFill;
-                if (mark.Value == Mark.Break)
-                {
-                    Structure broken = GetStructure(mark.Key);
-                    lift = 2.4f + (broken.Rider != null ? broken.Definition.MountHeight : 0f);
-                    fill = tileFill;
-                }
-                else if (mark.Value == Mark.Spawn)
-                {
-                    fill = segments.Contains(mark.Key) ? tileFill : flightFill;
-                }
-                AddTile(grid.CellToWorld(mark.Key) + Vector3.up * lift, fill, triangles[(int)mark.Value]);
-            }
-            if (HasBase)
-            {
-                var flying = new HashSet<SpawnPoint>();
-                foreach (RouteRequest request in shown)
-                {
-                    if (request.Enemy.Flying && flying.Add(request.Spawn))
-                    {
-                        AddFlight(request.Spawn.Position, triangles[(int)Mark.Flight]);
-                    }
-                }
-            }
-
-            void AddTile(Vector3 center, float fill, List<int> target)
-            {
-                float half = grid.CellSize * fill * 0.5f;
+                Vector3 center = grid.CellToWorld(mark.Key) + Vector3.up * heightOffset;
+                float half = grid.CellSize * mark.Value * 0.5f;
                 int v = vertices.Count;
                 vertices.Add(transform.InverseTransformPoint(center + new Vector3(-half, 0f, -half)));
                 vertices.Add(transform.InverseTransformPoint(center + new Vector3(-half, 0f, half)));
                 vertices.Add(transform.InverseTransformPoint(center + new Vector3(half, 0f, half)));
                 vertices.Add(transform.InverseTransformPoint(center + new Vector3(half, 0f, -half)));
                 for (int n = 0; n < 4; n++) normals.Add(Vector3.up);
-                target.AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3 });
-            }
-
-            // 지상의 길 위에 겹쳐도 보이게 조금 더 높이, 일정한 간격의 점으로 그린다
-            void AddFlight(Vector3 from, List<int> target)
-            {
-                float length = Vector3.Distance(from, Goal);
-                for (float d = grid.CellSize; d < length - grid.CellSize * 0.5f; d += grid.CellSize)
-                {
-                    AddTile(Vector3.Lerp(from, Goal, d / length) + Vector3.up * (heightOffset + 0.03f), flightFill, target);
-                }
+                triangles.AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3 });
             }
 
             mesh.Clear();
-            mesh.subMeshCount = MarkCount;
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
-            for (int m = 0; m < triangles.Length; m++) mesh.SetTriangles(triangles[m], m);
+            mesh.SetTriangles(triangles, 0);
         }
 
         private void OnDrawGizmos()

@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Effects.StatEffect
   displayName: "\uC5F0\uAD6C \uB0C9\uAE30 \uD53C\uD574 \xB7 \uACF5\uACA9\uB825"
   stat: 0
-  flat: 8
+  flat: 5.6
   percent: 0
   onlyFor: {fileID: 0}

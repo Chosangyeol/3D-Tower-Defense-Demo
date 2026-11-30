@@ -23,15 +23,20 @@ MonoBehaviour:
   barrier: 0
   dragPlace: 0
   powerUse: 4
+  workers: 0
   prefab: {fileID: 7286982645624467633, guid: 6a7f9b762ad86bb428251bed4cfda783, type: 3}
   range: 7
   attack: {fileID: 11400000, guid: 467fc16f2827b364d92b22e4061e7a7a, type: 2}
-  damage: 30
+  damage: 21
   fireInterval: 2
   projectileSpeed: 10
   targetsGround: 1
   targetsAir: 0
   extraTargets: 0
+  mountable: 1
   splashRadius: 2
   slowRatio: 0
   slowSeconds: 0
+  chainJumps: 0
+  chainRange: 0
+  chainFalloff: 0

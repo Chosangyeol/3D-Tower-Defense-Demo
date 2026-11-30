@@ -9,8 +9,8 @@ using UnityEngine.Serialization;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 습격 예고. 상시 습격의 적이 지날 길을 바닥에 보여주고(설치하면 바로 바뀐다),
-    /// 대습격을 알리는 동안에는 그 적의 길과, 몰려나오는 구간 위에 적의 종류와 수를 보여준다.
+    /// 프로토타입용 임시 습격 예고. 상시 습격의 적이 나오는 가장자리를 바닥에 표시하고,
+    /// 대습격을 알리는 동안에는 몰려나오는 구간과 그 위의 적의 종류와 수를 보여준다.
     /// 정식 UI가 생기면 교체한다.
     /// </summary>
     public class RaidForecastView : MonoBehaviour
@@ -38,10 +38,10 @@ namespace TowerDefense.UI
         [SerializeField, Min(0f)] private float height = 2.5f;
 
         private List<SpawnForecast> forecast = new List<SpawnForecast>();
-        private readonly List<RouteRequest> routes = new List<RouteRequest>();
+        private readonly List<SpawnPoint> marked = new List<SpawnPoint>();
         private bool stale = true;
         // 지금 보여주는 것을 만든 상태. 달라지면 다시 만든다
-        private (int raid, int directions, int enemies) shown;
+        private (int raid, int directions) shown;
         private GUIStyle label;
 
         /// <summary>알리는 대습격의 곳별 적. 알리는 대습격이 없으면 비어 있다.</summary>
@@ -74,8 +74,7 @@ namespace TowerDefense.UI
         private void Update()
         {
             Refresh();
-            // 설치하거나 제거하면 길이 바뀐다
-            navigation.ShowRoutes(routes);
+            navigation.ShowSpawns(marked);
         }
 
         // 효과가 바뀌면 적의 수가 달라질 수 있다
@@ -90,26 +89,15 @@ namespace TowerDefense.UI
             // 적이 나오기 전에는 처음에 나올 곳을 미리 보여준다
             float time = Mathf.Max(spawner.Elapsed, spawner.SpawnStartTime);
             List<SpawnPoint> spawns = spawner.GetAmbientSpawns(time);
-            List<EnemyDefinition> enemies = spawner.GetAmbientEnemies(time);
-            var state = (number, spawns.Count, enemies.Count);
+            var state = (number, spawns.Count);
             if (!stale && state == shown) return;
 
             stale = false;
             shown = state;
             forecast = spawner.GetForecast(number);
-            routes.Clear();
-            foreach (SpawnPoint spawn in spawns)
-            {
-                foreach (EnemyDefinition enemy in enemies) routes.Add(new RouteRequest(spawn, enemy));
-            }
-            foreach (SpawnForecast entrance in forecast)
-            {
-                foreach (SpawnForecast.Entry entry in entrance.Entries)
-                {
-                    var request = new RouteRequest(entrance.Spawn, entry.Enemy);
-                    if (!routes.Contains(request)) routes.Add(request);
-                }
-            }
+            marked.Clear();
+            marked.AddRange(spawns);
+            foreach (SpawnForecast entrance in forecast) marked.Add(entrance.Spawn);
         }
 
         private void OnGUI()

@@ -14,10 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Enemies.EnemyDefinition
   displayName: "\uAC01\uC131\uD55C \uD30C\uC1C4 \uAC70\uC778"
   prefab: {fileID: 7910573565935490250, guid: 5778fcadf3fd8c94489e1850786b9a6e, type: 3}
-  moveSpeed: 1.2
+  moveSpeed: 0.72
   maxHealth: 4000
+  flying: 0
+  flightHeight: 3.5
   attackDamage: 25
   attackInterval: 3
+  aggroDistance: 8
+  leashDistance: 14
   isBoss: 1
   abilities:
   - {fileID: 11400000, guid: 5dba6a21276729648ae238fb50836ecb, type: 2}

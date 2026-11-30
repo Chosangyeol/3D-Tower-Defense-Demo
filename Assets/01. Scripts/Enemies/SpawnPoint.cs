@@ -27,21 +27,8 @@ namespace TowerDefense.Enemies
         public bool IsSegment { get; }
         /// <summary>적이 나올 수 있는 칸.</summary>
         public IReadOnlyList<Vector2Int> Cells { get; }
-        /// <summary>가장자리(구간)의 가운데 칸. 예상 경로와 글자의 기준이다.</summary>
+        /// <summary>가장자리(구간)의 가운데 칸. 글자의 기준이다.</summary>
         public Vector2Int Cell { get; }
         public Vector3 Position { get; }
-    }
-
-    /// <summary>바닥에 표시할 예상 경로 하나: 나오는 곳과 그곳에서 나올 적의 종류.</summary>
-    public readonly struct RouteRequest
-    {
-        public RouteRequest(SpawnPoint spawn, EnemyDefinition enemy)
-        {
-            Spawn = spawn;
-            Enemy = enemy;
-        }
-
-        public SpawnPoint Spawn { get; }
-        public EnemyDefinition Enemy { get; }
     }
 }

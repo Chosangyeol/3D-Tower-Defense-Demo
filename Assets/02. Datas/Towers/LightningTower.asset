@@ -31,7 +31,7 @@ MonoBehaviour:
   prefab: {fileID: 4295312996602591577, guid: 66f9748f77548e544a791621cfcba87f, type: 3}
   range: 7
   attack: {fileID: 11400000, guid: c246c13096d58e34a956ce6d4ada6dd3, type: 2}
-  damage: 18
+  damage: 12.6
   fireInterval: 1
   projectileSpeed: 25
   targetsGround: 1

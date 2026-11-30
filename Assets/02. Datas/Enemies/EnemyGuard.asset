@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Enemies.EnemyDefinition
   displayName: "\uB465\uC9C0 \uC218\uBE44\uBCD1"
   prefab: {fileID: 3383654164804493358, guid: b76dff186a948af41b25950c43de63c2, type: 3}
-  moveSpeed: 4
+  moveSpeed: 2.4
   maxHealth: 80
   flying: 0
   flightHeight: 3.5

@@ -140,7 +140,7 @@ namespace TowerDefense.Spawning
                 if ((nest.Cell - spot).sqrMagnitude < NestClearance * NestClearance) return false;
             }
             // 물과 바위에 둘러싸여 기지로 갈 수 없는 곳은 피한다
-            return navigation.GetField(Campaign.Elite).GetDistance(spot) >= 0f;
+            return navigation.CanReachBase(spot);
         }
     }
 }

@@ -15,8 +15,9 @@ namespace TowerDefense.Enemies
     }
 
     /// <summary>
-    /// 기지를 향해 가는 적. 칸에 상관없이 움직이며 지형과 설치물에 막힌다. 길은 돌아가는 것과 부수고 가는 것 중
-    /// 빠른 쪽을 따르고, 지나가다 가까운 타워와 건물은 멈춰서 부순다. 벽처럼 길만 막는 것은 길 위에 있을 때만 부순다.
+    /// 기지를 향해 가는 적. 칸에 상관없이 움직이며 지형과 설치물에 막힌다. 기지로 곧장 가면서 지나갈 수 없는 것만
+    /// 돌아가고, 앞을 막은 설치물은 부순다. 지나가다 가까운 타워와 건물도 멈춰서 부수며, 벽처럼 길만 막는 것은
+    /// 앞을 막았을 때만 부순다.
     /// 지상의 적끼리는 겹치지 않으며, 기지에 닿은 적만 기지를 공격한다.
     /// 플레이어는 따라가지 않지만, 몸에 닿으면 닿아 있는 동안 멈춰서 공격한다.
     /// 지키는 적(둥지의 수비병, 떠도는 정예)은 기지로 가지 않고 정해진 자리에 서서, 플레이어가 가까이 오거나
@@ -36,8 +37,6 @@ namespace TowerDefense.Enemies
         private const float LeaveReach = 0.4f;
         // 큰 적도 한 칸 너비의 길은 지나갈 수 있게, 부딪히는 반지름은 이 값을 넘지 않는다
         private const float MaxCollisionRadius = 0.8f;
-        // 길을 막은 것을 돌아갈 수 있게 되었는지 확인할 때 살펴보는 칸 수
-        private const int PathCheckSteps = 3;
         // 플레이어는 이만큼 가까우면 닿은 것이고, 위아래로는 이만큼까지 닿는다
         private const float PlayerReach = 0.25f;
         private const float PlayerHeight = 2f;
@@ -65,7 +64,8 @@ namespace TowerDefense.Enemies
         private Structure targetStructure;
         private Vector2Int targetCell;
         private IDamageable target;
-        private int gridVersion;
+        // 기지로 가면서 지금 향하는 위치
+        private Vector3 marchPoint;
         private float attackCooldown;
         private float speedBonus;
         private float slowRatio;
@@ -139,7 +139,6 @@ namespace TowerDefense.Enemies
             float height = definition.Flying ? definition.FlightHeight : 0f;
             transform.position = new Vector3(position.x, navigation.Grid.transform.position.y + height, position.z);
             Stop();
-            gridVersion = navigation.Grid.Version;
             if (definition.Flying) Aim(goal, null, navigation.BaseCell);
             Face(navigation.Goal);
             UpdateRemainingDistance();
@@ -172,7 +171,6 @@ namespace TowerDefense.Enemies
 
             IsGuarding = IsChasing = provoked = returning = false;
             Stop();
-            gridVersion = navigation.Grid.Version;
         }
 
         /// <summary>
@@ -492,7 +490,6 @@ namespace TowerDefense.Enemies
         private void ChooseTarget()
         {
             if (IsTargetGone) Stop();
-            if (gridVersion != navigation.Grid.Version) Reconsider();
 
             if (GetGap(navigation.BaseCell) <= (target == goal && IsAttacking ? LeaveReach : Reach))
             {
@@ -510,8 +507,9 @@ namespace TowerDefense.Enemies
                 return;
             }
 
-            if (navigation.TryGetBlocking(navigation.GetField(Definition), transform.position,
-                    out Structure blocking, out Vector2Int blockingCell)) Aim(blocking.Health, blocking, blockingCell);
+            marchPoint = navigation.GetMarchWaypoint(transform.position, CollisionRadius, out Structure blocking,
+                out Vector2Int blockingCell);
+            if (blocking != null) Aim(blocking.Health, blocking, blockingCell);
             else Stop();
         }
 
@@ -538,17 +536,6 @@ namespace TowerDefense.Enemies
             return GroundDistance(player.Position) - bodyRadius - player.Radius <= reach;
         }
 
-        // 설치물이 바뀌어 길을 막던 것을 돌아갈 수 있게 되면 놓아준다
-        private void Reconsider()
-        {
-            gridVersion = navigation.Grid.Version;
-            if (HasStructureTarget && targetStructure != null && targetStructure.Definition.IsBarrier
-                && !navigation.IsOnPath(navigation.GetField(Definition), transform.position, targetCell, PathCheckSteps))
-            {
-                Stop();
-            }
-        }
-
         private void Aim(IDamageable damageable, Structure structure, Vector2Int cell)
         {
             // 새 대상은 닿고 한 번의 공격 간격이 지난 뒤에 처음 공격한다
@@ -571,21 +558,10 @@ namespace TowerDefense.Enemies
             IsAttacking = false;
         }
 
-        // 노리는 타워·건물이 곁에 있으면 그쪽으로, 아니면 길을 따라 움직인다
+        // 노리는 설치물이 있으면 그쪽으로, 아니면 기지로 가는 길을 따라 움직인다
         private void Walk(float amount)
         {
-            Vector3 destination;
-            if (HasStructureTarget && !targetStructure.Definition.IsBarrier
-                && GetGap(targetCell) <= navigation.NearAttackRange + LeaveReach)
-            {
-                destination = Level(navigation.Grid.CellToWorld(targetCell));
-            }
-            else
-            {
-                destination = navigation.GetWaypoint(navigation.GetField(Definition), transform.position,
-                    CollisionRadius);
-            }
-            Step(destination, amount);
+            Step(HasStructureTarget ? Level(navigation.Grid.CellToWorld(targetCell)) : marchPoint, amount);
         }
 
         private void Step(Vector3 destination, float amount)
@@ -603,21 +579,9 @@ namespace TowerDefense.Enemies
 
         private void UpdateRemainingDistance()
         {
-            if (IsFlying)
-            {
-                remainingDistance = GroundDistance(navigation.Goal);
-                return;
-            }
-
-            FlowField field = navigation.GetField(Definition);
-            if (!field.TryGetNext(Cell, out Vector2Int next))
-            {
-                remainingDistance = float.MaxValue;
-                return;
-            }
-            // 다음 칸에서의 길이에 그 칸까지의 거리를 더한다
-            remainingDistance = field.GetDistance(next) * navigation.Grid.CellSize
-                                + GroundDistance(navigation.Grid.CellToWorld(next));
+            remainingDistance = IsFlying
+                ? GroundDistance(navigation.Goal)
+                : navigation.GetRemainingDistance(transform.position);
         }
 
         private float GroundDistance(Vector3 point)
