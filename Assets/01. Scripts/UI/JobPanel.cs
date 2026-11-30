@@ -9,13 +9,12 @@ using UnityEngine.InputSystem;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 일자리 창. 연구 버튼 아래의 버튼이나 단축키로 열며, 주민을 먼저 보낼 자원의 순서와
+    /// 프로토타입용 임시 일자리 창. 왼쪽의 일자리 버튼이나 단축키로 열며, 주민을 먼저 보낼 자원의 순서와
     /// 가공 시설이 쓰지 않고 남길 원자재의 양을 바꾼다.
     /// 맵을 가리지 않는 작은 창이라 연 채로 설치할 수 있다. 정식 UI가 생기면 교체한다.
     /// </summary>
     public class JobPanel : MonoBehaviour, IMapOverlay
     {
-        private const float ButtonHeight = 36f;
         private const float Width = 280f;
         private const float RowHeight = 30f;
         private const float ArrowWidth = 30f;
@@ -26,7 +25,7 @@ namespace TowerDefense.UI
         [SerializeField] private PopulationSystem population;
         [SerializeField] private GameSetup setup;
         [SerializeField] private ResourceWallet wallet;
-        [SerializeField] private ResearchButton researchButton;
+        [SerializeField] private HudMenuView menuView;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
 
@@ -37,19 +36,12 @@ namespace TowerDefense.UI
         public bool IsVisible =>
             modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen;
 
-        /// <summary>여닫는 버튼의 영역. GUI 좌표(왼쪽 위 기준).</summary>
-        public Rect GetButtonRect()
-        {
-            Rect research = researchButton.GetRect();
-            return new Rect(research.x, research.yMax + 6f, research.width, ButtonHeight);
-        }
-
         /// <summary>연 창의 영역. 닫혀 있으면 빈 영역. GUI 좌표.</summary>
         public Rect GetPanelRect()
         {
             if (!IsOpen) return default;
 
-            Rect button = GetButtonRect();
+            Rect button = menuView.JobButtonRect;
             int rows = population.JobOrder.Count + 1;
             if (Reserves.Count > 0) rows += Reserves.Count + 1;
             float height = RowHeight * rows + Padding * 2f;
@@ -99,8 +91,7 @@ namespace TowerDefense.UI
         {
             if (!IsVisible) return false;
 
-            Vector2 point = ToGui(screenPoint);
-            return GetButtonRect().Contains(point) || GetPanelRect().Contains(point);
+            return GetPanelRect().Contains(ToGui(screenPoint));
         }
 
         public void Click(Vector2 screenPoint)
@@ -108,11 +99,6 @@ namespace TowerDefense.UI
             if (!IsVisible) return;
 
             Vector2 point = ToGui(screenPoint);
-            if (GetButtonRect().Contains(point))
-            {
-                SetOpen(!IsOpen);
-                return;
-            }
             if (!IsOpen) return;
 
             for (int i = 0; i < Reserves.Count; i++)
@@ -185,7 +171,6 @@ namespace TowerDefense.UI
             if (!IsVisible) return;
 
             label ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
-            GUI.Box(GetButtonRect(), IsOpen ? "일자리 닫기 (J)" : "일자리 (J)", GUI.skin.button);
             if (!IsOpen) return;
 
             Rect panel = GetPanelRect();

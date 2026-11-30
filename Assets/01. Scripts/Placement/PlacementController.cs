@@ -26,9 +26,8 @@ namespace TowerDefense.Placement
         [SerializeField] private BuildMenu menu;
         [SerializeField] private StructureBuilder builder;
         [SerializeField] private PlacementPreview preview;
-        [SerializeField] private BuildBar bar;
+        [SerializeField] private HudRoot hud;
         [SerializeField] private StructureWindow window;
-        [SerializeField] private ResearchButton researchButton;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private JobPanel jobPanel;
@@ -209,10 +208,9 @@ namespace TowerDefense.Placement
         private IMapOverlay FindOverlay(Vector2 pointer)
         {
             if (window.IsPointerOver(pointer)) return window;
-            if (bar.IsPointerOver(pointer)) return bar;
             if (jobPanel.IsPointerOver(pointer)) return jobPanel;
             if (minimap.IsPointerOver(pointer)) return minimap;
-            return researchButton.IsPointerOver(pointer) ? (IMapOverlay)researchButton : null;
+            return hud.IsPointerOver(pointer) ? (IMapOverlay)hud : null;
         }
 
         private void UpdatePlacing(bool onGrid, Vector2Int cell, bool pressed)

@@ -1,48 +1,30 @@
 using TowerDefense.Augments;
 using TowerDefense.Combat;
 using TowerDefense.Economy;
-using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Magic;
-using TowerDefense.Nests;
 using TowerDefense.Player;
-using TowerDefense.Population;
-using TowerDefense.Power;
 using TowerDefense.Spawning;
-using TowerDefense.World;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 안내 UI. 정식 UI가 생기면 삭제한다.
+    /// 프로토타입용 임시 화면 중 아직 옮기지 않은 것: 전투 모드의 조준점·마나·제단 안내와 결과 화면.
+    /// 정식 UI로 옮기면 삭제한다.
     /// </summary>
     public class DebugHud : MonoBehaviour
     {
-        /// <summary>왼쪽 위 안내 상자의 아래쪽 끝. GUI 좌표.</summary>
-        public float Bottom { get; private set; } = 200f;
-
         [SerializeField] private GameModeController modeController;
         [FormerlySerializedAs("waveSpawner")]
         [SerializeField] private EnemySpawner spawner;
         [SerializeField] private PlayerMana playerMana;
         [SerializeField] private Health baseHealth;
         [SerializeField] private MatchController match;
-        [SerializeField] private ResourceWallet wallet;
         [SerializeField] private GameSetup setup;
         [SerializeField] private RunConstraints constraints;
-        [SerializeField] private ConstraintPanel constraintPanel;
-        [SerializeField] private AugmentSystem augments;
         [SerializeField] private PlayerAltarUser altarUser;
-        [SerializeField] private RaidForecastView forecast;
-        [SerializeField] private MapGenerator generator;
-        [SerializeField] private GameSpeed speed;
-        [SerializeField] private PowerGrid power;
-        [SerializeField] private PopulationSystem population;
-        [SerializeField] private NestSystem nests;
-
-        private GUIStyle banner;
 
         // 조준한 제단의 비용 안내와 구매 진행도
         private void DrawAltar()
@@ -68,50 +50,6 @@ namespace TowerDefense.UI
             GUI.color = barColor;
             GUI.DrawTexture(new Rect(area.x, area.yMax + 2f, area.width * progress, 6f), Texture2D.whiteTexture);
             GUI.color = previous;
-        }
-
-        private string DescribeAugments()
-        {
-            string text = "";
-            foreach (AugmentDefinition augment in augments.Acquired)
-            {
-                text += text.Length > 0 ? ", " : "증강: ";
-                int count = augments.GetStacks(augment);
-                text += count > 1 ? $"{augment.DisplayName} ×{count}" : augment.DisplayName;
-            }
-            return text;
-        }
-
-        private string DescribeResources()
-        {
-            string text = "";
-            foreach (ResourceDefinition kind in wallet.Kinds)
-            {
-                // 식량은 주민과 함께 아래 줄에 보여준다
-                if (kind == population.Food) continue;
-                if (text.Length > 0) text += " · ";
-                text += $"{kind.DisplayName} {wallet.GetAmount(kind)}";
-            }
-            return text;
-        }
-
-        // 쓰는 마력과 공급하는 마력. 모자라면 붉게 보여준다
-        private string DescribePower()
-        {
-            string use = $"마력 {power.Demand}/{power.Supply}";
-            return power.Demand > power.Supply
-                ? $"<color=#ff8a80>{use} · 부족: {Mathf.FloorToInt(power.Efficiency * 100f)}% 속도</color>"
-                : use;
-        }
-
-        // 주민, 일손, 식량. 식량이 모자라면 붉게 보여준다
-        private string DescribePopulation()
-        {
-            float balance = population.GetFoodBalance();
-            string change = balance.ToString("+0.#;-0.#;0", System.Globalization.CultureInfo.InvariantCulture);
-            string text = $"주민 {population.Residents}/{population.Capacity} · 일손 {population.Working}/{population.Needed}"
-                          + $" · 식량 {population.FoodStock} ({change}/{population.FoodSeconds:0.#}초)";
-            return population.IsHungry ? $"<color=#ff8a80>{text}\n식량 부족: 생산 절반, 주민 증가 중단</color>" : text;
         }
 
         private void DrawResult()
@@ -157,144 +95,21 @@ namespace TowerDefense.UI
             return $"{total / 60}:{total % 60:00}";
         }
 
-        private string DescribeProgress()
-        {
-            string health = baseHealth != null ? $" · 기지 체력 {baseHealth.Current}/{baseHealth.Max}" : "";
-            int elapsed = Mathf.FloorToInt(spawner.Elapsed);
-            // 자리를 지키는 적은 몰려오는 적과 따로 센다
-            int guarding = 0;
-            foreach (Enemy enemy in Enemy.Active)
-            {
-                if (enemy.IsAlive && enemy.IsGuarding) guarding++;
-            }
-            string text = $"시간 {elapsed / 60}:{elapsed % 60:00} · 적 {spawner.AliveCount - guarding}"
-                          + $" · 처치 {spawner.KilledCount}{health}";
-            if (spawner.Elapsed < spawner.SpawnStartTime)
-            {
-                text += $"\n적이 나오기까지 {Clock(spawner.SpawnStartTime - spawner.Elapsed)}";
-            }
-            else
-            {
-                string directions = "";
-                foreach (SpawnPoint spawn in spawner.GetAmbientSpawns(spawner.Elapsed))
-                {
-                    directions += (directions.Length > 0 ? ", " : "") + spawn.Name;
-                }
-                string kinds = "";
-                foreach (EnemyDefinition enemy in spawner.GetAmbientEnemies(spawner.Elapsed))
-                {
-                    kinds += (kinds.Length > 0 ? ", " : "") + enemy.DisplayName;
-                }
-                text += $"\n상시 습격: {directions} · {kinds}";
-            }
-            if (spawner.NextRaid != null)
-            {
-                text += $"\n다음 대습격 {spawner.StartedRaids + 1}/{spawner.RaidCount} · {Clock(spawner.TimeUntilNextRaid)} 뒤";
-            }
-            foreach (SpawnForecast entrance in forecast.Forecast)
-            {
-                text += $"\n대습격 {entrance.Spawn.Name}: {entrance.DescribeEnemies()}";
-            }
-            if (nests.TotalCount > 0)
-            {
-                int active = 0;
-                foreach (Nest nest in nests.Nests)
-                {
-                    if (nest.IsActive) active++;
-                }
-                text += $"\n둥지 {nests.Nests.Count}/{nests.TotalCount} · 적을 보내는 둥지 {active}";
-            }
-            return text;
-        }
-
-        // 대습격 예고와 일시정지는 두 모드에서 모두 화면 위 가운데에 보여준다
-        private void DrawBanner(float y)
-        {
-            string message = "";
-            if (speed.IsStopped) message = "일시정지";
-            else if (spawner.TryGetAlert(out int number, out _, out float secondsLeft))
-            {
-                string name = number == spawner.RaidCount ? "마지막 대습격" : $"대습격 {number}";
-                string directions = "";
-                foreach (SpawnForecast entrance in forecast.Forecast)
-                {
-                    directions += (directions.Length > 0 ? ", " : "") + entrance.Spawn.Name;
-                }
-                message = secondsLeft > 0f ? $"{name} · {Clock(secondsLeft)} 뒤 · {directions}" : $"{name} 진행 중 · {directions}";
-            }
-            if (message.Length == 0) return;
-
-            banner ??= new GUIStyle(GUI.skin.box) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            float width = banner.CalcSize(new GUIContent(message)).x + 32f;
-            GUI.Box(new Rect((Screen.width - width) * 0.5f, y, width, 34f), message, banner);
-        }
-
-        // 살아 있는 보스의 이름과 체력 막대를 화면 위 가운데에 보여준다
-        private float DrawBosses()
-        {
-            float width = Mathf.Min(520f, Screen.width * 0.4f);
-            float y = 10f;
-            foreach (Enemy enemy in Enemy.Active)
-            {
-                if (!enemy.IsAlive || !enemy.Definition.IsBoss) continue;
-
-                var area = new Rect((Screen.width - width) * 0.5f, y, width, 40f);
-                GUI.Box(area, GUIContent.none);
-                string state = enemy.Health.DamageMultiplier < 1f ? "  [보호막]" : "";
-                if (enemy.IsSlowed) state += "  [감속]";
-                if (enemy.Health.DamageBonus > 0f) state += "  [취약]";
-                if (enemy.IsAttackingBase) state += "  [기지 공격 중]";
-                GUI.Label(new Rect(area.x + 8f, area.y + 2f, area.width, 20f),
-                    $"{enemy.Definition.DisplayName}  {Mathf.CeilToInt(enemy.Health.Current)}/{enemy.Health.Max}{state}");
-
-                Color previous = GUI.color;
-                GUI.color = new Color(0.85f, 0.2f, 0.25f);
-                float fill = enemy.Health.Current / enemy.Health.Max;
-                GUI.DrawTexture(new Rect(area.x + 4f, area.y + 24f, (area.width - 8f) * fill, 12f), Texture2D.whiteTexture);
-                GUI.color = previous;
-                y += 46f;
-            }
-            return y;
-        }
-
         private void OnGUI()
         {
             if (modeController == null) return;
-
-            bool build = modeController.CurrentMode == GameMode.Build;
-            string text = build
-                ? "[배치 모드]\nWASD/화면 가장자리/미니맵: 이동 · 휠: 줌 · Q/E: 회전\nZ/X/C/V: 건물 분류 · 1~9: 설치 · Shift+클릭: 연속 설치 · 우클릭/ESC: 취소·접기\n설치물 클릭: 선택 · U: 연구 · J: 일자리 · Tab: 전투 모드\nF: 2배속 · Space: 일시정지"
-                : "[전투 모드]\nWASD: 이동 · Shift: 달리기 · Space: 점프 · 마우스: 시점\n좌클릭: 마법 · 아래의 키: 지원 스킬 · Tab: 배치 모드";
-
-            if (spawner != null) text += "\n" + DescribeProgress();
-            if (constraints.Active.Count > 0) text += $"\n제약 {constraints.Active.Count}개 · 난이도 {constraints.Score}";
-            if (match.Result == MatchResult.InProgress && constraintPanel.CanOpen) text += "\nK: 제약 선택";
-            if (wallet != null) text += "\n" + DescribeResources();
-            text += "\n" + DescribePower() + "\n" + DescribePopulation();
-            if (augments.Acquired.Count > 0) text += "\n" + DescribeAugments();
-            text += $"\n맵 번호 {generator.Seed}";
-
-            // 줄 수에 맞춰 상자 높이를 정한다
-            float height = GUI.skin.box.CalcHeight(new GUIContent(text), 460f);
-            GUI.Box(new Rect(10, 10, 460f, height + 4f), text);
-            Bottom = 14f + height;
-
-            float below = DrawBosses();
 
             if (match != null && match.Result != MatchResult.InProgress)
             {
                 DrawResult();
                 return;
             }
-            DrawBanner(below);
+            if (modeController.CurrentMode == GameMode.Build) return;
 
-            if (!build)
-            {
-                // 조준점
-                GUI.Label(new Rect(Screen.width * 0.5f - 4f, Screen.height * 0.5f - 11f, 20f, 20f), "+");
-                if (playerMana != null) DrawMana();
-                if (altarUser != null) DrawAltar();
-            }
+            // 조준점
+            GUI.Label(new Rect(Screen.width * 0.5f - 4f, Screen.height * 0.5f - 11f, 20f, 20f), "+");
+            if (playerMana != null) DrawMana();
+            if (altarUser != null) DrawAltar();
         }
     }
 }

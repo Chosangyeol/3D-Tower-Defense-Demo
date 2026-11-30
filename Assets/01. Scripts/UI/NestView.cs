@@ -9,8 +9,8 @@ using UnityEngine;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 화면. 둥지의 레벨과 체력, 정예의 체력과 전진까지 남은 시간을 그 위에 보여주고,
-    /// 정예의 예고와 둥지를 부숴 얻은 자원을 화면에 알린다. 정식 UI가 생기면 교체한다.
+    /// 프로토타입용 임시 화면. 둥지의 레벨과 체력, 정예의 체력을 그 위에 보여준다. 정예의 예고와 둥지를 부숴
+    /// 얻은 자원의 알림 글자도 만들며, 이것은 가운데 위의 안내가 보여준다. 정식 UI로 옮기면 교체한다.
     /// </summary>
     public class NestView : MonoBehaviour
     {
@@ -32,9 +32,9 @@ namespace TowerDefense.UI
         [SerializeField] private Camera viewCamera;
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
+        [SerializeField] private HudRoot hud;
 
         private GUIStyle label;
-        private GUIStyle banner;
         private string notice = "";
         private float noticeUntil;
 
@@ -92,16 +92,6 @@ namespace TowerDefense.UI
                     enemy.Health.Max, new Color(1f, 0.68f, 0.1f));
             }
 
-            GUI.depth = 0;
-            string message = DescribeElites();
-            if (Notice.Length > 0) message += (message.Length > 0 ? "\n" : "") + Notice;
-            if (message.Length == 0) return;
-
-            banner ??= new GUIStyle(GUI.skin.box) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
-            Vector2 size = banner.CalcSize(new GUIContent(message));
-            // 맨 위의 대습격 안내와 보스 체력 아래, 미니맵 왼쪽에 놓는다
-            GUI.Box(new Rect((Screen.width - size.x - 32f) * 0.5f, Screen.height * 0.17f, size.x + 32f, size.y + 12f),
-                message, banner);
         }
 
         // 정예는 떠도는 것과 둥지를 지키는 것이 있다
@@ -121,6 +111,7 @@ namespace TowerDefense.UI
 
             float x = screen.x;
             float y = Screen.height - screen.y;
+            if (hud.Covers(new Vector2(x, y))) return;
             GUI.Label(new Rect(x - LabelWidth * 0.5f, y - 38f, LabelWidth, 34f),
                 $"{text}\n{Mathf.CeilToInt(health)}/{Mathf.CeilToInt(max)}", label);
             Color previous = GUI.color;

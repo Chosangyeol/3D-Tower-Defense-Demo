@@ -362,6 +362,7 @@ MonoBehaviour:
   modeController: {fileID: 265141003}
   viewCamera: {fileID: 1602437872}
   researchPanel: {fileID: 265141013}
+  hud: {fileID: 867831350}
   heightOffset: 0.1
   rangeFill: 0.5
   nodeFill: 0.96
@@ -703,7 +704,6 @@ GameObject:
   - component: {fileID: 265141021}
   - component: {fileID: 265141023}
   - component: {fileID: 265141024}
-  - component: {fileID: 265141022}
   - component: {fileID: 265141025}
   - component: {fileID: 265141026}
   - component: {fileID: 265141028}
@@ -713,6 +713,9 @@ GameObject:
   - component: {fileID: 265141033}
   - component: {fileID: 265141032}
   - component: {fileID: 265141034}
+  - component: {fileID: 265141037}
+  - component: {fileID: 265141036}
+  - component: {fileID: 265141035}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -798,18 +801,9 @@ MonoBehaviour:
   playerMana: {fileID: 1216316830}
   baseHealth: {fileID: 1981162859}
   match: {fileID: 265141004}
-  wallet: {fileID: 265141011}
   setup: {fileID: 265141010}
   constraints: {fileID: 265141016}
-  constraintPanel: {fileID: 265141015}
-  augments: {fileID: 265141017}
   altarUser: {fileID: 1216316834}
-  forecast: {fileID: 265141025}
-  generator: {fileID: 1139177281}
-  speed: {fileID: 265141021}
-  power: {fileID: 800984609}
-  population: {fileID: 1812760975}
-  nests: {fileID: 265141033}
 --- !u!4 &265141007
 Transform:
   m_ObjectHideFlags: 0
@@ -1016,15 +1010,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8bfe14c6e42de34cbd6ebb107fca0cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.BuildBar
+  hud: {fileID: 867831350}
   modeController: {fileID: 265141003}
   menu: {fileID: 288478769}
   builder: {fileID: 288478770}
   placement: {fileID: 288478766}
-  researchPanel: {fileID: 265141013}
-  constraintPanel: {fileID: 265141015}
   speed: {fileID: 265141021}
   power: {fileID: 800984609}
   harvest: {fileID: 435236622}
+  wallet: {fileID: 265141011}
+  modifiers: {fileID: 265141014}
 --- !u!114 &265141021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1041,23 +1036,6 @@ MonoBehaviour:
   modeController: {fileID: 265141003}
   pause: {fileID: 265141018}
   match: {fileID: 265141004}
---- !u!114 &265141022
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 265141002}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1311a253bb597db4b8f3e6dac0d4265e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.ResearchButton
-  modeController: {fileID: 265141003}
-  hud: {fileID: 265141006}
-  research: {fileID: 265141009}
-  panel: {fileID: 265141013}
-  constraintPanel: {fileID: 265141015}
 --- !u!114 &265141023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1107,7 +1085,7 @@ MonoBehaviour:
   modifiers: {fileID: 265141014}
   modeController: {fileID: 265141003}
   viewCamera: {fileID: 1602437872}
-  jobPanel: {fileID: 265141028}
+  hud: {fileID: 867831350}
   minimap: {fileID: 265141029}
   height: 2.5
 --- !u!114 &265141026
@@ -1125,6 +1103,7 @@ MonoBehaviour:
   registry: {fileID: 288478771}
   viewCamera: {fileID: 1602437872}
   researchPanel: {fileID: 265141013}
+  hud: {fileID: 867831350}
   height: 2.8
 --- !u!114 &265141028
 MonoBehaviour:
@@ -1143,7 +1122,7 @@ MonoBehaviour:
   population: {fileID: 1812760975}
   setup: {fileID: 265141010}
   wallet: {fileID: 265141011}
-  researchButton: {fileID: 265141022}
+  menuView: {fileID: 265141035}
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
 --- !u!114 &265141029
@@ -1264,6 +1243,63 @@ MonoBehaviour:
   viewCamera: {fileID: 1602437872}
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
+  hud: {fileID: 867831350}
+--- !u!114 &265141035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72476fcfb687c15408c83e137c9d4a8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.HudMenuView
+  hud: {fileID: 867831350}
+  modeController: {fileID: 265141003}
+  research: {fileID: 265141009}
+  researchPanel: {fileID: 265141013}
+  jobPanel: {fileID: 265141028}
+  augments: {fileID: 265141017}
+  generator: {fileID: 1139177281}
+--- !u!114 &265141036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9c71c060f43ef7498c55e8207135376, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.RaidStatusView
+  hud: {fileID: 867831350}
+  spawner: {fileID: 640471811}
+  baseHealth: {fileID: 1981162859}
+  nests: {fileID: 265141033}
+  nestView: {fileID: 265141034}
+  forecast: {fileID: 265141025}
+  speed: {fileID: 265141021}
+  constraints: {fileID: 265141016}
+  constraintPanel: {fileID: 265141015}
+--- !u!114 &265141037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 363483142a217c04685119f75def18c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.ResourceBarView
+  hud: {fileID: 867831350}
+  wallet: {fileID: 265141011}
+  population: {fileID: 1812760975}
+  power: {fileID: 800984609}
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0
@@ -1335,9 +1371,8 @@ MonoBehaviour:
   menu: {fileID: 288478769}
   builder: {fileID: 288478770}
   preview: {fileID: 288478768}
-  bar: {fileID: 265141020}
+  hud: {fileID: 867831350}
   window: {fileID: 265141023}
-  researchButton: {fileID: 265141022}
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
   jobPanel: {fileID: 265141028}
@@ -1488,6 +1523,85 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 779079866}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &412669352
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 412669355}
+  - component: {fileID: 412669354}
+  - component: {fileID: 412669353}
+  m_Layer: 0
+  m_Name: UI Input
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &412669353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 412669352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_PointAction: {fileID: 1770764907}
+  m_MoveAction: {fileID: 0}
+  m_SubmitAction: {fileID: 0}
+  m_CancelAction: {fileID: 0}
+  m_LeftClickAction: {fileID: 937430186}
+  m_MiddleClickAction: {fileID: 0}
+  m_RightClickAction: {fileID: 0}
+  m_ScrollWheelAction: {fileID: 1861389933}
+  m_TrackedDevicePositionAction: {fileID: 0}
+  m_TrackedDeviceOrientationAction: {fileID: 0}
+  m_DeselectOnBackgroundClick: 1
+  m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
+  m_ScrollDeltaPerTick: 6
+--- !u!114 &412669354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 412669352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
+  m_FirstSelected: {fileID: 0}
+  m_sendNavigationEvents: 1
+  m_DragThreshold: 10
+--- !u!4 &412669355
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 412669352}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &435236621
@@ -2020,6 +2134,79 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &867831349
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 867831352}
+  - component: {fileID: 867831351}
+  - component: {fileID: 867831350}
+  m_Layer: 0
+  m_Name: Hud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &867831350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867831349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04c21d136b1228a47ad7d19e6e18cdbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.HudRoot
+  input: {fileID: 265141008}
+  modeController: {fileID: 265141003}
+  match: {fileID: 265141004}
+  researchPanel: {fileID: 265141013}
+  constraintPanel: {fileID: 265141015}
+--- !u!114 &867831351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867831349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 10f2b90b109103a44a3f896490da3860, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 27fd48e1987e4ba49943a9c88fcd143c, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &867831352
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867831349}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &868717937
 GameObject:
   m_ObjectHideFlags: 0
@@ -2135,6 +2322,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &937430186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: UI/Click
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: 3c7022bf-7922-4f7c-a998-c437916075ad
 --- !u!1 &1139177280
 GameObject:
   m_ObjectHideFlags: 0
@@ -2726,6 +2927,7 @@ MonoBehaviour:
   modeController: {fileID: 265141003}
   viewCamera: {fileID: 1602437872}
   researchPanel: {fileID: 265141013}
+  hud: {fileID: 867831350}
   heightOffset: 0.07
   tileFill: 0.86
   labelHeight: 3.3
@@ -2815,6 +3017,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91d3257764588f54c81e953436dfb293, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Augments.AugmentAltar
+--- !u!114 &1770764907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: UI/Point
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: 32b35790-4ed0-4e9a-aa41-69ac6d629449
 --- !u!1 &1812760974
 GameObject:
   m_ObjectHideFlags: 0
@@ -2866,6 +3082,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1861389933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: UI/ScrollWheel
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: 0489e84a-4833-4c40-bfae-cea84b696689
 --- !u!1 &1981162854
 GameObject:
   m_ObjectHideFlags: 0
@@ -3090,3 +3320,5 @@ SceneRoots:
   - {fileID: 73673501}
   - {fileID: 559323764}
   - {fileID: 515623649}
+  - {fileID: 867831352}
+  - {fileID: 412669355}

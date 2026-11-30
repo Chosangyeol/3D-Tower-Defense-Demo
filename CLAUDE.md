@@ -38,6 +38,7 @@
 | 증강 등급 | 일반·상위. 나올 때마다 획득 방식의 확률로 무작위, 후보는 모두 같은 등급. 대습격·제단 80:20, 보스 30:70 |
 | 다시 뽑기 | 한 판 2번. 같은 등급에서 지금 후보를 제외하며, 새 후보 3개를 못 채우면 사용 불가 |
 | 증강 획득 | 방식을 데이터로 넣고 빼며 시험. 지금은 정해진 대습격(1·3·5번째), 보스 처치, 정예를 전진 전에 처치, 제단 구매는 구현 후 꺼 둠 |
+| UI | UI Toolkit, 마법 공학, Noto Sans KR, 위 자원 막대, 5단계(① 배치 화면 구현 ② 설치물·일자리·미니맵·맵 위 표시 ③ 전투 화면 ④ 연구·증강·결과 ⑤ 시작 화면·ESC 메뉴·설정). 시작 화면은 게임 위에 겹치고 나중에 타이틀로 분리, 시간은 게임 시작부터. 내용은 GDD 7장 '정식 UI' |
 | 미정 | 영구 성장, 증강의 최종 획득 방식 |
 | 플레이어 무기 | 마법. 프로토타입은 1개: 단일 대상 투사체, 마나 소모·회복 |
 | 진행 흐름 | 적이 계속 오는 중에 배치 ↔ 전투를 원할 때 전환, 전투 중 설치·제거 가능. 탑뷰에서 Space 일시정지(설치·관리 가능), 전투 모드로 바꾸면 해제 |
@@ -90,6 +91,7 @@
 | `04. Materials` | 머티리얼. 용도별 하위 폴더 |
 | `05. Input` | 입력 설정 |
 | `06. Settings` | 렌더 파이프라인 설정 |
+| `07. UI` | UI Toolkit 화면(UXML), 테마(USS), 패널 설정, 글꼴. 화면별 하위 폴더 |
 
 - 하위 분류가 더 필요하면 추가한다.
 - 코드의 네임스페이스는 `TowerDefense.<기능 폴더>` (예외: `Input` 폴더는 `TowerDefense.Controls`, `Editor` 폴더는 `TowerDefense.EditorTools`).
@@ -102,6 +104,7 @@
   - CSV 연동은 직렬화 필드를 자동으로 읽으므로 데이터 클래스마다 코드를 추가하지 않는다. 원본은 ScriptableObject이며 CSV로는 편집·추가만 한다.
   - 필드 이름을 바꾸면 CSV 열 이름도 바뀐다. 이름을 바꿀 때는 `FormerlySerializedAs`를 붙이고, CSV는 다시 내보낸다.
 - 입력은 `GameInput` 한 곳에서만 받는다. 컴포넌트에서 키·마우스를 직접 읽거나 `InputAction`을 새로 만들지 않는다.
+  - 예외로 UI Toolkit의 마우스 입력은 씬의 `UI Input`(EventSystem)이 같은 입력 설정의 `UI` 맵으로 받는다. 키보드 탐색 액션은 비워 둔다.
   - 키는 `Assets/05. Input/GameControls.inputactions`에서 정의한다 (`Global`, `Build`, `Combat` 맵).
   - 설정 화면에서 키를 바꿀 수 있도록 바인딩 저장·불러오기를 `GameInput`이 맡는다.
 - 그리드에 설치하는 것은 `StructureDefinition` / `Structure`를 상속하고 `BuildMenu`의 목록에 넣는다. 설치·선택·제거는 `PlacementController`와 `StructureBuilder`가 공통으로 처리하므로 종류마다 따로 만들지 않는다.
@@ -113,7 +116,7 @@
   - 어느 칸에 놓을 수 있는지는 `StructureDefinition.FitsCell`이 정한다. 기본은 빈 칸이고, 자원 노드처럼 특정 설치물만 받는 칸은 `BuildGrid.AddSite`로 부지를 만든다.
   - 설치물이 자원을 늘릴 때는 `Structure.Wallet`을 사용한다. 가공처럼 자동으로 자원을 쓰는 것은 `TrySpendAboveReserve`로 남길 양을 지킨다.
   - 설치 수 제한은 `maxCount`, 지금 설치된 것은 `StructureRegistry`로 확인한다.
-  - 맵 위에 놓는 화면은 `IMapOverlay`를 구현한다. 클릭은 `PlacementController`가 한곳에서 전달하므로 화면이 따로 입력을 받지 않는다.
+  - 맵 위에 놓는 화면의 클릭은 맵에 전달되지 않아야 한다. UI Toolkit 화면은 클릭을 직접 받고 `HudRoot`가 맵 클릭을 막는다. 아직 옮기지 않은 임시 화면은 `IMapOverlay`를 구현해 `PlacementController`가 클릭을 전달한다.
   - 설치물의 특수 기능은 `StructureTab`을 상속해서 만들고 `StructureWindow`의 탭 목록에 넣는다.
 - 게임 속도(`Time.timeScale`)는 `GameSpeed`, `GamePause`, `MatchController`만 바꾼다.
   - 반복되는 타이머는 프레임 때문에 늦어진 시간을 다음 간격에서 빼서, 배속이나 프레임 속도에 결과가 달라지지 않게 한다.
@@ -122,6 +125,15 @@
 - 체력과 피해는 `Health` / `IDamageable`을 사용한다. 소속(`Team`)이 다른 대상에게만 피해를 준다.
 - 선택 화면처럼 게임을 멈출 때는 `GamePause`를 사용한다. 시간, 입력(포인터·클릭 제외), 커서를 함께 처리한다.
   - 시간이 멈춰도 `Update`는 돌기 때문에, 시간과 관계없이 상태가 바뀌는 코드는 `Time.deltaTime`이 0일 때를 확인한다.
+
+## UI
+- 화면은 UI Toolkit으로 만든다. 색과 크기는 `07. UI/Theme/Theme.uss`에서만 정한다. 임시 화면(`OnGUI`)은 옮기는 중이며 새로 만들지 않는다.
+- 플레이 화면은 `07. UI/Hud/Hud.uxml`과 `HudRoot`이다. 화면을 채우는 컴포넌트는 `HudRoot.Find`로 요소를 찾고, 숨길 때는 `HudRoot.Show`를 쓴다.
+- 버튼은 `focusable`을 끈다. 켜 두면 Space 같은 단축키가 버튼을 누른다.
+- 버튼의 동작은 `HudRoot.CanControl`을 확인한다. 선택 화면이 게임을 멈췄거나 판이 끝난 동안 시간이 바뀌면 안 된다.
+- 요소를 담기만 하는 빈 틀은 `picking-mode`를 `Ignore`로 둔다. 맵 클릭을 막는 것은 패널과 버튼뿐이어야 한다.
+- 임시 화면의 맵 위 글자는 `HudRoot.Covers`로 새 화면에 가려지는지 확인한다.
+- 화면 가장자리의 간격(`--screen-margin`)은 탑뷰의 가장자리 스크롤 폭보다 커야 한다.
 
 ## 데이터 구조
 - 조정하는 수치는 컴포넌트에 넣지 않고 `02. Datas`의 ScriptableObject에 둔다.

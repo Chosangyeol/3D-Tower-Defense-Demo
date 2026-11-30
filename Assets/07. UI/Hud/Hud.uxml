@@ -1,0 +1,57 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Theme/Theme.uss" />
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="top-left" class="top-left" picking-mode="Ignore">
+            <ui:VisualElement name="resources" class="panel">
+                <ui:VisualElement name="resource-chips" class="resources__line" />
+                <ui:VisualElement class="resources__line resources__second">
+                    <ui:Label name="residents" class="text resources__item" />
+                    <ui:Label name="food" class="text resources__item" />
+                    <ui:Label name="power" class="text resources__item" />
+                </ui:VisualElement>
+                <ui:Label name="hungry" class="text warn hidden" text="식량 부족: 생산 절반, 주민 증가 중단" />
+            </ui:VisualElement>
+            <ui:VisualElement name="menu-column" class="menu-column" picking-mode="Ignore">
+                <ui:Button name="research" class="td-button" focusable="false" />
+                <ui:Button name="jobs" class="td-button" focusable="false" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="top-center" class="top-center" picking-mode="Ignore">
+            <ui:VisualElement name="status" class="panel status">
+                <ui:Label name="clock" class="text bold status__clock" />
+                <ui:VisualElement class="bar status__base">
+                    <ui:VisualElement name="base-fill" class="bar__fill" />
+                </ui:VisualElement>
+                <ui:Label name="counts" class="text status__line muted" />
+                <ui:Label name="raid" class="text status__line gold" />
+                <ui:Label name="ambient" class="text status__line muted" />
+                <ui:Label name="forecast" class="text status__line gold hidden" />
+            </ui:VisualElement>
+            <ui:Label name="banner" class="text panel banner bold hidden" picking-mode="Ignore" />
+            <ui:Label name="elites" class="text panel banner banner--raid hidden" picking-mode="Ignore" />
+            <ui:VisualElement name="bosses" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bottom-center" class="bottom-center" picking-mode="Ignore">
+            <ui:VisualElement name="tooltip" class="panel tooltip hidden" picking-mode="Ignore">
+                <ui:Label name="tooltip-title" class="text bold tooltip__title" picking-mode="Ignore" />
+                <ui:Label name="tooltip-body" class="text tooltip__body" picking-mode="Ignore" />
+                <ui:VisualElement name="tooltip-costs" class="slot__costs" picking-mode="Ignore" />
+                <ui:Label name="tooltip-note" class="text slot__meta muted" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="hint" class="text panel hint hidden" picking-mode="Ignore" />
+            <ui:VisualElement name="slot-list" class="panel slot-list hidden" />
+            <ui:VisualElement name="category-bar" class="panel row category-bar" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bottom-left" class="bottom-left" picking-mode="Ignore">
+            <ui:Label name="augments" class="text panel hidden" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bottom-right" class="bottom-right" picking-mode="Ignore">
+            <ui:Label name="help" class="text panel help hidden" />
+            <ui:Button name="help-button" class="td-button" focusable="false" text="조작 안내" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

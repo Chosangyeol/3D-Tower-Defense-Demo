@@ -14,6 +14,7 @@ namespace TowerDefense.UI
         [SerializeField] private StructureRegistry registry;
         [SerializeField] private Camera viewCamera;
         [SerializeField] private ResearchPanel researchPanel;
+        [SerializeField] private HudRoot hud;
         [Tooltip("설치물의 바닥에서 이만큼 위에 띄운다")]
         [SerializeField, Min(0f)] private float height = 2.8f;
 
@@ -34,6 +35,8 @@ namespace TowerDefense.UI
                 if (screen.z <= 0f) continue;
 
                 var area = new Rect(screen.x - Width * 0.5f, Screen.height - screen.y, Width, Height);
+                if (hud.Covers(area.center)) continue;
+
                 float ratio = structure.Health.Current / structure.Health.Max;
                 GUI.color = new Color(0.05f, 0.05f, 0.05f, 0.85f);
                 GUI.DrawTexture(area, Texture2D.whiteTexture);

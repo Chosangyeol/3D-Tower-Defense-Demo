@@ -19,11 +19,9 @@ namespace TowerDefense.UI
         private const float Gap = 2f;
         private const float Padding = 16f;
         private const float LabelHeight = 24f;
-        // 왼쪽 위의 안내와 버튼이 차지하는 폭
-        private const float HudWidth = 478f;
-        // 화면 위 가운데의 대습격 알림이 차지하는 크기
-        private const float BannerWidth = 520f;
-        private const float BannerBottom = 52f;
+
+        // 글자가 피해야 하는 위쪽의 화면 요소
+        private static readonly string[] TopPanels = { "top-left", "status" };
 
         [FormerlySerializedAs("waveSpawner")]
         [SerializeField] private EnemySpawner spawner;
@@ -32,8 +30,8 @@ namespace TowerDefense.UI
         [SerializeField] private RunModifiers modifiers;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private Camera viewCamera;
-        [Tooltip("탑뷰에서 글자가 왼쪽 위의 안내와 그 아래의 버튼을 가리지 않게 피한다")]
-        [SerializeField] private JobPanel jobPanel;
+        [Tooltip("탑뷰에서 글자가 위쪽의 화면을 가리지 않게 피한다")]
+        [SerializeField] private HudRoot hud;
         [Tooltip("글자가 미니맵을 가리지 않게 피한다")]
         [SerializeField] private Minimap minimap;
         [Tooltip("나오는 구간의 가운데에서 이만큼 위에 글자를 띄운다")]
@@ -180,10 +178,11 @@ namespace TowerDefense.UI
 
             area.x = Mathf.Clamp(area.x, Margin, Screen.width - width - Margin);
             area.y = Mathf.Clamp(area.y, Margin, Screen.height - LabelHeight - Margin);
-            var hud = new Rect(0f, 0f, HudWidth, jobPanel.GetButtonRect().yMax + Margin);
-            if (area.Overlaps(hud)) area.y = hud.yMax;
-            var banner = new Rect((Screen.width - BannerWidth) * 0.5f, 0f, BannerWidth, BannerBottom);
-            if (area.Overlaps(banner)) area.y = banner.yMax;
+            foreach (string panel in TopPanels)
+            {
+                Rect taken = hud.GetScreenRect(hud.Find(panel));
+                if (area.Overlaps(taken)) area.y = taken.yMax;
+            }
             if (area.Overlaps(map)) area.x = map.x - width - Margin;
             return true;
         }

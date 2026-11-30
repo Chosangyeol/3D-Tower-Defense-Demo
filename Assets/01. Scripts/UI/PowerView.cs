@@ -35,6 +35,7 @@ namespace TowerDefense.UI
         [SerializeField] private GameModeController modeController;
         [SerializeField] private Camera viewCamera;
         [SerializeField] private ResearchPanel researchPanel;
+        [SerializeField] private HudRoot hud;
         [Tooltip("바닥 칠의 높이. 물과 늪보다 높고 경로 표시보다 낮아야 한다")]
         [SerializeField] private float heightOffset = 0.07f;
         [SerializeField, Range(0.1f, 1f)] private float tileFill = 0.86f;
@@ -172,6 +173,8 @@ namespace TowerDefense.UI
 
                 var area = new Rect(screen.x - LabelWidth * 0.5f, Screen.height - screen.y - LabelHeight, LabelWidth,
                     LabelHeight);
+                if (hud.Covers(area.center)) continue;
+
                 Color previous = GUI.color;
                 GUI.color = new Color(0.06f, 0.07f, 0.09f, 0.85f);
                 GUI.DrawTexture(area, Texture2D.whiteTexture);
