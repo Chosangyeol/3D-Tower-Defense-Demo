@@ -169,6 +169,18 @@ namespace TowerDefense.Upgrades
             return true;
         }
 
+        /// <summary>저장한 연구를 완료한 순서대로 다시 적용한다. 비용과 선행은 확인하지 않는다.</summary>
+        public void Restore(IEnumerable<UpgradeDefinition> upgrades)
+        {
+            foreach (UpgradeDefinition upgrade in upgrades)
+            {
+                if (upgrade == null || completed.Contains(upgrade)) continue;
+
+                completed.Add(upgrade);
+                modifiers.Apply(upgrade.Effects, upgrade.Target);
+            }
+        }
+
         // 데이터를 고치다 생긴 문제는 판을 시작할 때 알려준다
         private void Awake()
         {

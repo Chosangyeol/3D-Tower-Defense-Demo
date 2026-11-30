@@ -22,7 +22,11 @@ namespace TowerDefense.Game
 
         private void Awake()
         {
-            active = RunRecord.SelectedConstraints(setup.Campaign);
+            // 이어하는 판은 저장할 때 걸려 있던 제약을 따른다
+            active = SceneStart.Resume != null
+                ? setup.Campaign.Constraints
+                    .Where(c => c != null && SceneStart.Resume.constraints.Contains(c.name)).ToList()
+                : RunRecord.SelectedConstraints(setup.Campaign);
             foreach (ConstraintDefinition constraint in active)
             {
                 modifiers.Apply(constraint.Effects);

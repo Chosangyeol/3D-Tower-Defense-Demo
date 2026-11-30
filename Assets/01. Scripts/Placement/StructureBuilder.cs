@@ -6,6 +6,7 @@ using TowerDefense.Effects;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Grid;
+using TowerDefense.Saving;
 using TowerDefense.Structures;
 using TowerDefense.Upgrades;
 using TowerDefense.Vision;
@@ -237,6 +238,43 @@ namespace TowerDefense.Placement
             List<ResourceAmount> cost = GetCost(definition);
             if (!wallet.TrySpend(cost)) return false;
 
+            Build(definition, cell, cost);
+            return true;
+        }
+
+        /// <summary>설치한 것을 놓은 순서대로 적는다. 순서는 일손과 노드를 나누는 데 쓰인다.</summary>
+        public void Capture(List<StructureState> states)
+        {
+            foreach (Structure structure in registry.Placed)
+            {
+                var state = new StructureState();
+                structure.Capture(state);
+                states.Add(state);
+            }
+        }
+
+        /// <summary>
+        /// 저장한 설치물을 그 순서대로 다시 놓는다. 비용, 해금, 시야, 적과의 겹침은 확인하지 않는다.
+        /// </summary>
+        public void Restore(IReadOnlyList<StructureState> states, DataCatalog catalog)
+        {
+            foreach (StructureState state in states)
+            {
+                StructureDefinition definition = catalog.Find<StructureDefinition>(state.definition);
+                if (definition == null || definition.Prefab == null
+                    || (!TryGetSupport(definition, state.cell, out _) && !definition.FitsCell(grid, state.cell)))
+                {
+                    Debug.LogError($"저장한 설치물을 놓을 수 없습니다: {state.definition} {state.cell}", this);
+                    continue;
+                }
+                Build(definition, state.cell, catalog.ToAmounts(state.paid)).Restore(state, catalog);
+            }
+            // 레벨에 따라 달라지는 마력과 범위를 다시 계산하게 한다
+            grid.MarkChanged();
+        }
+
+        private Structure Build(StructureDefinition definition, Vector2Int cell, List<ResourceAmount> cost)
+        {
             bool mounted = TryGetSupport(definition, cell, out Structure support);
             Structure structure = Instantiate(definition.Prefab, GetPlacePosition(definition, cell),
                 Quaternion.identity, transform);
@@ -254,7 +292,7 @@ namespace TowerDefense.Placement
             }
             registry.Add(structure);
             structure.Health.Died += _ => Demolish(structure);
-            return true;
+            return structure;
         }
 
         /// <summary>제거하고 환급한다. 위에 올린 것이 있으면 함께 제거한다.</summary>

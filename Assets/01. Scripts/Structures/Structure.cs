@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TowerDefense.Combat;
 using TowerDefense.Economy;
 using TowerDefense.Effects;
+using TowerDefense.Saving;
 using UnityEngine;
 
 namespace TowerDefense.Structures
@@ -141,6 +142,26 @@ namespace TowerDefense.Structures
                 else total[index] = new ResourceAmount(added.resource, total[index].amount + added.amount);
             }
             PaidCost = total;
+        }
+
+        /// <summary>저장할 상태를 적는다. 종류마다의 상태는 덧붙인다.</summary>
+        public virtual void Capture(StructureState state)
+        {
+            state.definition = Definition.name;
+            state.cell = Cell;
+            state.level = Level;
+            state.health = Health.Current;
+            state.paid = DataCatalog.FromAmounts(PaidCost);
+            state.switchedOff = IsSwitchedOff;
+            state.age = Time.time - PlacedTime;
+        }
+
+        /// <summary>새로 놓은 뒤 저장한 상태로 맞춘다.</summary>
+        public virtual void Restore(StructureState state, DataCatalog catalog)
+        {
+            PlacedTime = Time.time - state.age;
+            IsSwitchedOff = state.switchedOff;
+            Health.Restore(state.health);
         }
 
         /// <summary>선택했을 때 보여줄 지금 상태.</summary>

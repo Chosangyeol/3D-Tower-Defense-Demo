@@ -160,7 +160,7 @@ namespace TowerDefense.UI
             SceneEntry entry = SceneStart.Next;
             // 따로 정하지 않고 다시 불러오면 시작 화면이다
             SceneStart.Next = SceneEntry.Title;
-            if (entry == SceneEntry.Play)
+            if (entry == SceneEntry.Play || entry == SceneEntry.Continue)
             {
                 HudRoot.Show(screen, false);
                 return;

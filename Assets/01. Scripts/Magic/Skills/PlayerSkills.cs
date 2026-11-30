@@ -6,6 +6,7 @@ using TowerDefense.Grid;
 using TowerDefense.Nests;
 using TowerDefense.Placement;
 using TowerDefense.Player;
+using TowerDefense.Saving;
 using TowerDefense.Structures;
 using TowerDefense.Upgrades;
 using UnityEngine;
@@ -87,6 +88,31 @@ namespace TowerDefense.Magic
             if (!skill.CoolsAfterCast) StartCooldown(skill);
             if (marker != null && skill.MarkerRadius > 0f) marker.Show(target.Point, skill.MarkerRadius);
             return true;
+        }
+
+        /// <summary>
+        /// 남은 재사용 시간을 적는다. 시전 중인 스킬은 저장하지 않으므로, 시전 뒤에 재사용 시간이 시작하는 스킬도
+        /// 쓴 것으로 적는다.
+        /// </summary>
+        public void Capture(List<NamedValue> values)
+        {
+            foreach (SkillDefinition skill in Skills)
+            {
+                if (skill == null) continue;
+
+                float left = Casting == skill && skill.CoolsAfterCast ? skill.Cooldown : GetCooldown(skill);
+                if (left > 0f) values.Add(new NamedValue { name = skill.name, value = left });
+            }
+        }
+
+        public void Restore(IEnumerable<NamedValue> values, DataCatalog catalog)
+        {
+            cooldowns.Clear();
+            foreach (NamedValue value in values)
+            {
+                SkillDefinition skill = catalog.Find<SkillDefinition>(value.name);
+                if (skill != null) cooldowns[skill] = value.value;
+            }
         }
 
         private void Awake()

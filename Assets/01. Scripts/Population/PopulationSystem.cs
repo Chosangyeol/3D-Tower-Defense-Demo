@@ -5,6 +5,7 @@ using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Grid;
 using TowerDefense.Power;
+using TowerDefense.Saving;
 using TowerDefense.Structures;
 using UnityEngine;
 
@@ -144,6 +145,33 @@ namespace TowerDefense.Population
             if (structure == null || structure.Workers <= 0 || structure.IsSwitchedOff == off) return;
 
             structure.SetSwitchedOff(off);
+            changes++;
+            Refresh();
+        }
+
+        public void Capture(PopulationState state)
+        {
+            state.residents = residents;
+            state.growth = growth;
+            state.appetite = appetite;
+            state.hungry = IsHungry;
+            foreach (ResourceDefinition product in order) state.jobOrder.Add(product.name);
+        }
+
+        /// <summary>저장한 주민의 상태로 맞춘다. 설치물을 되살린 뒤에 부른다.</summary>
+        public void Restore(PopulationState state, DataCatalog catalog)
+        {
+            order.Clear();
+            foreach (string name in state.jobOrder)
+            {
+                ResourceDefinition product = catalog.Find<ResourceDefinition>(name);
+                if (product != null) order.Add(product);
+            }
+            started = true;
+            residents = state.residents;
+            growth = state.growth;
+            appetite = state.appetite;
+            IsHungry = state.hungry;
             changes++;
             Refresh();
         }

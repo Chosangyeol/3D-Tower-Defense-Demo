@@ -4,6 +4,7 @@ using TowerDefense.Combat;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Magic;
+using TowerDefense.Saving;
 using UnityEngine;
 
 namespace TowerDefense.Player
@@ -86,6 +87,32 @@ namespace TowerDefense.Player
             // 회복이 시작되는 순간까지의 시간은 빼고 회복해, 프레임 속도에 따라 달라지지 않게 한다
             float healing = Mathf.Min(deltaTime, sinceHit - stats.HealDelay);
             if (healing > 0f) Health.Heal(stats.HealPerSecond * healing);
+        }
+
+        /// <summary>몸의 위치와 체력, 사망의 상태를 적는다.</summary>
+        public void Capture(PlayerState state)
+        {
+            state.position = transform.position;
+            state.yaw = transform.eulerAngles.y;
+            state.health = Health.Current;
+            state.sinceHit = sinceHit;
+            state.dead = IsDead;
+            state.deaths = Deaths;
+            state.respawn = RespawnRemaining;
+        }
+
+        public void Restore(PlayerState state)
+        {
+            // CharacterController가 켜져 있으면 위치를 바로 바꿀 수 없다
+            controller.enabled = false;
+            transform.SetPositionAndRotation(state.position, Quaternion.Euler(0f, state.yaw, 0f));
+            Health.Restore(state.health);
+            sinceHit = state.sinceHit;
+            IsDead = state.dead;
+            Deaths = state.deaths;
+            RespawnRemaining = state.respawn;
+            modeController.CombatLocked = IsDead;
+            Show(!IsDead);
         }
 
         private void OnDamaged(Health damaged)

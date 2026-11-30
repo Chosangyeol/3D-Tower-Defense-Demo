@@ -4,6 +4,7 @@ using TowerDefense.Economy;
 using TowerDefense.Effects;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
+using TowerDefense.Saving;
 using TowerDefense.Spawning;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -116,6 +117,61 @@ namespace TowerDefense.Augments
             Roll(OfferTier, previous);
             OfferShown?.Invoke();
             return true;
+        }
+
+        public void Capture(AugmentState state)
+        {
+            foreach (AugmentDefinition augment in acquired)
+            {
+                state.acquired.Add(new AugmentState.Stack { augment = augment.name, count = GetStacks(augment) });
+            }
+            state.rerolls = RerollsLeft;
+            foreach (AugmentDefinition choice in choices) state.choices.Add(choice.name);
+            state.tier = OfferTier;
+            foreach (IReadOnlyList<AugmentTierWeight> chances in pending)
+            {
+                state.pending.Add(new AugmentState.Offer { chances = new List<AugmentTierWeight>(chances) });
+            }
+            AltarSourceRuntime altar = FindSource<AltarSourceRuntime>();
+            state.altarPurchases = altar != null ? altar.Purchases : 0;
+        }
+
+        /// <summary>
+        /// 저장한 증강을 다시 적용한다. 고르던 후보는 담아만 두고, 판을 되살린 뒤 ResumeOffer로 연다.
+        /// </summary>
+        public void Restore(AugmentState state, DataCatalog catalog)
+        {
+            acquired.Clear();
+            stacks.Clear();
+            foreach (AugmentState.Stack stack in state.acquired)
+            {
+                AugmentDefinition augment = catalog.Find<AugmentDefinition>(stack.augment);
+                if (augment == null) continue;
+
+                acquired.Add(augment);
+                stacks[augment] = stack.count;
+                for (int i = 0; i < stack.count; i++) modifiers.Apply(augment.Effects, augment.Target);
+            }
+            RerollsLeft = state.rerolls;
+            choices.Clear();
+            foreach (string name in state.choices)
+            {
+                AugmentDefinition choice = catalog.Find<AugmentDefinition>(name);
+                if (choice != null) choices.Add(choice);
+            }
+            OfferTier = state.tier;
+            pending.Clear();
+            foreach (AugmentState.Offer offer in state.pending) pending.Enqueue(offer.chances);
+            FindSource<AltarSourceRuntime>()?.Restore(state.altarPurchases);
+        }
+
+        /// <summary>저장할 때 고르던 후보가 있으면 게임을 멈추고 다시 보여준다.</summary>
+        public void ResumeOffer()
+        {
+            if (!IsOffering) return;
+
+            pause.SetPaused(true);
+            OfferShown?.Invoke();
         }
 
         private void Awake()

@@ -32,6 +32,12 @@ namespace TowerDefense.Magic
             Current = Max;
         }
 
+        /// <summary>저장해 둔 마나로 맞춘다.</summary>
+        public void Restore(float current)
+        {
+            Current = Mathf.Clamp(current, 0f, Max);
+        }
+
         /// <summary>마나가 충분하면 소모하고 true를 돌려준다.</summary>
         public bool TrySpend(float amount)
         {

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TowerDefense.Enemies;
+using TowerDefense.Saving;
 using TowerDefense.Structures;
 using UnityEngine;
 
@@ -89,6 +90,25 @@ namespace TowerDefense.Towers
             overchargeBonus = Mathf.Max(IsOvercharged ? overchargeBonus : 0f, bonus);
             overchargeRemaining = Mathf.Max(overchargeRemaining, seconds);
             disabledRemaining = 0f;
+            Tint();
+        }
+
+        public override void Capture(StructureState state)
+        {
+            base.Capture(state);
+            state.cooldown = cooldown;
+            state.disabled = disabledRemaining;
+            state.overcharge = overchargeRemaining;
+            state.overchargeBonus = overchargeBonus;
+        }
+
+        public override void Restore(StructureState state, DataCatalog catalog)
+        {
+            base.Restore(state, catalog);
+            cooldown = state.cooldown;
+            disabledRemaining = state.disabled;
+            overchargeRemaining = state.overcharge;
+            overchargeBonus = state.overchargeBonus;
             Tint();
         }
 

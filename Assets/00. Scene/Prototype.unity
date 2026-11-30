@@ -718,6 +718,7 @@ GameObject:
   - component: {fileID: 265141045}
   - component: {fileID: 265141043}
   - component: {fileID: 265141044}
+  - component: {fileID: 265141046}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -1424,6 +1425,40 @@ MonoBehaviour:
   research: {fileID: 265141013}
   jobs: {fileID: 265141028}
   placement: {fileID: 288478766}
+--- !u!114 &265141046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac68f84de587840419724af3d6fcc360, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Saving.MatchSaver
+  setup: {fileID: 265141010}
+  match: {fileID: 265141004}
+  navigation: {fileID: 868717938}
+  generator: {fileID: 1139177281}
+  constraints: {fileID: 265141016}
+  speed: {fileID: 265141021}
+  spawner: {fileID: 640471811}
+  research: {fileID: 265141009}
+  augments: {fileID: 265141017}
+  menu: {fileID: 288478769}
+  builder: {fileID: 288478770}
+  wallet: {fileID: 265141011}
+  rewards: {fileID: 265141012}
+  population: {fileID: 1812760975}
+  baseHealth: {fileID: 1981162859}
+  life: {fileID: 1216316835}
+  movement: {fileID: 1216316831}
+  mana: {fileID: 1216316830}
+  skills: {fileID: 1216316836}
+  fog: {fileID: 1478004093}
+  recorder: {fileID: 265141041}
+  cameraRig: {fileID: 405721701}
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0

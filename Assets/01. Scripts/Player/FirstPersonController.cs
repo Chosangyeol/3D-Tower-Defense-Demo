@@ -2,6 +2,7 @@ using TowerDefense.Controls;
 using TowerDefense.Effects;
 using TowerDefense.Game;
 using TowerDefense.Options;
+using TowerDefense.Saving;
 using TowerDefense.World;
 using UnityEngine;
 
@@ -34,6 +35,19 @@ namespace TowerDefense.Player
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+        }
+
+        /// <summary>위아래로 보는 각도를 적는다.</summary>
+        public void Capture(PlayerState state)
+        {
+            state.pitch = pitch;
+        }
+
+        public void Restore(PlayerState state)
+        {
+            pitch = Mathf.Clamp(state.pitch, -maxPitch, maxPitch);
+            head.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            verticalVelocity = 0f;
         }
 
         private void Update()

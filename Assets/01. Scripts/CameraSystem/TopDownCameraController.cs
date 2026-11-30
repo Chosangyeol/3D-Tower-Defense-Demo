@@ -1,6 +1,7 @@
 using TowerDefense.Controls;
 using TowerDefense.Game;
 using TowerDefense.Options;
+using TowerDefense.Saving;
 using UnityEngine;
 
 namespace TowerDefense.CameraSystem
@@ -51,6 +52,22 @@ namespace TowerDefense.CameraSystem
         {
             transform.position = new Vector3(Mathf.Clamp(point.x, -panLimit.x, panLimit.x), transform.position.y,
                 Mathf.Clamp(point.z, -panLimit.y, panLimit.y));
+        }
+
+        /// <summary>보고 있는 곳, 방향, 거리를 적는다.</summary>
+        public void Capture(CameraState state)
+        {
+            state.focus = transform.position;
+            state.yaw = transform.eulerAngles.y;
+            state.distance = distance;
+        }
+
+        public void Restore(CameraState state)
+        {
+            transform.rotation = Quaternion.Euler(0f, state.yaw, 0f);
+            Focus(state.focus);
+            distance = Mathf.Clamp(state.distance, minDistance, maxDistance);
+            ApplyCameraOffset();
         }
 
         private void OnEnable()

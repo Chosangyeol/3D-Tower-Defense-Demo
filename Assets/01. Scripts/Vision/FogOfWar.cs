@@ -88,6 +88,31 @@ namespace TowerDefense.Vision
             if (!player.IsDead) Reveal(playerCell, player.SightRadius);
         }
 
+        /// <summary>본 적이 있는 칸을 칸마다 한 비트로 적는다.</summary>
+        public string Capture()
+        {
+            Refresh();
+            var bits = new byte[(explored.Length + 7) / 8];
+            for (int i = 0; i < explored.Length; i++)
+            {
+                if (explored[i]) bits[i / 8] |= (byte)(1 << (i % 8));
+            }
+            return Convert.ToBase64String(bits);
+        }
+
+        /// <summary>저장한 칸을 본 곳으로 되살리고 지금의 시야를 다시 계산한다.</summary>
+        public void Restore(string saved)
+        {
+            Allocate();
+            byte[] bits = string.IsNullOrEmpty(saved) ? new byte[0] : Convert.FromBase64String(saved);
+            for (int i = 0; i < explored.Length; i++)
+            {
+                explored[i] = i / 8 < bits.Length && (bits[i / 8] & (1 << (i % 8))) != 0;
+            }
+            computed = (-1, -1, default, false);
+            Refresh();
+        }
+
         private void Awake()
         {
             Allocate();

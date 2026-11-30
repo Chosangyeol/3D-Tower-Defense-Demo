@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TowerDefense.Effects;
 using TowerDefense.Game;
+using TowerDefense.Saving;
 using UnityEngine;
 
 namespace TowerDefense.Economy
@@ -80,6 +81,28 @@ namespace TowerDefense.Economy
             amounts[resource] = GetAmount(resource) + amount;
             Changed?.Invoke();
             return true;
+        }
+
+        public void Capture(WalletState state)
+        {
+            foreach (ResourceDefinition kind in kinds)
+            {
+                state.stock.Add(new Amount { resource = kind.name, amount = GetAmount(kind) });
+            }
+            foreach (KeyValuePair<ResourceDefinition, int> reserve in reserves)
+            {
+                state.reserves.Add(new Amount { resource = reserve.Key.name, amount = reserve.Value });
+            }
+        }
+
+        /// <summary>창고를 저장한 내용으로 바꾼다. 새로 얻은 것으로 세지 않는다.</summary>
+        public void Restore(WalletState state, DataCatalog catalog)
+        {
+            amounts.Clear();
+            kinds.Clear();
+            foreach (ResourceAmount item in catalog.ToAmounts(state.stock)) Store(item.resource, item.amount);
+            foreach (ResourceAmount item in catalog.ToAmounts(state.reserves)) SetReserve(item.resource, item.amount);
+            Changed?.Invoke();
         }
 
         public bool CanAfford(IReadOnlyList<ResourceAmount> cost)

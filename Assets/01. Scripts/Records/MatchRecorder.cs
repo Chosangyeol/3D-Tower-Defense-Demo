@@ -11,6 +11,7 @@ using TowerDefense.Nests;
 using TowerDefense.Player;
 using TowerDefense.Population;
 using TowerDefense.Power;
+using TowerDefense.Saving;
 using TowerDefense.Spawning;
 using TowerDefense.Upgrades;
 using UnityEngine;
@@ -72,6 +73,28 @@ namespace TowerDefense.Records
             Capture();
             // 늦어진 만큼 밀리지 않게 간격의 배수에 맞춘다
             next = (Mathf.Floor(spawner.Elapsed / Interval) + 1f) * Interval;
+        }
+
+        /// <summary>지금까지의 기록을 적는다.</summary>
+        public void Capture(RecordState state)
+        {
+            state.samples = new List<MatchSample>(samples);
+            foreach (KeyValuePair<ResourceDefinition, int> total in gained)
+            {
+                state.gained.Add(new Amount { resource = total.Key.name, amount = total.Value });
+            }
+            state.next = next;
+            state.raidsRepelled = repelled;
+        }
+
+        public void Restore(RecordState state, DataCatalog catalog)
+        {
+            samples.Clear();
+            samples.AddRange(state.samples);
+            gained.Clear();
+            foreach (ResourceAmount item in catalog.ToAmounts(state.gained)) gained[item.resource] = item.amount;
+            next = state.next;
+            repelled = state.raidsRepelled;
         }
 
         private void OnGained(ResourceDefinition resource, int amount)

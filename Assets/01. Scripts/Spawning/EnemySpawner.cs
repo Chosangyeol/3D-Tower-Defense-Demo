@@ -4,6 +4,7 @@ using TowerDefense.Combat;
 using TowerDefense.Effects;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
+using TowerDefense.Saving;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
@@ -241,6 +242,23 @@ namespace TowerDefense.Spawning
             if (setup.Map.FindSpawn(entrance) >= 0) return;
 
             Debug.LogWarning($"[진행 데이터] {source.name}: 맵에 없는 나오는 곳 '{entrance}'라서 첫 번째를 씁니다", source);
+        }
+
+        /// <summary>판의 시간과 지금까지의 수를 적는다.</summary>
+        public void Capture(ClockState state)
+        {
+            state.elapsed = Elapsed;
+            state.startedRaids = StartedRaids;
+            state.killed = KilledCount;
+            state.ambient = ambient;
+        }
+
+        public void Restore(ClockState state)
+        {
+            Elapsed = state.elapsed;
+            StartedRaids = Mathf.Clamp(state.startedRaids, 0, RaidCount);
+            KilledCount = state.killed;
+            ambient = state.ambient;
         }
 
         private void Update()

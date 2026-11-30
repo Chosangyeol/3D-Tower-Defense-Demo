@@ -26,7 +26,9 @@ namespace TowerDefense.World
         private void Awake()
         {
             MapDefinition map = setup.Map;
-            Seed = map.Seed != 0 ? map.Seed : Random.Range(1, 1000000);
+            // 이어하는 판은 같은 맵을 다시 만든다
+            Seed = SceneStart.Resume != null ? SceneStart.Resume.seed
+                : map.Seed != 0 ? map.Seed : Random.Range(1, 1000000);
             Layout = MapLayout.Generate(map, grid.Width, grid.Height, Seed);
 
             foreach (var pair in Layout.Terrain)

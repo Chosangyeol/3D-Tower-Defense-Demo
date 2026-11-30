@@ -1,3 +1,4 @@
+using TowerDefense.Saving;
 using TowerDefense.Structures;
 using UnityEngine;
 
@@ -41,6 +42,20 @@ namespace TowerDefense.Buildings
 
             Attachment = attachment;
             if (attachment.Visual != null) Instantiate(attachment.Visual, transform);
+        }
+
+        public override void Capture(StructureState state)
+        {
+            base.Capture(state);
+            state.attachment = Attachment != null ? Attachment.name : "";
+        }
+
+        public override void Restore(StructureState state, DataCatalog catalog)
+        {
+            // 레벨이 최대 체력을 정하므로 체력보다 먼저 올린다
+            while (Level < state.level && !IsMaxLevel) RaiseLevel();
+            Attach(catalog.Find<AttachmentDefinition>(state.attachment));
+            base.Restore(state, catalog);
         }
 
         public override string Describe()

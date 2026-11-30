@@ -44,6 +44,12 @@ namespace TowerDefense.Augments
         public bool HasStock => System.HasEligible(data.TierChances);
         public bool CanPurchase => HasStock && !System.HasWaitingOffer && System.Wallet.CanAfford(GetCost());
 
+        /// <summary>저장한 구매 횟수로 맞춘다.</summary>
+        public void Restore(int purchases)
+        {
+            Purchases = Mathf.Max(purchases, 0);
+        }
+
         /// <summary>지금 사는 데 드는 비용.</summary>
         public List<ResourceAmount> GetCost()
         {

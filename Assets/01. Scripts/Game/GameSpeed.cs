@@ -45,6 +45,14 @@ namespace TowerDefense.Game
             return true;
         }
 
+        /// <summary>저장한 배속을 되살리고, 필요하면 일시정지한다.</summary>
+        public void Restore(bool fast, bool stopped)
+        {
+            IsFast = fast;
+            IsStopped = stopped;
+            Apply();
+        }
+
         private void OnEnable()
         {
             input.TogglePause.performed += OnTogglePause;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TowerDefense.Effects;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
+using TowerDefense.Saving;
 using TowerDefense.Spawning;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -37,6 +38,24 @@ namespace TowerDefense.Economy
         {
             spawner.EnemyKilled -= OnEnemyKilled;
             spawner.RaidCleared -= OnRaidCleared;
+        }
+
+        public void Capture(List<NamedValue> values)
+        {
+            foreach (KeyValuePair<ResourceDefinition, float> kept in remainders)
+            {
+                values.Add(new NamedValue { name = kept.Key.name, value = kept.Value });
+            }
+        }
+
+        public void Restore(IEnumerable<NamedValue> values, DataCatalog catalog)
+        {
+            remainders.Clear();
+            foreach (NamedValue value in values)
+            {
+                ResourceDefinition resource = catalog.Find<ResourceDefinition>(value.name);
+                if (resource != null) remainders[resource] = value.value;
+            }
         }
 
         private void OnEnemyKilled(Enemy enemy)

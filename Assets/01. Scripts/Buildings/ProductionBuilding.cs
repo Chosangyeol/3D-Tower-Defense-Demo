@@ -1,5 +1,6 @@
 using TowerDefense.Economy;
 using TowerDefense.Effects;
+using TowerDefense.Saving;
 using UnityEngine;
 
 namespace TowerDefense.Buildings
@@ -33,6 +34,20 @@ namespace TowerDefense.Buildings
         public void SetNodeCount(int count)
         {
             NodeCount = Mathf.Max(count, 0);
+        }
+
+        public override void Capture(StructureState state)
+        {
+            base.Capture(state);
+            state.elapsed = elapsed;
+            state.remainder = remainder;
+        }
+
+        public override void Restore(StructureState state, DataCatalog catalog)
+        {
+            base.Restore(state, catalog);
+            elapsed = state.elapsed;
+            remainder = state.remainder;
         }
 
         protected override string DescribeLevel(int value)

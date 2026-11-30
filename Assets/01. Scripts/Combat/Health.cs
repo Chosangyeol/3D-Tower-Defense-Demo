@@ -76,6 +76,12 @@ namespace TowerDefense.Combat
             DamageBonus = Mathf.Max(bonus, 0f);
         }
 
+        /// <summary>저장해 둔 체력으로 맞춘다. 피해나 사망 알림은 보내지 않는다.</summary>
+        public void Restore(float current)
+        {
+            Current = Mathf.Clamp(current, 0f, max);
+        }
+
         /// <summary>최대 체력까지 회복한다. 이미 0이 된 대상은 되살리지 않는다.</summary>
         public void Heal(float amount)
         {
