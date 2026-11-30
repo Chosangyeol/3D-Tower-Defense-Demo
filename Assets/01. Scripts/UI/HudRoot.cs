@@ -8,7 +8,8 @@ namespace TowerDefense.UI
     /// <summary>
     /// UI Toolkit으로 만든 플레이 화면의 뿌리. 화면 요소를 찾아 주고, 포인터가 화면 위에 있는지 알려준다.
     /// 클릭은 UI Toolkit이 직접 받으며, 그 위의 클릭이 맵에 전달되지 않게 PlacementController가 여기에 묻는다.
-    /// 연구 화면처럼 화면 전체를 덮는 것이 열리면 숨긴다.
+    /// 연구 화면처럼 화면 전체를 덮는 것이 열리거나 판이 끝나면 숨긴다. 연구·증강·결과 화면은 같은 뿌리의 다른
+    /// 가지이며 각자의 컴포넌트가 보이고 숨긴다.
     /// 전투 모드에서는 화면에 hud--combat을 붙여, 위쪽의 패널이 줄어든 모양이 되게 한다(테마에서 정한다).
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -25,13 +26,13 @@ namespace TowerDefense.UI
         private VisualElement Root => (document != null ? document : document = GetComponent<UIDocument>())
             .rootVisualElement;
 
-        public bool IsVisible => !researchPanel.IsOpen && !constraintPanel.IsOpen;
+        public bool IsVisible => !researchPanel.IsOpen && !constraintPanel.IsOpen
+                                 && match.Result == MatchResult.InProgress;
 
         /// <summary>
         /// 배치 모드의 버튼이 지금 작동하는지 여부. 선택 화면이 게임을 멈췄거나 판이 끝났으면 작동하지 않는다.
         /// </summary>
-        public bool CanControl => modeController.CurrentMode == GameMode.Build && IsVisible && !input.IsMenuOnly
-                                  && match.Result == MatchResult.InProgress;
+        public bool CanControl => modeController.CurrentMode == GameMode.Build && IsVisible && !input.IsMenuOnly;
 
         /// <summary>이름으로 화면 요소를 찾는다. 없으면 오류를 남긴다.</summary>
         public T Find<T>(string elementName) where T : VisualElement
@@ -83,8 +84,6 @@ namespace TowerDefense.UI
             VisualElement screen = Find("hud");
             Show(screen, IsVisible);
             screen.EnableInClassList("hud--combat", modeController.CurrentMode == GameMode.Combat);
-            // 판이 끝나면 결과 화면이 가운데 위를 쓴다
-            Show(Find("top-center"), match.Result == MatchResult.InProgress);
         }
 
         /// <summary>요소를 보이거나 숨긴다.</summary>

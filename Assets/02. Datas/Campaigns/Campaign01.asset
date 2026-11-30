@@ -62,6 +62,7 @@ MonoBehaviour:
   eliteStaySeconds: 90
   eliteNearDistance: 25
   eliteFarDistance: 40
+  recordSeconds: 10
   constraints:
   - {fileID: 11400000, guid: 5842f92f3c550f641b4e9cdfb86f6ec5, type: 2}
   - {fileID: 11400000, guid: 0cb339109f6221d46b1a64359051fd8e, type: 2}

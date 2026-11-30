@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Theme/Theme.uss" />
+    <!-- 전체 화면의 연구 화면 (ResearchPanel). 닫기 버튼은 코드가 머리줄에 더한다 -->
+    <ui:VisualElement name="research-screen" class="screen research hidden">
+        <ui:VisualElement name="research-header" class="screen__header" picking-mode="Ignore">
+            <ui:Label name="research-title" class="text bold screen__title" picking-mode="Ignore" />
+            <ui:VisualElement name="research-resources" class="row research__resources" picking-mode="Ignore" />
+            <ui:Label name="research-paused" class="text gold research__paused hidden" text="일시정지 중 · Space로 계속" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="research-tabs" class="row research__tabs" picking-mode="Ignore" />
+        <ui:VisualElement class="research__body" picking-mode="Ignore">
+            <ui:ScrollView name="research-branches" class="panel research__branches" />
+            <ui:ScrollView name="research-scroll" class="panel research__scroll">
+                <ui:VisualElement name="research-tree" class="tree" picking-mode="Ignore" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

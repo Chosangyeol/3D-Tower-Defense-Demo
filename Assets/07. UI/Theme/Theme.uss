@@ -22,15 +22,20 @@
     --marker-bg: rgba(10, 14, 28, 0.88);
     --mana: rgb(64, 140, 255);
     --death-bg: rgba(90, 14, 14, 0.92);
+    --screen-bg: rgb(10, 14, 28);
+    --screen-dim: rgba(4, 6, 14, 0.78);
     /* 화면 가장자리 스크롤 영역에 걸치지 않게 띄우는 간격 */
     --screen-margin: 20px;
 }
 
-.hud {
-    flex-grow: 1;
+.hud, .screen {
     -unity-font-definition: url("../Fonts/NotoSansKR-Regular.otf");
     color: var(--text);
     font-size: 16px;
+}
+
+.hud {
+    flex-grow: 1;
 }
 
 .bold {
@@ -893,4 +898,445 @@
 .hud--combat .minimap__image {
     width: 200px;
     height: 200px;
+}
+
+/* 플레이 화면을 덮는 화면: 연구, 증강, 결과 */
+
+.screen-host {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--screen-margin) 32px;
+}
+
+.screen__title {
+    font-size: 26px;
+    color: var(--title);
+}
+
+.screen__header {
+    flex-direction: row;
+    align-items: center;
+    min-height: 40px;
+}
+
+/* 연구 화면 */
+
+.research {
+    background-color: var(--screen-bg);
+}
+
+.research__resources {
+    flex-grow: 1;
+    margin-left: 32px;
+}
+
+.research__paused {
+    margin-right: 20px;
+}
+
+.research__tabs {
+    margin: 14px 0 10px 0;
+}
+
+.research__tab {
+    min-width: 150px;
+    height: 40px;
+    margin-right: 6px;
+    font-size: 18px;
+}
+
+.research__body {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.research__branches {
+    width: 300px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    padding: 8px;
+}
+
+.branch {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 6px;
+    padding: 8px 12px;
+}
+
+.branch__top {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.branch__name {
+    font-size: 17px;
+    -unity-text-align: middle-left;
+}
+
+.branch__note {
+    font-size: 13px;
+    -unity-text-align: middle-left;
+}
+
+.research__scroll {
+    flex-grow: 1;
+}
+
+.tree {
+    align-items: center;
+    padding: 20px 0;
+    --tree-line: rgb(61, 82, 120);
+    --tree-line-done: rgb(96, 214, 112);
+}
+
+.tree__row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-self: stretch;
+    margin-bottom: 40px;
+}
+
+.node {
+    width: 340px;
+    margin: 0 10px 8px 10px;
+    padding: 12px 14px;
+    background-color: var(--panel-bg);
+    border-width: 2px;
+    border-color: var(--button-border);
+    border-radius: 8px;
+}
+
+.node--open {
+    border-color: var(--panel-border);
+}
+
+.node--done {
+    border-color: var(--good);
+}
+
+.node--locked .node__name, .node--locked .node__description {
+    color: var(--muted);
+}
+
+.node__top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.node__name {
+    font-size: 18px;
+    flex-shrink: 1;
+}
+
+.node__tag {
+    padding: 1px 8px;
+    font-size: 13px;
+    border-width: 1px;
+    border-color: var(--accent);
+    border-radius: 6px;
+    color: var(--accent);
+}
+
+.node__description {
+    flex-grow: 1;
+    min-height: 44px;
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+.node__need {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--warn);
+}
+
+.node__button {
+    margin-top: 8px;
+    min-height: 34px;
+}
+
+.node--done .node__button {
+    color: var(--good);
+}
+
+/* 증강 선택 */
+
+.augment {
+    align-items: center;
+    justify-content: center;
+    background-color: var(--screen-dim);
+}
+
+.augment__title {
+    margin-bottom: 24px;
+}
+
+.augment__cards {
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+}
+
+.augment-card {
+    width: 320px;
+    min-height: 300px;
+    margin: 0 12px;
+    padding: 16px 20px;
+    align-items: center;
+    justify-content: flex-start;
+    background-color: var(--panel-bg);
+    border-width: 2px;
+    border-color: var(--panel-border);
+    border-radius: 10px;
+}
+
+.augment-card--superior, .augment-card--superior:hover {
+    border-color: var(--gold);
+}
+
+.augment-card:disabled {
+    opacity: 0.55;
+}
+
+.augment-card__key {
+    min-width: 34px;
+    margin-bottom: 10px;
+    padding: 2px 8px;
+    font-size: 15px;
+    border-width: 1px;
+    border-color: var(--title);
+    border-radius: 6px;
+    color: var(--title);
+    -unity-text-align: middle-center;
+}
+
+.augment-card__name {
+    margin-bottom: 8px;
+    font-size: 22px;
+    -unity-text-align: middle-center;
+}
+
+.augment-card__meta {
+    font-size: 14px;
+    color: var(--muted);
+    -unity-text-align: middle-center;
+}
+
+.augment-card--superior .augment-card__meta {
+    color: var(--gold);
+}
+
+.augment-card__description {
+    margin-top: 18px;
+    font-size: 17px;
+    -unity-text-align: upper-center;
+}
+
+.augment__reroll {
+    margin-top: 24px;
+    min-width: 320px;
+    height: 42px;
+}
+
+.augment__reroll:disabled {
+    color: var(--muted);
+}
+
+/* 결과 화면 */
+
+.result {
+    align-items: stretch;
+    background-color: var(--screen-bg);
+}
+
+/* 제약 화면(임시)을 연 동안에는 바탕만 남긴다 */
+.result--behind > * {
+    visibility: hidden;
+}
+
+.result__title {
+    font-size: 44px;
+    color: var(--warn);
+    -unity-text-align: middle-center;
+}
+
+.result__title--victory {
+    color: var(--gold);
+}
+
+.result__summary {
+    font-size: 20px;
+    -unity-text-align: middle-center;
+}
+
+.result__records {
+    -unity-text-align: middle-center;
+}
+
+.result__stats {
+    flex-direction: row;
+    justify-content: center;
+    margin: 12px 0;
+}
+
+.tile {
+    min-width: 210px;
+    margin: 0 8px;
+    align-items: center;
+}
+
+.tile__value {
+    font-size: 28px;
+    color: var(--title);
+}
+
+.result__body {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.result__graph {
+    flex-grow: 1;
+    margin-right: 12px;
+}
+
+.result__graph .td-button {
+    min-width: 120px;
+    margin-right: 6px;
+}
+
+.result__chart {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-top: 10px;
+}
+
+.result__legend {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.result__legend .legend {
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    margin: 4px 4px 0 4px;
+}
+
+.legend .chip__icon {
+    margin-right: 8px;
+}
+
+.legend--off .legend__name {
+    color: var(--muted);
+}
+
+.legend--off .chip__icon {
+    opacity: 0.25;
+}
+
+.result__side {
+    width: 460px;
+    flex-shrink: 0;
+}
+
+.result__list {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-bottom: 8px;
+}
+
+.result__heading {
+    margin-bottom: 4px;
+    font-size: 17px;
+    color: var(--title);
+}
+
+.result__line {
+    margin-bottom: 4px;
+}
+
+.result__buttons {
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.result__buttons .td-button {
+    min-width: 220px;
+    height: 46px;
+    margin: 0 8px;
+    font-size: 18px;
+}
+
+/* 선 그래프 */
+
+.chart {
+    flex-grow: 1;
+    --chart-grid: rgb(40, 56, 90);
+    --chart-marker: rgba(255, 209, 102, 0.55);
+    --chart-cursor: rgb(230, 244, 255);
+    --chart-first: rgb(127, 230, 238);
+    --chart-second: rgb(255, 209, 102);
+}
+
+.chart__labels {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.chart__plot {
+    position: absolute;
+    left: 64px;
+    top: 10px;
+    right: 30px;
+    bottom: 26px;
+}
+
+.chart__value {
+    position: absolute;
+    left: 0;
+    height: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    -unity-text-align: middle-right;
+}
+
+.chart__time {
+    position: absolute;
+    width: 60px;
+    font-size: 12px;
+    color: var(--muted);
+    -unity-text-align: upper-center;
+}
+
+.chart__note {
+    position: absolute;
+    top: 6px;
+    padding: 6px 10px;
+    background-color: var(--marker-bg);
+    border-width: 1px;
+    border-color: var(--button-border);
+    border-radius: 6px;
+    font-size: 13px;
+    white-space: nowrap;
 }

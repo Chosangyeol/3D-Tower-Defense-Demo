@@ -38,6 +38,9 @@ namespace TowerDefense.Upgrades
         /// <summary>연구를 완료할 때 호출된다.</summary>
         public event Action<UpgradeDefinition> Completed;
 
+        /// <summary>완료한 연구. 완료한 순서다.</summary>
+        public IReadOnlyList<UpgradeDefinition> Done => completed;
+
         /// <summary>이번 맵의 연구 목록.</summary>
         public IReadOnlyList<UpgradeDefinition> All => setup.Map.Upgrades;
 

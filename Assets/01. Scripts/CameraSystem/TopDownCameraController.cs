@@ -37,6 +37,11 @@ namespace TowerDefense.CameraSystem
         // 플레이 시작 직후의 마우스 위치 (0,0)을 가장자리로 오인하지 않기 위해서다
         private bool edgeArmed;
 
+        /// <summary>
+        /// 켜면 키, 휠, 화면 가장자리로 움직이지 않는다. 연구 화면처럼 맵을 가리는 화면이 열린 동안 쓴다.
+        /// </summary>
+        public bool Locked { get; set; }
+
         /// <summary>지금 바라보는 지면 위의 지점.</summary>
         public Vector3 FocusPoint => transform.position;
 
@@ -56,7 +61,7 @@ namespace TowerDefense.CameraSystem
         private void Update()
         {
             // 가장자리 스크롤은 포인터만으로 움직이므로 선택 화면에서는 따로 막는다
-            if (modeController.CurrentMode != GameMode.Build || input.IsMenuOnly) return;
+            if (modeController.CurrentMode != GameMode.Build || input.IsMenuOnly || Locked) return;
 
             float deltaTime = Mathf.Min(Time.unscaledDeltaTime, MaxDeltaTime);
             Rotate(deltaTime);

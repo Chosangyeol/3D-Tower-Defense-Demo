@@ -1,5 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="../Theme/Theme.uss" />
+    <ui:Template name="Research" src="../Research/Research.uxml" />
+    <ui:Template name="Augment" src="../Augment/Augment.uxml" />
+    <ui:Template name="Result" src="../Result/Result.uxml" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <!-- 맵 위의 표시. 다른 화면보다 뒤에 그린다 -->
         <ui:VisualElement name="world" class="world" picking-mode="Ignore" />
@@ -131,4 +134,9 @@
             <ui:Button name="help-button" class="td-button" focusable="false" text="조작 안내" />
         </ui:VisualElement>
     </ui:VisualElement>
+
+    <!-- 플레이 화면을 덮는 화면. 아래에 적은 것이 위에 그려진다 -->
+    <ui:Instance template="Research" class="screen-host" picking-mode="Ignore" />
+    <ui:Instance template="Augment" class="screen-host" picking-mode="Ignore" />
+    <ui:Instance template="Result" class="screen-host" picking-mode="Ignore" />
 </ui:UXML>

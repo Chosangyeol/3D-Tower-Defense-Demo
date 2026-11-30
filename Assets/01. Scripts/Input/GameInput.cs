@@ -10,6 +10,7 @@ namespace TowerDefense.Controls
     /// <summary>
     /// 게임의 모든 입력이 지나는 곳. 다른 컴포넌트는 키를 직접 읽지 않고 여기의 액션을 사용한다.
     /// 키 설정은 GameControls.inputactions에 있고, 게임 모드에 따라 배치·전투 액션을 켜고 끈다.
+    /// 선택 화면이 게임을 멈춘 동안에는 선택 액션(Choice 맵)만 켠다.
     /// 설정 화면에서 바꾼 키는 SaveBindings로 저장되며 다음 실행 때 다시 적용된다.
     /// </summary>
     [DefaultExecutionOrder(-200)]
@@ -24,6 +25,8 @@ namespace TowerDefense.Controls
         private InputActionMap globalMap;
         private InputActionMap buildMap;
         private InputActionMap combatMap;
+        private InputActionMap choiceMap;
+        private readonly InputAction[] picks = new InputAction[SlotCount];
         private readonly InputAction[] slots = new InputAction[SlotCount];
         private readonly InputAction[] categories = new InputAction[System.Enum.GetValues(typeof(BuildCategory)).Length];
         private readonly Dictionary<SkillKey, InputAction> skills = new Dictionary<SkillKey, InputAction>();
@@ -67,6 +70,16 @@ namespace TowerDefense.Controls
         public InputAction Cast { get; private set; }
         public InputAction Interact { get; private set; }
 
+        // 선택 화면
+        /// <summary>후보를 다시 뽑는다.</summary>
+        public InputAction Reroll { get; private set; }
+
+        /// <summary>선택 화면의 후보를 고른다. index는 0부터 SlotCount - 1까지.</summary>
+        public InputAction Pick(int index)
+        {
+            return picks[index];
+        }
+
         /// <summary>전투 모드의 지원 스킬.</summary>
         public InputAction Skill(SkillKey key)
         {
@@ -90,6 +103,12 @@ namespace TowerDefense.Controls
             globalMap = actions.FindActionMap("Global", true);
             buildMap = actions.FindActionMap("Build", true);
             combatMap = actions.FindActionMap("Combat", true);
+            choiceMap = actions.FindActionMap("Choice", true);
+            Reroll = choiceMap.FindAction("Reroll", true);
+            for (int i = 0; i < SlotCount; i++)
+            {
+                picks[i] = choiceMap.FindAction($"Pick{i + 1}", true);
+            }
 
             ToggleMode = globalMap.FindAction("ToggleMode", true);
             Restart = globalMap.FindAction("Restart", true);
@@ -148,9 +167,12 @@ namespace TowerDefense.Controls
             globalMap.Disable();
             buildMap.Disable();
             combatMap.Disable();
+            choiceMap.Disable();
         }
 
-        /// <summary>켜면 Point와 Click을 뺀 모든 액션을 끈다. 끄면 지금 모드의 액션을 다시 켠다.</summary>
+        /// <summary>
+        /// 켜면 Point, Click과 선택 액션을 뺀 모든 액션을 끈다. 끄면 선택 액션을 끄고 지금 모드의 액션을 다시 켠다.
+        /// </summary>
         public void SetMenuOnly(bool menuOnly)
         {
             if (IsMenuOnly == menuOnly) return;
@@ -189,6 +211,9 @@ namespace TowerDefense.Controls
 
         private void ApplyMode(GameMode mode)
         {
+            if (IsMenuOnly) choiceMap.Enable();
+            else choiceMap.Disable();
+
             if (IsMenuOnly)
             {
                 buildMap.Disable();

@@ -11,7 +11,8 @@ namespace TowerDefense.UI
 {
     /// <summary>
     /// 프로토타입용 임시 제약 선택 화면. 한 번 클리어하면 열 수 있다.
-    /// 판이 끝나면 자동으로 열리고, 적이 나오기 전에는 제약 키로 연다. 고른 제약은 새로 시작할 때 적용된다.
+    /// 판이 끝난 뒤에는 결과 화면의 버튼이나 제약 키로, 적이 나오기 전에는 제약 키로 연다. 닫기 버튼이나 제약 키로
+    /// 닫는다. 고른 제약은 새로 시작할 때 적용된다.
     /// </summary>
     public class ConstraintPanel : MonoBehaviour
     {
@@ -45,11 +46,7 @@ namespace TowerDefense.UI
             get
             {
                 float height = HeaderHeight + EntryHeight * All.Count + FooterHeight;
-                // 결과 화면과 겹치지 않도록 화면 아래쪽에 놓는다
-                float y = match.Result == MatchResult.InProgress
-                    ? (Screen.height - height) * 0.5f
-                    : Mathf.Max(Screen.height - height - 16f, 0f);
-                return new Rect((Screen.width - Width) * 0.5f, y, Width, height);
+                return new Rect((Screen.width - Width) * 0.5f, (Screen.height - height) * 0.5f, Width, height);
             }
         }
 
@@ -58,7 +55,6 @@ namespace TowerDefense.UI
             input.Constraints.performed += OnToggle;
             input.Click.performed += OnClick;
             input.Click.canceled += OnRelease;
-            match.Ended += OnMatchEnded;
         }
 
         private void OnDisable()
@@ -66,7 +62,6 @@ namespace TowerDefense.UI
             input.Constraints.performed -= OnToggle;
             input.Click.performed -= OnClick;
             input.Click.canceled -= OnRelease;
-            match.Ended -= OnMatchEnded;
         }
 
         public void SetOpen(bool open)
@@ -95,16 +90,16 @@ namespace TowerDefense.UI
             return new Rect(panel.center.x - 110f, panel.yMax - 36f, 220f, 28f);
         }
 
-        private void OnMatchEnded(MatchResult result)
+        /// <summary>닫기 버튼 영역. GUI 좌표.</summary>
+        public Rect GetCloseRect()
         {
-            IsOpen = false;
-            SetOpen(true);
+            Rect panel = PanelRect;
+            return new Rect(panel.xMax - ButtonWidth - 10f, panel.y + 8f, ButtonWidth, 28f);
         }
 
         private void OnToggle(InputAction.CallbackContext context)
         {
-            // 결과 화면에서는 항상 열어 둔다
-            if (match.Result == MatchResult.InProgress) SetOpen(!IsOpen);
+            SetOpen(!IsOpen);
         }
 
         private void OnClick(InputAction.CallbackContext context)
@@ -114,6 +109,11 @@ namespace TowerDefense.UI
             if (!IsOpen || input.IsMenuOnly) return;
 
             Vector2 pointer = ReadPointer();
+            if (GetCloseRect().Contains(pointer))
+            {
+                SetOpen(false);
+                return;
+            }
             for (int i = 0; i < All.Count; i++)
             {
                 if (!GetToggleRect(i).Contains(pointer)) continue;
@@ -150,7 +150,8 @@ namespace TowerDefense.UI
             GUI.Label(new Rect(panel.x + 10f, panel.y + 4f, panel.width - 20f, 20f),
                 $"제약 선택 · 난이도 {score} (지금 판 {constraints.Score})");
             GUI.Label(new Rect(panel.x + 10f, panel.y + 24f, panel.width - 20f, 20f),
-                match.Result == MatchResult.InProgress ? "새로 시작해야 적용됩니다 · C: 닫기" : "고른 제약은 다음 판에 적용됩니다");
+                match.Result == MatchResult.InProgress ? "새로 시작해야 적용됩니다" : "고른 제약은 다음 판에 적용됩니다");
+            GUI.Box(GetCloseRect(), "닫기 (K)", GUI.skin.button);
 
             for (int i = 0; i < All.Count; i++)
             {

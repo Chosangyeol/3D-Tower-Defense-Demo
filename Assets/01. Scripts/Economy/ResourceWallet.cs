@@ -22,6 +22,11 @@ namespace TowerDefense.Economy
         /// <summary>보유량이 바뀔 때 호출된다.</summary>
         public event Action Changed;
 
+        /// <summary>
+        /// 새로 얻은 자원(생산, 보상)이 들어올 때. (자원, 양) 시작 자원과 돌려받은 자원은 알리지 않는다.
+        /// </summary>
+        public event Action<ResourceDefinition, int> Gained;
+
         /// <summary>화면에 보여줄 자원 목록. 시작 자원에 적은 순서를 따른다.</summary>
         public IReadOnlyList<ResourceDefinition> Kinds => kinds;
 
@@ -29,7 +34,7 @@ namespace TowerDefense.Economy
         {
             foreach (ResourceAmount start in modifiers.Scale(setup.Map.StartResources, Stat.StartResources))
             {
-                Add(start.resource, start.amount);
+                Store(start.resource, start.amount);
             }
             foreach (ResourceAmount reserve in setup.Map.ProcessingReserves)
             {
@@ -42,13 +47,12 @@ namespace TowerDefense.Economy
             return resource != null && amounts.TryGetValue(resource, out int amount) ? amount : 0;
         }
 
+        /// <summary>새로 얻은 자원을 넣는다.</summary>
         public void Add(ResourceDefinition resource, int amount)
         {
-            if (resource == null || amount < 0) return;
+            if (!Store(resource, amount)) return;
 
-            if (!amounts.ContainsKey(resource)) kinds.Add(resource);
-            amounts[resource] = GetAmount(resource) + amount;
-            Changed?.Invoke();
+            if (amount > 0) Gained?.Invoke(resource, amount);
         }
 
         public void Add(IReadOnlyList<ResourceAmount> rewards)
@@ -57,6 +61,25 @@ namespace TowerDefense.Economy
             {
                 Add(reward.resource, reward.amount);
             }
+        }
+
+        /// <summary>썼던 자원을 돌려받는다. 새로 얻은 것으로 세지 않는다.</summary>
+        public void Refund(IReadOnlyList<ResourceAmount> amounts)
+        {
+            foreach (ResourceAmount item in amounts)
+            {
+                Store(item.resource, item.amount);
+            }
+        }
+
+        private bool Store(ResourceDefinition resource, int amount)
+        {
+            if (resource == null || amount < 0) return false;
+
+            if (!amounts.ContainsKey(resource)) kinds.Add(resource);
+            amounts[resource] = GetAmount(resource) + amount;
+            Changed?.Invoke();
+            return true;
         }
 
         public bool CanAfford(IReadOnlyList<ResourceAmount> cost)

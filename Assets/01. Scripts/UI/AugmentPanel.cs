@@ -3,136 +3,149 @@ using TowerDefense.Augments;
 using TowerDefense.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 증강 선택 화면. 후보를 카드로 보여주고, 클릭하면 고르거나 다시 뽑는다.
-    /// 게임이 멈춘 동안에도 동작하도록 시간은 unscaled를 쓴다. 정식 UI가 생기면 교체한다.
+    /// 증강 선택 화면. 게임이 멈춘 동안 후보를 카드로 보여준다. 카드를 누르거나 숫자 키로 고르고, 버튼이나
+    /// 다시 뽑기 키로 다시 뽑는다. 게임이 멈춘 동안에도 동작하도록 시간은 unscaled를 쓴다.
     /// </summary>
     public class AugmentPanel : MonoBehaviour
     {
-        private const float CardWidth = 240f;
-        private const float CardHeight = 220f;
-        private const float Gap = 16f;
-        private const float ButtonWidth = 220f;
-        private const int Nothing = -1;
-        private const int RerollButton = -2;
-        // 전투 중에 연타하던 클릭으로 바로 골라지지 않게, 나타난 직후에는 받지 않는다
+        // 전투 중에 연타하던 클릭이나 키로 바로 골라지지 않게, 나타난 직후에는 받지 않는다
         private const float InputDelay = 0.5f;
+        private const int Nothing = -1;
+        private const int RerollChoice = -2;
 
         [SerializeField] private GameInput input;
         [SerializeField] private AugmentSystem augments;
+        [SerializeField] private HudRoot hud;
 
+        private readonly List<Button> cards = new List<Button>();
+        private VisualElement screen;
+        private VisualElement list;
+        private Label title;
         private float shownAt;
-        private int pressed = Nothing;
-        private GUIStyle title;
-        private GUIStyle body;
+        // 키로 고른 것. 입력을 처리하는 도중에 게임이 풀리지 않게 다음 Update에서 적용한다
+        private int pending = Nothing;
+        private bool stale = true;
 
-        /// <summary>지금 클릭을 받는지 여부.</summary>
+        /// <summary>지금 고를 수 있는지 여부.</summary>
         public bool IsReady => augments.IsOffering && Time.unscaledTime - shownAt >= InputDelay;
+        public Button RerollButton { get; private set; }
 
-        /// <summary>후보 카드 영역. GUI 좌표(왼쪽 위 기준).</summary>
-        public Rect GetCardRect(int index)
+        /// <summary>후보의 카드. 없으면 null.</summary>
+        public Button GetCard(int index)
         {
-            int count = augments.Choices.Count;
-            float total = CardWidth * count + Gap * (count - 1);
-            float x = (Screen.width - total) * 0.5f + (CardWidth + Gap) * index;
-            return new Rect(x, (Screen.height - CardHeight) * 0.5f, CardWidth, CardHeight);
+            return index >= 0 && index < cards.Count ? cards[index] : null;
         }
 
-        /// <summary>다시 뽑기 버튼 영역. GUI 좌표.</summary>
-        public Rect GetRerollRect()
+        private void Start()
         {
-            return new Rect((Screen.width - ButtonWidth) * 0.5f, (Screen.height + CardHeight) * 0.5f + Gap, ButtonWidth, 32f);
+            screen = hud.Find("augment-screen");
+            list = hud.Find("augment-cards");
+            title = hud.Find<Label>("augment-title");
+            RerollButton = CreateButton(() =>
+            {
+                if (IsReady) augments.Reroll();
+            });
+            RerollButton.AddToClassList("augment__reroll");
+            screen.Add(RerollButton);
         }
 
         private void OnEnable()
         {
-            input.Click.performed += OnPress;
-            input.Click.canceled += OnRelease;
             augments.OfferShown += OnOfferShown;
+            input.Reroll.performed += OnReroll;
+            for (int i = 0; i < GameInput.SlotCount; i++) input.Pick(i).performed += OnPick;
         }
 
         private void OnDisable()
         {
-            input.Click.performed -= OnPress;
-            input.Click.canceled -= OnRelease;
             augments.OfferShown -= OnOfferShown;
+            input.Reroll.performed -= OnReroll;
+            for (int i = 0; i < GameInput.SlotCount; i++) input.Pick(i).performed -= OnPick;
         }
 
         private void OnOfferShown()
         {
             shownAt = Time.unscaledTime;
-            pressed = Nothing;
+            pending = Nothing;
+            stale = true;
         }
 
-        private void OnPress(InputAction.CallbackContext context)
+        private void OnPick(InputAction.CallbackContext context)
         {
-            pressed = IsReady ? FindPointed() : Nothing;
-        }
+            if (!IsReady) return;
 
-        // 누른 순간에 고르면 눌린 클릭이 게임 조작으로 이어지므로, 같은 곳에서 손을 뗄 때 고른다
-        private void OnRelease(InputAction.CallbackContext context)
-        {
-            int target = pressed;
-            pressed = Nothing;
-            if (target == Nothing || !augments.IsOffering || FindPointed() != target) return;
-
-            if (target == RerollButton) augments.Reroll();
-            else augments.Choose(target);
-        }
-
-        private int FindPointed()
-        {
-            Vector2 screen = input.Point.ReadValue<Vector2>();
-            var pointer = new Vector2(screen.x, Screen.height - screen.y);
-
-            IReadOnlyList<AugmentDefinition> choices = augments.Choices;
-            for (int i = 0; i < choices.Count; i++)
+            for (int i = 0; i < augments.Choices.Count && i < GameInput.SlotCount; i++)
             {
-                if (GetCardRect(i).Contains(pointer)) return i;
+                if (context.action == input.Pick(i)) pending = i;
             }
-            return GetRerollRect().Contains(pointer) ? RerollButton : Nothing;
         }
 
-        private void OnGUI()
+        private void OnReroll(InputAction.CallbackContext context)
         {
-            if (augments == null || !augments.IsOffering) return;
+            if (IsReady) pending = RerollChoice;
+        }
 
-            // 다른 임시 화면보다 위에 그린다
-            GUI.depth = -100;
-            EnsureStyles();
+        private void Update()
+        {
+            int choice = pending;
+            pending = Nothing;
+            if (choice == Nothing || !augments.IsOffering) return;
 
-            Color previous = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-            GUI.color = previous;
+            if (choice == RerollChoice) augments.Reroll();
+            else augments.Choose(choice);
+        }
 
-            Rect first = GetCardRect(0);
-            GUI.Label(new Rect(0f, first.y - 44f, Screen.width, 28f),
-                $"증강 선택 · {augments.OfferTier.ToLabel()} 등급", title);
+        private void LateUpdate()
+        {
+            HudRoot.Show(screen, augments.IsOffering);
+            if (!augments.IsOffering) return;
 
-            bool enabled = GUI.enabled;
-            GUI.enabled = IsReady;
+            if (stale) Rebuild();
+            title.text = $"증강 선택 · {augments.OfferTier.ToLabel()} 등급";
+            foreach (Button card in cards) card.SetEnabled(IsReady);
+            RerollButton.text = $"다시 뽑기  {input.Reroll.GetBindingDisplayString()}  · 남은 횟수 {augments.RerollsLeft}";
+            RerollButton.SetEnabled(IsReady && augments.CanReroll);
+        }
+
+        private void Rebuild()
+        {
+            stale = false;
+            cards.Clear();
+            list.Clear();
             for (int i = 0; i < augments.Choices.Count; i++)
             {
-                AugmentDefinition augment = augments.Choices[i];
-                Rect card = GetCardRect(i);
-                GUI.Box(card, GUIContent.none);
-                GUI.Box(card, GUIContent.none);
-
-                GUI.Label(new Rect(card.x + 8f, card.y + 12f, card.width - 16f, 28f), augment.DisplayName, title);
-                GUI.Label(new Rect(card.x + 12f, card.y + 52f, card.width - 24f, 20f),
-                    $"보유 {augments.GetStacks(augment)}/{augment.MaxStacks}", body);
-                GUI.Label(new Rect(card.x + 12f, card.y + 72f, card.width - 24f, 20f), DescribeScope(augment), body);
-                GUI.Label(new Rect(card.x + 12f, card.y + 102f, card.width - 24f, card.height - 148f), augment.Description, body);
-                GUI.Box(new Rect(card.x + 40f, card.yMax - 40f, card.width - 80f, 28f), "선택", GUI.skin.button);
+                Button card = CreateCard(i, augments.Choices[i]);
+                cards.Add(card);
+                list.Add(card);
             }
+        }
 
-            GUI.enabled = IsReady && augments.CanReroll;
-            GUI.Box(GetRerollRect(), $"다시 뽑기 (남은 횟수 {augments.RerollsLeft})", GUI.skin.button);
-            GUI.enabled = enabled;
+        private Button CreateCard(int index, AugmentDefinition augment)
+        {
+            Button card = CreateButton(() =>
+            {
+                if (IsReady) augments.Choose(index);
+            });
+            card.AddToClassList("augment-card");
+            card.EnableInClassList("augment-card--superior", augment.Tier == AugmentTier.Superior);
+            if (index < GameInput.SlotCount)
+            {
+                card.Add(CreateLabel(input.Pick(index).GetBindingDisplayString(), "augment-card__key"));
+            }
+            Label name = CreateLabel(augment.DisplayName, "augment-card__name");
+            name.AddToClassList("bold");
+            card.Add(name);
+            card.Add(CreateLabel($"{augment.Tier.ToLabel()} · 보유 {augments.GetStacks(augment)}/{augment.MaxStacks}",
+                "augment-card__meta"));
+            string scope = DescribeScope(augment);
+            if (scope.Length > 0) card.Add(CreateLabel(scope, "augment-card__meta"));
+            card.Add(CreateLabel(augment.Description, "augment-card__description"));
+            return card;
         }
 
         // 타워에 관한 증강만 어느 타워에 적용되는지 보여준다
@@ -140,15 +153,22 @@ namespace TowerDefense.UI
         {
             if (!augment.AffectsTowers) return "";
 
-            return augment.Target != null ? $"[{augment.Target.DisplayName} 전용]" : "[모든 타워]";
+            return augment.Target != null ? $"{augment.Target.DisplayName} 전용" : "모든 타워";
         }
 
-        private void EnsureStyles()
+        private static Label CreateLabel(string text, string style)
         {
-            if (title != null) return;
+            var label = new Label(text) { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("text");
+            label.AddToClassList(style);
+            return label;
+        }
 
-            title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold };
-            body = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, wordWrap = true };
+        private static Button CreateButton(System.Action clicked)
+        {
+            var button = new Button(clicked) { focusable = false };
+            button.AddToClassList("td-button");
+            return button;
         }
     }
 }

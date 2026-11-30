@@ -262,7 +262,7 @@ namespace TowerDefense.Placement
         {
             if (!IsPlaced(structure)) return false;
 
-            if (structure.Definition != null) wallet.Add(GetRefund(structure));
+            if (structure.Definition != null) wallet.Refund(GetRefund(structure));
             Clear(structure);
             return true;
         }
