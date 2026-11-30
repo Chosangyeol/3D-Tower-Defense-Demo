@@ -20,6 +20,8 @@
     --power: rgb(255, 122, 107);
     --unlinked: rgb(255, 209, 102);
     --marker-bg: rgba(10, 14, 28, 0.88);
+    --mana: rgb(64, 140, 255);
+    --death-bg: rgba(90, 14, 14, 0.92);
     /* 화면 가장자리 스크롤 영역에 걸치지 않게 띄우는 간격 */
     --screen-margin: 20px;
 }
@@ -220,6 +222,13 @@
 .banner--raid {
     border-color: var(--gold);
     color: var(--gold);
+    font-size: 24px;
+}
+
+.banner--death {
+    border-color: var(--warn);
+    background-color: var(--death-bg);
+    font-size: 24px;
 }
 
 .boss {
@@ -484,6 +493,7 @@
     position: absolute;
     right: var(--screen-margin);
     top: var(--screen-margin);
+    align-items: flex-end;
 }
 
 .minimap {
@@ -511,6 +521,7 @@
     --minimap-elite: rgb(255, 170, 0);
     --minimap-player: rgb(60, 255, 90);
     --minimap-view: rgb(255, 255, 255);
+    --minimap-lost: rgb(255, 255, 90);
 }
 
 /* 맵 위의 표시 */
@@ -622,4 +633,264 @@
     border-color: var(--gold);
     color: var(--gold);
     font-size: 15px;
+}
+
+/* 알림 목록: 미니맵 아래 */
+
+.alerts {
+    width: 296px;
+    margin-top: 8px;
+    align-items: stretch;
+}
+
+.alert {
+    margin: 0 0 4px 0;
+    padding: 6px 10px;
+    background-color: var(--panel-bg);
+    border-width: 1px;
+    border-left-width: 5px;
+    border-color: var(--button-border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.alert--good {
+    border-color: var(--good);
+}
+
+.alert--warn {
+    border-color: var(--gold);
+}
+
+.alert--danger {
+    border-color: var(--warn);
+}
+
+.alert--link:hover {
+    background-color: var(--button-hover);
+}
+
+/* 전투 화면 */
+
+.combat {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.combat__flash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-width: 14px;
+    border-color: var(--health);
+    opacity: 0;
+}
+
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    font-size: 24px;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: var(--marker-bg);
+}
+
+.combat__aim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    margin-top: 30px;
+    align-items: center;
+}
+
+.aim-box {
+    width: 340px;
+    margin-bottom: 4px;
+    padding: 4px 10px 8px 10px;
+    align-items: center;
+    font-size: 14px;
+}
+
+.aim-box__bar {
+    align-self: stretch;
+    margin-top: 3px;
+}
+
+.aim-box--altar {
+    border-color: var(--accent);
+}
+
+.aim-box--altar .bar__fill {
+    background-color: var(--accent);
+}
+
+.aim-box--cast .bar__fill {
+    background-color: var(--mana);
+}
+
+.aim-note {
+    padding: 3px 10px;
+    border-radius: 6px;
+    background-color: var(--marker-bg);
+    font-size: 14px;
+}
+
+.combat__bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--screen-margin);
+    align-items: center;
+}
+
+/* 스킬 칸이 늘면 줄을 바꾼다. 양쪽 구석의 자리는 비워 둔다 */
+.skill-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 960px;
+}
+
+.skill {
+    width: 112px;
+    height: 68px;
+    margin: 0 3px 6px 3px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--panel-bg);
+    border-width: 1px;
+    border-color: var(--panel-border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.skill__cooldown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--track);
+}
+
+.skill__key {
+    font-size: 12px;
+    color: var(--title);
+}
+
+.skill__name {
+    font-size: 15px;
+}
+
+.skill__state {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.skill--active {
+    background-color: var(--accent-bg);
+    border-color: var(--accent);
+}
+
+.skill--cooling {
+    border-color: var(--button-border);
+}
+
+.skill--locked {
+    border-color: var(--button-border);
+}
+
+.skill--locked .skill__key, .skill--locked .skill__name {
+    color: var(--muted);
+}
+
+.vitals {
+    width: 460px;
+    padding: 6px 8px;
+}
+
+.vital {
+    height: 22px;
+    margin: 2px 0;
+    justify-content: center;
+    background-color: var(--track);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.vital__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.vital--health .vital__fill {
+    background-color: var(--health);
+}
+
+.vital--mana .vital__fill {
+    background-color: var(--mana);
+}
+
+.vital__text {
+    font-size: 13px;
+    -unity-text-align: middle-center;
+}
+
+.combat__corner {
+    position: absolute;
+    bottom: var(--screen-margin);
+    width: 360px;
+}
+
+.combat__corner--left {
+    left: var(--screen-margin);
+    align-items: flex-start;
+}
+
+.combat__corner--right {
+    right: var(--screen-margin);
+    align-items: flex-end;
+}
+
+/* 전투 모드에서 줄이는 위쪽의 패널: 자원은 한 줄(부족할 때의 경고는 남김), 진행 안내는 시간·기지·다음 대습격,
+   작은 미니맵 */
+
+.hud--combat .resources__second {
+    margin-top: 0;
+}
+
+.hud--combat .resources__second .text {
+    display: none;
+}
+
+.hud--combat .resources__second .text.warn {
+    display: flex;
+}
+
+.hud--combat .status {
+    min-width: 260px;
+}
+
+.hud--combat .status__clock {
+    font-size: 20px;
+}
+
+.hud--combat #ambient {
+    display: none;
+}
+
+.hud--combat .minimap__image {
+    width: 200px;
+    height: 200px;
 }

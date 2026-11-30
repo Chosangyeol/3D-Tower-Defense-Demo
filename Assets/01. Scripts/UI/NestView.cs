@@ -1,19 +1,14 @@
 using System.Collections.Generic;
-using TowerDefense.Economy;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Nests;
-using TowerDefense.Spawning;
 using TowerDefense.Vision;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace TowerDefense.UI
 {
-    /// <summary>
-    /// 보이는 둥지의 레벨과 체력, 보이는 정예의 체력을 그 위에 보여준다. 정예의 예고와 둥지를 부숴
-    /// 얻은 자원의 알림 글자도 만들며, 이것은 가운데 위의 안내가 보여준다.
-    /// </summary>
+    /// <summary>보이는 둥지의 레벨과 체력, 보이는 정예의 체력을 그 위에 보여준다.</summary>
     [DefaultExecutionOrder(MapMarkerLayer.Order)]
     public class NestView : MonoBehaviour
     {
@@ -31,13 +26,9 @@ namespace TowerDefense.UI
         private const float EliteHeight = 3.2f;
         // 전투 모드에서는 이만큼 가까운 것만 보여준다
         private const float CombatRange = 90f;
-        // 알림을 보여주는 시간(게임 속도와 상관없음)
-        private const float NoticeSeconds = 4f;
 
         [SerializeField] private GameSetup setup;
         [SerializeField] private NestSystem nests;
-        [SerializeField] private RoamingElites elites;
-        [SerializeField] private EnemySpawner spawner;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private Camera viewCamera;
         [SerializeField] private HudRoot hud;
@@ -46,25 +37,6 @@ namespace TowerDefense.UI
 
         private readonly Dictionary<Component, Tag> tags = new Dictionary<Component, Tag>();
         private readonly List<Component> unused = new List<Component>();
-        private string notice = "";
-        private float noticeUntil;
-
-        /// <summary>지금 보여주는 알림. 없으면 빈 글자.</summary>
-        public string Notice => Time.unscaledTime < noticeUntil ? notice : "";
-
-        /// <summary>예고했거나 나타나 있는 정예의 안내. 없으면 빈 글자.</summary>
-        public string DescribeElites()
-        {
-            string text = "";
-            foreach (RoamingElites.Visit visit in elites.Visits)
-            {
-                if (text.Length > 0) text += "\n";
-                text += visit.Enemy == null
-                    ? $"정예 출현 {Clock(visit.Time - spawner.Elapsed)} 뒤 · 미니맵의 주황 십자"
-                    : $"정예 출현 · {Clock(elites.GetStayLeft(visit))} 안에 처치하면 증강";
-            }
-            return text;
-        }
 
         /// <summary>그 둥지나 정예의 표시를 찾는다. 보여주지 않으면 false.</summary>
         /// <param name="text">표시의 글자</param>
@@ -75,22 +47,6 @@ namespace TowerDefense.UI
 
             text = tag.Name.text;
             return true;
-        }
-
-        private void OnEnable()
-        {
-            nests.NestDestroyed += OnNestDestroyed;
-        }
-
-        private void OnDisable()
-        {
-            nests.NestDestroyed -= OnNestDestroyed;
-        }
-
-        private void OnNestDestroyed(Nest nest, IReadOnlyList<ResourceAmount> reward)
-        {
-            notice = $"{nest.Direction}쪽 둥지를 부쉈습니다 · {ResourceAmount.Describe(reward)}";
-            noticeUntil = Time.unscaledTime + NoticeSeconds;
         }
 
         private void LateUpdate()
@@ -174,12 +130,6 @@ namespace TowerDefense.UI
                 tags[target].Anchor.RemoveFromHierarchy();
                 tags.Remove(target);
             }
-        }
-
-        private static string Clock(float seconds)
-        {
-            int total = Mathf.Max(Mathf.CeilToInt(seconds), 0);
-            return $"{total / 60}:{total % 60:00}";
         }
     }
 }

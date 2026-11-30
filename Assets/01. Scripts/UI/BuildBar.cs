@@ -52,7 +52,6 @@ namespace TowerDefense.UI
         private VisualElement slotList;
         private VisualElement tooltip;
         private CostRow tooltipCosts;
-        private VisualElement window;
         private Label tooltipTitle;
         private Label tooltipBody;
         private Label tooltipNote;
@@ -64,20 +63,6 @@ namespace TowerDefense.UI
         public bool IsVisible => modeController.CurrentMode == GameMode.Build && hud.IsVisible;
         public Button SpeedButton { get; private set; }
         public Button PauseButton { get; private set; }
-
-        /// <summary>
-        /// 아래 가운데 화면의 위쪽 끝. 설치물 창이나 펼친 목록이 있으면 그 위쪽 끝이다. 화면 좌표(왼쪽 위 기준).
-        /// </summary>
-        public float Top
-        {
-            get
-            {
-                Rect area = hud.GetScreenRect(placement.Selected != null ? window
-                    : placement.OpenCategory != null ? slotList : categoryBar);
-                // 화면을 배치하기 전에는 대략의 높이를 쓴다
-                return area.height > 0f ? area.y : Screen.height - 80f;
-            }
-        }
 
         /// <summary>분류를 펼치는 버튼.</summary>
         public Button GetCategoryButton(BuildCategory category)
@@ -97,7 +82,6 @@ namespace TowerDefense.UI
             categoryBar = hud.Find("category-bar");
             slotList = hud.Find("slot-list");
             tooltip = hud.Find("tooltip");
-            window = hud.Find("structure-window");
             tooltipCosts = new CostRow();
             hud.Find("tooltip-costs").Add(tooltipCosts);
             tooltipTitle = hud.Find<Label>("tooltip-title");

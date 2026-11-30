@@ -39,7 +39,7 @@
                 <ui:Label name="ambient" class="text status__line muted" />
             </ui:VisualElement>
             <ui:Label name="banner" class="text panel banner bold hidden" picking-mode="Ignore" />
-            <ui:Label name="elites" class="text panel banner banner--raid hidden" picking-mode="Ignore" />
+            <ui:Label name="death" class="text panel banner banner--death bold hidden" picking-mode="Ignore" />
             <ui:VisualElement name="bosses" picking-mode="Ignore" />
         </ui:VisualElement>
 
@@ -47,6 +47,44 @@
             <ui:VisualElement name="minimap" class="panel minimap">
                 <ui:VisualElement name="minimap-image" class="minimap__image" />
             </ui:VisualElement>
+            <!-- 미니맵 아래의 알림 목록 (AlertFeed) -->
+            <ui:VisualElement name="alerts" class="alerts" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- 전투 모드에만 보이는 화면 (CombatHudView). 전투에만 쓰는 것은 여기에 더한다 -->
+        <ui:VisualElement name="combat" class="combat hidden" picking-mode="Ignore">
+            <ui:VisualElement name="combat-flash" class="combat__flash" picking-mode="Ignore" />
+            <ui:Label class="text crosshair" text="+" picking-mode="Ignore" name="crosshair" />
+            <ui:VisualElement name="combat-aim" class="combat__aim" picking-mode="Ignore">
+                <ui:VisualElement name="altar" class="panel aim-box aim-box--altar hidden" picking-mode="Ignore">
+                    <ui:Label name="altar-text" class="text" picking-mode="Ignore" />
+                    <ui:VisualElement class="bar aim-box__bar" picking-mode="Ignore">
+                        <ui:VisualElement name="altar-fill" class="bar__fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="cast" class="panel aim-box aim-box--cast hidden" picking-mode="Ignore">
+                    <ui:Label name="cast-text" class="text" picking-mode="Ignore" />
+                    <ui:VisualElement class="bar aim-box__bar" picking-mode="Ignore">
+                        <ui:VisualElement name="cast-fill" class="bar__fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="skill-notice" class="text aim-note hidden" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="combat-bottom" class="combat__bottom" picking-mode="Ignore">
+                <ui:VisualElement name="skill-bar" class="skill-bar" picking-mode="Ignore" />
+                <ui:VisualElement name="vitals" class="panel vitals" picking-mode="Ignore">
+                    <ui:VisualElement class="vital vital--health" picking-mode="Ignore">
+                        <ui:VisualElement name="health-fill" class="vital__fill" picking-mode="Ignore" />
+                        <ui:Label name="health-text" class="text bold vital__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="vital vital--mana" picking-mode="Ignore">
+                        <ui:VisualElement name="mana-fill" class="vital__fill" picking-mode="Ignore" />
+                        <ui:Label name="mana-text" class="text bold vital__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="combat-left" class="combat__corner combat__corner--left" picking-mode="Ignore" />
+            <ui:VisualElement name="combat-right" class="combat__corner combat__corner--right" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="bottom-center" class="bottom-center" picking-mode="Ignore">

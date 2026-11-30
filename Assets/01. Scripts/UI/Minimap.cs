@@ -18,8 +18,8 @@ namespace TowerDefense.UI
     /// <summary>
     /// 미니맵. 화면 오른쪽 위에 지형, 자원 노드, 설치물, 적, 둥지, 정예와 나타날 곳,
     /// 적이 나오는 가장자리와 대습격이 오는 가장자리, 탑뷰가 보는 범위를 보여준다. 전장의 안개를 따라, 못 본 곳은
-    /// 가리고 본 곳은 지형·자원·둥지만 어둡게 보여주며, 적은 보이는 것만 보여준다. 탑뷰에서 누르거나 누른 채 끌면
-    /// 그곳으로 시점을 옮긴다. 북쪽이 위다.
+    /// 가리고 본 곳은 지형·자원·둥지만 어둡게 보여주며, 적은 보이는 것만 보여준다. 부서졌다고 알리고 있는 설치물의
+    /// 자리는 깜빡이는 가위표로 보여준다. 탑뷰에서 누르거나 누른 채 끌면 그곳으로 시점을 옮긴다. 북쪽이 위다.
     /// 점의 색은 테마의 --minimap- 값이며, 지형과 자원 노드의 색은 데이터를 따른다.
     /// </summary>
     public class Minimap : MonoBehaviour
@@ -37,13 +37,13 @@ namespace TowerDefense.UI
         private static readonly string[] ColorNames =
         {
             "ground", "unseen", "ambient", "raid", "raid-dim", "wall", "tower", "building", "base", "enemy", "flying",
-            "boss", "nest", "nest-quiet", "guard", "elite", "player", "view"
+            "boss", "nest", "nest-quiet", "guard", "elite", "player", "view", "lost"
         };
 
         private enum Dot
         {
             Ground, Unseen, Ambient, Raid, RaidDim, Wall, Tower, Building, Base, Enemy, Flying, Boss, Nest, NestQuiet,
-            Guard, Elite, Player, View
+            Guard, Elite, Player, View, Lost
         }
 
         [SerializeField] private HudRoot hud;
@@ -63,6 +63,7 @@ namespace TowerDefense.UI
         [SerializeField] private ResearchPanel researchPanel;
         [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private FogOfWar fog;
+        [SerializeField] private AlertSources alerts;
 
         private readonly Vector2[] corners = new Vector2[4];
         private Texture2D texture;
@@ -117,6 +118,7 @@ namespace TowerDefense.UI
             if (navigation.HasBase) Fill(navigation.BaseCell, 2, Color(Dot.Base));
             DrawEnemies();
             DrawElites();
+            DrawLost();
             if (!playerLife.IsDead) Fill(grid.WorldToCell(player.position), 1, Color(Dot.Player));
             if (modeController.CurrentMode == GameMode.Build) DrawView();
             texture.SetPixels32(pixels);
@@ -341,6 +343,21 @@ namespace TowerDefense.UI
                 {
                     Paint(visit.Cell + new Vector2Int(i, 0), Color(Dot.Elite));
                     Paint(visit.Cell + new Vector2Int(0, i), Color(Dot.Elite));
+                }
+            }
+        }
+
+        // 부서진 설치물의 자리. 정예의 십자와 구별되게 가위표로 그린다
+        private void DrawLost()
+        {
+            if (Mathf.Repeat(Time.unscaledTime * BlinkPerSecond, 1f) >= 0.5f) return;
+
+            foreach (Vector2Int cell in alerts.LostCells)
+            {
+                for (int i = -2; i <= 2; i++)
+                {
+                    Paint(cell + new Vector2Int(i, i), Color(Dot.Lost));
+                    Paint(cell + new Vector2Int(i, -i), Color(Dot.Lost));
                 }
             }
         }

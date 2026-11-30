@@ -19,8 +19,8 @@ namespace TowerDefense.UI
         private const float Margin = 8f;
         private const float Gap = 2f;
 
-        // 글자가 피해야 하는 위쪽의 화면 요소
-        private static readonly string[] TopPanels = { "top-left", "status" };
+        // 글자가 피해야 하는 위쪽의 화면 요소. 아래로 밀기 때문에 위에 있는 것부터 적는다
+        private static readonly string[] TopPanels = { "top-left", "status", "banner", "death", "bosses" };
 
         [FormerlySerializedAs("waveSpawner")]
         [SerializeField] private EnemySpawner spawner;
@@ -128,7 +128,8 @@ namespace TowerDefense.UI
 
             area = new Rect(point.x - size.x * 0.5f, point.y - size.y, size.x, size.y);
             Vector2 screen = layer.Size;
-            Rect map = hud.Find("minimap").worldBound;
+            // 미니맵과 그 아래의 알림 목록
+            Rect map = hud.Find("top-right").worldBound;
             if (modeController.CurrentMode != GameMode.Build)
             {
                 bool onScreen = area.Overlaps(new Rect(Vector2.zero, screen));
@@ -140,7 +141,10 @@ namespace TowerDefense.UI
             area.y = Mathf.Clamp(area.y, Margin, screen.y - size.y - Margin);
             foreach (string panel in TopPanels)
             {
-                Rect taken = hud.Find(panel).worldBound;
+                VisualElement found = hud.Find(panel);
+                if (found.resolvedStyle.display == DisplayStyle.None) continue;
+
+                Rect taken = found.worldBound;
                 if (area.Overlaps(taken)) area.y = taken.yMax + Gap;
             }
             if (area.Overlaps(map)) area.x = map.x - size.x - Margin;

@@ -705,13 +705,15 @@ GameObject:
   - component: {fileID: 265141028}
   - component: {fileID: 265141029}
   - component: {fileID: 265141030}
-  - component: {fileID: 265141031}
   - component: {fileID: 265141033}
   - component: {fileID: 265141032}
   - component: {fileID: 265141034}
   - component: {fileID: 265141037}
   - component: {fileID: 265141036}
   - component: {fileID: 265141035}
+  - component: {fileID: 265141038}
+  - component: {fileID: 265141040}
+  - component: {fileID: 265141039}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -792,14 +794,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5abce7b3a0e51940ad891d822d2212f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Core.DebugHud
-  modeController: {fileID: 265141003}
   spawner: {fileID: 640471811}
-  playerMana: {fileID: 1216316830}
   baseHealth: {fileID: 1981162859}
   match: {fileID: 265141004}
   setup: {fileID: 265141010}
   constraints: {fileID: 265141016}
-  altarUser: {fileID: 1216316834}
 --- !u!4 &265141007
 Transform:
   m_ObjectHideFlags: 0
@@ -904,6 +903,7 @@ MonoBehaviour:
   input: {fileID: 265141008}
   modeController: {fileID: 265141003}
   research: {fileID: 265141009}
+  alerts: {fileID: 265141038}
   wallet: {fileID: 265141011}
 --- !u!114 &265141014
 MonoBehaviour:
@@ -1154,6 +1154,7 @@ MonoBehaviour:
   researchPanel: {fileID: 265141013}
   constraintPanel: {fileID: 265141015}
   fog: {fileID: 1478004093}
+  alerts: {fileID: 265141040}
 --- !u!114 &265141030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1170,24 +1171,6 @@ MonoBehaviour:
   grid: {fileID: 3070564}
   cameraRig: {fileID: 405721701}
   player: {fileID: 1216316828}
---- !u!114 &265141031
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 265141002}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6f6813d6fc8478c419c3654f67ccea4b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.PlayerHud
-  input: {fileID: 265141008}
-  modeController: {fileID: 265141003}
-  match: {fileID: 265141004}
-  life: {fileID: 1216316835}
-  skills: {fileID: 1216316836}
-  buildBar: {fileID: 265141020}
 --- !u!114 &265141032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1238,8 +1221,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.NestView
   setup: {fileID: 265141010}
   nests: {fileID: 265141033}
-  elites: {fileID: 265141032}
-  spawner: {fileID: 640471811}
   modeController: {fileID: 265141003}
   viewCamera: {fileID: 1602437872}
   hud: {fileID: 867831350}
@@ -1280,11 +1261,13 @@ MonoBehaviour:
   spawner: {fileID: 640471811}
   baseHealth: {fileID: 1981162859}
   nests: {fileID: 265141033}
-  nestView: {fileID: 265141034}
   forecast: {fileID: 265141025}
   speed: {fileID: 265141021}
   constraints: {fileID: 265141016}
   constraintPanel: {fileID: 265141015}
+  input: {fileID: 265141008}
+  modeController: {fileID: 265141003}
+  life: {fileID: 1216316835}
 --- !u!114 &265141037
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1301,6 +1284,64 @@ MonoBehaviour:
   wallet: {fileID: 265141011}
   population: {fileID: 1812760975}
   power: {fileID: 800984609}
+--- !u!114 &265141038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d48badcd82bc2a43aa17b59bbb74cf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.AlertFeed
+  hud: {fileID: 867831350}
+  input: {fileID: 265141008}
+  cameraRig: {fileID: 405721701}
+--- !u!114 &265141039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5280976a76fe25d4f800cbc6b309199c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.CombatHudView
+  hud: {fileID: 867831350}
+  input: {fileID: 265141008}
+  modeController: {fileID: 265141003}
+  match: {fileID: 265141004}
+  life: {fileID: 1216316835}
+  mana: {fileID: 1216316830}
+  skills: {fileID: 1216316836}
+  altarUser: {fileID: 1216316834}
+--- !u!114 &265141040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7337b2bc0f2bcb846a332681da335fe8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.AlertSources
+  feed: {fileID: 265141038}
+  spawner: {fileID: 640471811}
+  rewards: {fileID: 265141012}
+  baseHealth: {fileID: 1981162859}
+  navigation: {fileID: 868717938}
+  builder: {fileID: 288478770}
+  nests: {fileID: 265141033}
+  elites: {fileID: 265141032}
+  grid: {fileID: 3070564}
+  life: {fileID: 1216316835}
+  modeController: {fileID: 265141003}
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0

@@ -9,6 +9,7 @@ namespace TowerDefense.UI
     /// UI Toolkit으로 만든 플레이 화면의 뿌리. 화면 요소를 찾아 주고, 포인터가 화면 위에 있는지 알려준다.
     /// 클릭은 UI Toolkit이 직접 받으며, 그 위의 클릭이 맵에 전달되지 않게 PlacementController가 여기에 묻는다.
     /// 연구 화면처럼 화면 전체를 덮는 것이 열리면 숨긴다.
+    /// 전투 모드에서는 화면에 hud--combat을 붙여, 위쪽의 패널이 줄어든 모양이 되게 한다(테마에서 정한다).
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class HudRoot : MonoBehaviour
@@ -79,7 +80,9 @@ namespace TowerDefense.UI
 
         private void Update()
         {
-            Show(Find("hud"), IsVisible);
+            VisualElement screen = Find("hud");
+            Show(screen, IsVisible);
+            screen.EnableInClassList("hud--combat", modeController.CurrentMode == GameMode.Combat);
             // 판이 끝나면 결과 화면이 가운데 위를 쓴다
             Show(Find("top-center"), match.Result == MatchResult.InProgress);
         }

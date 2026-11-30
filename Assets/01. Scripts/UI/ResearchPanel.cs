@@ -28,7 +28,6 @@ namespace TowerDefense.UI
         private const float StepGap = 22f;
         private const float ButtonWidth = 108f;
         private const float CloseWidth = 130f;
-        private const float NoticeSeconds = 2f;
         // 연구가 적어도 제목과 탭이 잘리지 않는 폭
         private const int MinColumns = 3;
 
@@ -51,18 +50,18 @@ namespace TowerDefense.UI
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private ResearchState research;
+        [Tooltip("연구소 없이 열려 하면 알림 목록에 알린다")]
+        [SerializeField] private AlertFeed alerts;
         [SerializeField] private ResourceWallet wallet;
 
         private GUIStyle heading;
         private GUIStyle small;
         private GUIStyle center;
-        private float noticeUntil;
         private bool closePressed;
 
         public bool IsOpen { get; private set; }
         public ResearchTab Tab { get; private set; }
         /// <summary>연구소가 필요하다는 안내를 보여주는 중인지 여부.</summary>
-        public bool IsShowingNotice => Time.unscaledTime < noticeUntil;
 
         /// <summary>연구 화면을 열거나 닫는다. 배치 모드에서 연구소가 있어야 열린다.</summary>
         public void SetOpen(bool open)
@@ -119,6 +118,12 @@ namespace TowerDefense.UI
             IsOpen = false;
         }
 
+        private void NotifyNoLab()
+        {
+            string lab = research.Lab != null ? research.Lab.DisplayName : "연구소";
+            alerts.Post("no-lab", $"{lab}를 먼저 지어야 연구할 수 있습니다", AlertKind.Warn, null, 3f);
+        }
+
         // 열어 둔 동안 연구소가 부서지면 닫는다
         private void Update()
         {
@@ -127,7 +132,7 @@ namespace TowerDefense.UI
 
         private void OnToggle(InputAction.CallbackContext context)
         {
-            if (!IsOpen && !research.HasLab) noticeUntil = Time.unscaledTime + NoticeSeconds;
+            if (!IsOpen && !research.HasLab && modeController.CurrentMode == GameMode.Build) NotifyNoLab();
             SetOpen(!IsOpen);
         }
 
@@ -311,11 +316,7 @@ namespace TowerDefense.UI
 
         private void OnGUI()
         {
-            if (!IsOpen)
-            {
-                if (IsShowingNotice && modeController.CurrentMode == GameMode.Build) DrawNotice();
-                return;
-            }
+            if (!IsOpen) return;
 
             EnsureStyles();
             Vector2 size = GetPanelSize();
@@ -418,13 +419,6 @@ namespace TowerDefense.UI
                 text += $" · {required.DisplayName} 필요";
             }
             return text;
-        }
-
-        private void DrawNotice()
-        {
-            var area = new Rect((Screen.width - 340f) * 0.5f, Screen.height * 0.35f, 340f, 28f);
-            string lab = research.Lab != null ? research.Lab.DisplayName : "연구소";
-            GUI.Box(area, $"{lab}를 먼저 지어야 연구할 수 있습니다");
         }
 
         private string DescribeState(UpgradeDefinition upgrade, ResearchStatus status, bool affordable)

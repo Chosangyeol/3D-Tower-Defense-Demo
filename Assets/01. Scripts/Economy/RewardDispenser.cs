@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TowerDefense.Effects;
 using TowerDefense.Enemies;
@@ -22,6 +23,9 @@ namespace TowerDefense.Economy
 
         // 아직 주지 못한 소수점 아래의 양
         private readonly Dictionary<ResourceDefinition, float> remainders = new Dictionary<ResourceDefinition, float>();
+
+        /// <summary>대습격 완료 보상을 창고에 넣었을 때. (1부터 센 번호, 준 자원)</summary>
+        public event Action<int, IReadOnlyList<ResourceAmount>> RaidRewarded;
 
         private void OnEnable()
         {
@@ -58,7 +62,9 @@ namespace TowerDefense.Economy
             RaidDefinition definition = setup.Campaign.Raids[raid - 1];
             if (definition == null) return;
 
-            wallet.Add(modifiers.Scale(definition.ClearReward, Stat.RaidReward));
+            List<ResourceAmount> reward = modifiers.Scale(definition.ClearReward, Stat.RaidReward);
+            wallet.Add(reward);
+            RaidRewarded?.Invoke(raid, reward);
         }
     }
 }
