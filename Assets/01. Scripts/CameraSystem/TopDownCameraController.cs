@@ -1,5 +1,6 @@
 using TowerDefense.Controls;
 using TowerDefense.Game;
+using TowerDefense.Options;
 using UnityEngine;
 
 namespace TowerDefense.CameraSystem
@@ -79,11 +80,11 @@ namespace TowerDefense.CameraSystem
         private void Pan(float deltaTime)
         {
             Vector2 direction = input.Pan.ReadValue<Vector2>();
-            if (edgeScroll) direction += ReadEdgeInput();
+            if (edgeScroll && UserSettings.EdgeScroll) direction += ReadEdgeInput();
             direction = Vector2.ClampMagnitude(direction, 1f);
 
             // 멀리서 볼수록 빠르게 이동
-            float speed = panSpeed * (distance / maxDistance + 0.5f);
+            float speed = panSpeed * UserSettings.PanSpeed * (distance / maxDistance + 0.5f);
             Vector3 position = transform.position + transform.rotation * new Vector3(direction.x, 0f, direction.y) * (speed * deltaTime);
             position.x = Mathf.Clamp(position.x, -panLimit.x, panLimit.x);
             position.z = Mathf.Clamp(position.z, -panLimit.y, panLimit.y);

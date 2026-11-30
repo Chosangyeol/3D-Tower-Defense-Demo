@@ -5,24 +5,8 @@
         <ui:Label name="result-title" class="text bold result__title" picking-mode="Ignore" />
         <ui:Label name="result-summary" class="text result__summary" picking-mode="Ignore" />
         <ui:Label name="result-records" class="text muted result__records" picking-mode="Ignore" />
-        <ui:VisualElement name="result-stats" class="result__stats" picking-mode="Ignore" />
-        <ui:VisualElement class="result__body" picking-mode="Ignore">
-            <ui:VisualElement class="panel result__graph">
-                <ui:VisualElement name="result-graphs" class="row" picking-mode="Ignore" />
-                <ui:VisualElement name="result-chart" class="result__chart" picking-mode="Ignore" />
-                <ui:VisualElement name="result-legend" class="result__legend" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:VisualElement class="result__side" picking-mode="Ignore">
-                <ui:VisualElement class="panel result__list">
-                    <ui:Label class="text bold result__heading" text="얻은 증강" picking-mode="Ignore" />
-                    <ui:ScrollView name="result-augments" />
-                </ui:VisualElement>
-                <ui:VisualElement class="panel result__list">
-                    <ui:Label name="result-research-title" class="text bold result__heading" picking-mode="Ignore" />
-                    <ui:ScrollView name="result-research" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
+        <!-- 이번 판의 기록 (ReportView) -->
+        <ui:VisualElement name="result-report" class="result__report" picking-mode="Ignore" />
         <ui:VisualElement name="result-buttons" class="row result__buttons" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

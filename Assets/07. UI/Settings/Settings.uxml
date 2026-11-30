@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Theme/Theme.uss" />
+    <!-- 개인 설정 (SettingsPanel). 시작 화면과 게임 중의 메뉴 위에 연다 -->
+    <ui:VisualElement name="settings-screen" class="screen settings hidden">
+        <ui:VisualElement class="panel settings__box">
+            <ui:Label class="text bold screen__title" text="설정" picking-mode="Ignore" />
+            <ui:VisualElement name="settings-tabs" class="row settings__tabs" picking-mode="Ignore" />
+            <ui:ScrollView name="settings-body" class="settings__body" />
+            <ui:Label name="settings-message" class="text gold settings__message" picking-mode="Ignore" />
+            <ui:VisualElement name="settings-footer" class="row settings__footer" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

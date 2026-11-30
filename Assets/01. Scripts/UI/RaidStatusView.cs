@@ -38,7 +38,6 @@ namespace TowerDefense.UI
         [SerializeField] private RaidForecastView forecast;
         [SerializeField] private GameSpeed speed;
         [SerializeField] private RunConstraints constraints;
-        [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private PlayerLife life;
@@ -124,7 +123,6 @@ namespace TowerDefense.UI
             {
                 text += $"\n제약 {constraints.Active.Count}개 · 난이도 {constraints.Score}";
             }
-            if (constraintPanel.CanOpen) text += "\nK: 제약 선택";
             return text;
         }
 

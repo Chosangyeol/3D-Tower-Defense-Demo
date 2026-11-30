@@ -28,7 +28,6 @@ namespace TowerDefense.Placement
         [SerializeField] private PlacementPreview preview;
         [SerializeField] private HudRoot hud;
         [SerializeField] private ResearchPanel researchPanel;
-        [SerializeField] private ConstraintPanel constraintPanel;
 
         private static readonly BuildCategory[] Categories =
             { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Production, BuildCategory.Special };
@@ -52,7 +51,7 @@ namespace TowerDefense.Placement
         /// <summary>설치 모드에 들어간다. 해금했고 설치 수 제한에 걸리지 않은 것만 고를 수 있다.</summary>
         public bool BeginPlacing(StructureDefinition definition)
         {
-            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen) return false;
+            if (modeController.CurrentMode != GameMode.Build || input.IsMenuOnly) return false;
             if (definition == null || definition.Prefab == null || !builder.IsUnlocked(definition)
                 || builder.IsAtLimit(definition)) return false;
 
@@ -66,7 +65,7 @@ namespace TowerDefense.Placement
         /// <summary>분류를 펼치거나, 펼친 분류를 다시 고르면 접는다. 설치 모드와 선택은 끝낸다.</summary>
         public void ToggleCategory(BuildCategory category)
         {
-            if (modeController.CurrentMode != GameMode.Build || constraintPanel.IsOpen) return;
+            if (modeController.CurrentMode != GameMode.Build || input.IsMenuOnly) return;
 
             researchPanel.SetOpen(false);
             bool close = OpenCategory == category;
@@ -179,7 +178,7 @@ namespace TowerDefense.Placement
 
             // 연구 화면을 열면 모두 접는다. 다른 선택 화면이 열린 동안에는 상태를 그대로 둔다
             if (researchPanel.IsOpen) Clear();
-            if (input.IsMenuOnly || researchPanel.IsOpen || constraintPanel.IsOpen)
+            if (input.IsMenuOnly || researchPanel.IsOpen)
             {
                 preview.Hide();
                 return;

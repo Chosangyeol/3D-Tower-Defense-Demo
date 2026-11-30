@@ -3,6 +3,9 @@
     <ui:Template name="Research" src="../Research/Research.uxml" />
     <ui:Template name="Augment" src="../Augment/Augment.uxml" />
     <ui:Template name="Result" src="../Result/Result.uxml" />
+    <ui:Template name="Start" src="../Start/Start.uxml" />
+    <ui:Template name="Pause" src="../Pause/Pause.uxml" />
+    <ui:Template name="Settings" src="../Settings/Settings.uxml" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <!-- 맵 위의 표시. 다른 화면보다 뒤에 그린다 -->
         <ui:VisualElement name="world" class="world" picking-mode="Ignore" />
@@ -139,4 +142,7 @@
     <ui:Instance template="Research" class="screen-host" picking-mode="Ignore" />
     <ui:Instance template="Augment" class="screen-host" picking-mode="Ignore" />
     <ui:Instance template="Result" class="screen-host" picking-mode="Ignore" />
+    <ui:Instance template="Start" class="screen-host" picking-mode="Ignore" />
+    <ui:Instance template="Pause" class="screen-host" picking-mode="Ignore" />
+    <ui:Instance template="Settings" class="screen-host" picking-mode="Ignore" />
 </ui:UXML>

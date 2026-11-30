@@ -1,6 +1,7 @@
 using TowerDefense.Controls;
 using TowerDefense.Effects;
 using TowerDefense.Game;
+using TowerDefense.Options;
 using TowerDefense.World;
 using UnityEngine;
 
@@ -22,6 +23,7 @@ namespace TowerDefense.Player
         [SerializeField] private TerrainMap terrain;
 
         [Header("시점")]
+        [Tooltip("감도 설정이 1배일 때 마우스 이동에 곱하는 값")]
         [SerializeField] private float lookSensitivity = 0.1f;
         [SerializeField] private float maxPitch = 85f;
 
@@ -47,9 +49,10 @@ namespace TowerDefense.Player
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
             // 마우스 delta는 프레임당 이동량이라 deltaTime을 곱하지 않는다
-            Vector2 delta = input.Look.ReadValue<Vector2>() * lookSensitivity;
+            Vector2 delta = input.Look.ReadValue<Vector2>() * (lookSensitivity * UserSettings.LookSensitivity);
             transform.Rotate(0f, delta.x, 0f);
-            pitch = Mathf.Clamp(pitch - delta.y, -maxPitch, maxPitch);
+            float up = UserSettings.InvertY ? -delta.y : delta.y;
+            pitch = Mathf.Clamp(pitch - up, -maxPitch, maxPitch);
             head.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 

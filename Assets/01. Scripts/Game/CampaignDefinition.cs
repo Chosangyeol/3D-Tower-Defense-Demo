@@ -95,6 +95,8 @@ namespace TowerDefense.Game
         [Header("결과 화면")]
         [Tooltip("시간대별 그래프의 수치를 이 간격(초)마다 기록한다")]
         [SerializeField, Min(1f)] private float recordSeconds = 10f;
+        [Tooltip("시작 화면의 기록에 남기는 지난 판의 수")]
+        [SerializeField, Min(1)] private int historyCount = 20;
 
         [Header("클리어한 뒤 선택할 수 있는 제약")]
         [SerializeField] private ConstraintDefinition[] constraints = new ConstraintDefinition[0];
@@ -119,6 +121,7 @@ namespace TowerDefense.Game
         public IReadOnlyList<AmbientEnemy> AmbientEnemies => ambientEnemies;
         public float KillRewardScale => killRewardScale;
         public float RecordSeconds => recordSeconds;
+        public int HistoryCount => historyCount;
         public IReadOnlyList<RaidDefinition> Raids => raids;
         public EnemyDefinition Elite => elite;
         public IReadOnlyList<float> EliteTimes => eliteTimes;

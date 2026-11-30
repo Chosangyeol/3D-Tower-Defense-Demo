@@ -55,8 +55,10 @@ namespace TowerDefense.Game
         }
 
         /// <summary>현재 씬을 처음부터 다시 불러온다.</summary>
-        public void Restart()
+        /// <param name="entry">불러온 뒤에 처음 보여줄 것</param>
+        public void Restart(SceneEntry entry = SceneEntry.Play)
         {
+            SceneStart.Next = entry;
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().path);
         }

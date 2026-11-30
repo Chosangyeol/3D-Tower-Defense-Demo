@@ -8,7 +8,7 @@ namespace TowerDefense.UI
     /// <summary>
     /// UI Toolkit으로 만든 플레이 화면의 뿌리. 화면 요소를 찾아 주고, 포인터가 화면 위에 있는지 알려준다.
     /// 클릭은 UI Toolkit이 직접 받으며, 그 위의 클릭이 맵에 전달되지 않게 PlacementController가 여기에 묻는다.
-    /// 연구 화면처럼 화면 전체를 덮는 것이 열리거나 판이 끝나면 숨긴다. 연구·증강·결과 화면은 같은 뿌리의 다른
+    /// 시작 화면·연구 화면처럼 화면 전체를 덮는 것이 열리거나 판이 끝나면 숨긴다. 덮는 화면들은 같은 뿌리의 다른
     /// 가지이며 각자의 컴포넌트가 보이고 숨긴다.
     /// 전투 모드에서는 화면에 hud--combat을 붙여, 위쪽의 패널이 줄어든 모양이 되게 한다(테마에서 정한다).
     /// </summary>
@@ -19,14 +19,14 @@ namespace TowerDefense.UI
         [SerializeField] private GameModeController modeController;
         [SerializeField] private MatchController match;
         [SerializeField] private ResearchPanel researchPanel;
-        [SerializeField] private ConstraintPanel constraintPanel;
+        [SerializeField] private StartScreen startScreen;
 
         private UIDocument document;
 
         private VisualElement Root => (document != null ? document : document = GetComponent<UIDocument>())
             .rootVisualElement;
 
-        public bool IsVisible => !researchPanel.IsOpen && !constraintPanel.IsOpen
+        public bool IsVisible => !researchPanel.IsOpen && !startScreen.IsOpen
                                  && match.Result == MatchResult.InProgress;
 
         /// <summary>

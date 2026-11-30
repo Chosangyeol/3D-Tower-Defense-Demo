@@ -43,8 +43,6 @@ namespace TowerDefense.UI
         [SerializeField] private PopulationSystem population;
         [SerializeField] private GameSetup setup;
         [SerializeField] private ResourceWallet wallet;
-        [SerializeField] private ResearchPanel researchPanel;
-        [SerializeField] private ConstraintPanel constraintPanel;
 
         private readonly List<JobRow> jobs = new List<JobRow>();
         private readonly List<ReserveRow> reserves = new List<ReserveRow>();
@@ -52,8 +50,7 @@ namespace TowerDefense.UI
 
         public bool IsOpen { get; private set; }
 
-        public bool IsVisible =>
-            modeController.CurrentMode == GameMode.Build && !researchPanel.IsOpen && !constraintPanel.IsOpen;
+        public bool IsVisible => modeController.CurrentMode == GameMode.Build && hud.IsVisible;
 
         /// <summary>순서의 index번째 줄을 앞으로 올리는 버튼.</summary>
         public Button GetUpButton(int index) => jobs[index].Up;

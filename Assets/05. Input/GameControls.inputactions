@@ -43,9 +43,9 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Constraints",
+                    "name": "Menu",
                     "type": "Button",
-                    "id": "18ac4287-48a0-4e49-9b81-51dafdfd499c",
+                    "id": "fda9026e-1b49-442b-878c-047e37024246",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -99,12 +99,12 @@
                 },
                 {
                     "name": "",
-                    "id": "452de2dc-1e79-4d14-9b0a-9f358942d7df",
-                    "path": "<Keyboard>/k",
+                    "id": "a1bbb732-e608-49db-adb7-b08951c82c17",
+                    "path": "<Keyboard>/escape",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
-                    "action": "Constraints",
+                    "action": "Menu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

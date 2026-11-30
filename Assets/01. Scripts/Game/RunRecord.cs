@@ -1,12 +1,16 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using TowerDefense.Records;
 using UnityEngine;
 
 namespace TowerDefense.Game
 {
     /// <summary>
-    /// 판과 판 사이에 남는 기록: 클리어 횟수, 가장 오래 버틴 시간, 최고 난이도 클리어, 선택한 제약.
-    /// 진행 데이터(에셋 이름)별로 저장한다. 영구 성장은 아직 정해지지 않아 저장하지 않는다.
+    /// 판과 판 사이에 남는 기록: 클리어 횟수, 가장 오래 버틴 시간, 최고 난이도 클리어, 선택한 제약, 지난 판의 결과.
+    /// 진행 데이터(에셋 이름)별로 저장한다. 지난 판의 결과는 크므로 파일에, 나머지는 PlayerPrefs에 둔다.
+    /// 영구 성장은 아직 정해지지 않아 저장하지 않는다.
     /// </summary>
     public static class RunRecord
     {
@@ -59,14 +63,68 @@ namespace TowerDefense.Game
             PlayerPrefs.Save();
         }
 
+        /// <summary>끝낸 판의 결과. 최근 것이 앞이다.</summary>
+        public static List<MatchReport> History(CampaignDefinition campaign)
+        {
+            string path = HistoryPath(campaign);
+            if (!File.Exists(path)) return new List<MatchReport>();
+
+            try
+            {
+                HistoryFile file = JsonUtility.FromJson<HistoryFile>(File.ReadAllText(path));
+                return file?.matches ?? new List<MatchReport>();
+            }
+            catch (Exception error)
+            {
+                // 읽지 못하는 기록은 보여주지 않는다. 다음에 저장할 때 새로 쓴다
+                Debug.LogWarning($"지난 판의 기록을 읽지 못했습니다: {error.Message}");
+                return new List<MatchReport>();
+            }
+        }
+
+        /// <summary>끝낸 판의 결과를 남긴다. 진행 데이터의 수를 넘으면 오래된 것부터 버린다.</summary>
+        public static void AddReport(CampaignDefinition campaign, MatchReport report)
+        {
+            List<MatchReport> matches = History(campaign);
+            matches.Insert(0, report);
+            if (matches.Count > campaign.HistoryCount)
+            {
+                matches.RemoveRange(campaign.HistoryCount, matches.Count - campaign.HistoryCount);
+            }
+            try
+            {
+                string path = HistoryPath(campaign);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, JsonUtility.ToJson(new HistoryFile { matches = matches }));
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning($"판의 기록을 저장하지 못했습니다: {error.Message}");
+            }
+        }
+
+        /// <summary>지난 판의 결과를 저장하는 파일.</summary>
+        public static string HistoryPath(CampaignDefinition campaign)
+        {
+            return Path.Combine(Application.persistentDataPath, "records", campaign.name + ".json");
+        }
+
         public static void Reset(CampaignDefinition campaign)
         {
+            string history = HistoryPath(campaign);
+            if (File.Exists(history)) File.Delete(history);
             // bestWave는 웨이브 방식이던 때의 기록이다
             foreach (string field in new[] { "clearCount", "bestSeconds", "bestWave", "bestScore", "constraints" })
             {
                 PlayerPrefs.DeleteKey(Key(campaign, field));
             }
             PlayerPrefs.Save();
+        }
+
+        [Serializable]
+        private class HistoryFile
+        {
+            public List<MatchReport> matches = new List<MatchReport>();
         }
 
         private static string Key(CampaignDefinition campaign, string field)

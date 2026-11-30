@@ -152,7 +152,6 @@ namespace TowerDefense.UI
                 tabs.Add(button);
             }
             CloseButton = CreateButton(() => SetOpen(false));
-            CloseButton.text = "닫기  U / ESC";
             hud.Find("research-header").Add(CloseButton);
             Apply();
         }
@@ -343,6 +342,8 @@ namespace TowerDefense.UI
 
         private void RefreshHeader()
         {
+            CloseButton.text = $"닫기  {input.KeyText(input.Research)} / ESC";
+            paused.text = $"일시정지 중 · {input.KeyText(input.TogglePause)}로 계속";
             title.text = research.Lab != null ? $"연구  ·  {research.Lab.DisplayName} Lv.{research.LabLevel}" : "연구";
             HudRoot.Show(paused, speed.IsStopped);
             int index = 0;

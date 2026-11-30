@@ -1,3 +1,4 @@
+using TowerDefense.Controls;
 using TowerDefense.Structures;
 using TowerDefense.Upgrades;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace TowerDefense.UI
         [SerializeField] private HudRoot hud;
         [SerializeField] private ResearchState research;
         [SerializeField] private ResearchPanel panel;
+        [SerializeField] private GameInput input;
 
         private Label progress;
 
@@ -32,7 +34,7 @@ namespace TowerDefense.UI
             OpenButton = new Button(() =>
             {
                 if (hud.CanControl) panel.SetOpen(true);
-            }) { focusable = false, text = "연구 화면 열기 (U)" };
+            }) { focusable = false };
             OpenButton.AddToClassList("td-button");
             OpenButton.AddToClassList("window__wide");
             content.Add(OpenButton);
@@ -47,6 +49,7 @@ namespace TowerDefense.UI
                 if (research.IsCompleted(upgrade)) completed++;
             }
             progress.text = $"완료한 연구 {completed}/{research.All.Count}";
+            OpenButton.text = $"연구 화면 열기 ({input.KeyText(input.Research)})";
         }
     }
 }

@@ -60,8 +60,6 @@ namespace TowerDefense.UI
         [SerializeField] private Camera viewCamera;
         [SerializeField] private Transform player;
         [SerializeField] private PlayerLife playerLife;
-        [SerializeField] private ResearchPanel researchPanel;
-        [SerializeField] private ConstraintPanel constraintPanel;
         [SerializeField] private FogOfWar fog;
         [SerializeField] private AlertSources alerts;
 
@@ -77,7 +75,7 @@ namespace TowerDefense.UI
         private VisualElement image;
         private float nextRefresh;
 
-        public bool IsVisible => !researchPanel.IsOpen && !constraintPanel.IsOpen;
+        public bool IsVisible => hud.IsVisible;
         /// <summary>지금 그려 둔 그림. 칸 하나가 점 하나다.</summary>
         public Texture2D Texture => texture;
         /// <summary>그림을 보여주는 화면 요소.</summary>

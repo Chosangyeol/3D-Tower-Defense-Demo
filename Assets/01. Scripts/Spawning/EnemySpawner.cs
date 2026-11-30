@@ -246,8 +246,8 @@ namespace TowerDefense.Spawning
         private void Update()
         {
             float deltaTime = Time.deltaTime;
-            // 기지를 놓기 전과 시간이 멈춘 동안에는 흐르지 않는다
-            if (!navigation.HasBase || deltaTime <= 0f) return;
+            // 기지를 놓기 전과 시간이 멈춘 동안에는 흐르지 않는다. 시간을 멈춘 프레임에는 지난 시간이 남아 있다
+            if (!navigation.HasBase || deltaTime <= 0f || Time.timeScale <= 0f) return;
 
             Elapsed += deltaTime;
             UpdateAmbient(deltaTime);

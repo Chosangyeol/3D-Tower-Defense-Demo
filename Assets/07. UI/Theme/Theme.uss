@@ -1164,11 +1164,6 @@
     background-color: var(--screen-bg);
 }
 
-/* 제약 화면(임시)을 연 동안에는 바탕만 남긴다 */
-.result--behind > * {
-    visibility: hidden;
-}
-
 .result__title {
     font-size: 44px;
     color: var(--warn);
@@ -1188,7 +1183,18 @@
     -unity-text-align: middle-center;
 }
 
-.result__stats {
+.result__report {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+/* 끝난 판의 기록: 결과 화면과 시작 화면의 기록 */
+
+.report {
+    flex-grow: 1;
+}
+
+.report__stats {
     flex-direction: row;
     justify-content: center;
     margin: 12px 0;
@@ -1205,35 +1211,35 @@
     color: var(--title);
 }
 
-.result__body {
+.report__body {
     flex-direction: row;
     flex-grow: 1;
     flex-basis: 0;
 }
 
-.result__graph {
+.report__graph {
     flex-grow: 1;
     margin-right: 12px;
 }
 
-.result__graph .td-button {
+.report__graph .td-button {
     min-width: 120px;
     margin-right: 6px;
 }
 
-.result__chart {
+.report__chart {
     flex-grow: 1;
     flex-basis: 0;
     margin-top: 10px;
 }
 
-.result__legend {
+.report__legend {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
 }
 
-.result__legend .legend {
+.report__legend .legend {
     flex-direction: row;
     align-items: center;
     min-width: 0;
@@ -1252,24 +1258,28 @@
     opacity: 0.25;
 }
 
-.result__side {
-    width: 460px;
+.report__side {
+    width: 420px;
     flex-shrink: 0;
 }
 
-.result__list {
+.report__list {
     flex-grow: 1;
     flex-basis: 0;
     margin-bottom: 8px;
 }
 
-.result__heading {
+.report__constraints {
+    flex-grow: 0.6;
+}
+
+.report__heading {
     margin-bottom: 4px;
     font-size: 17px;
     color: var(--title);
 }
 
-.result__line {
+.report__line {
     margin-bottom: 4px;
 }
 
@@ -1339,4 +1349,298 @@
     border-radius: 6px;
     font-size: 13px;
     white-space: nowrap;
+}
+
+/* 시작 화면 */
+
+.start {
+    background-color: var(--screen-bg);
+}
+
+.start__main {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.start__game-title {
+    margin-bottom: 48px;
+    font-size: 64px;
+    color: var(--title);
+}
+
+.start__button {
+    width: 360px;
+    height: 56px;
+    margin-bottom: 12px;
+    font-size: 22px;
+}
+
+.start__constraints {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.constraint-list {
+    width: 640px;
+    margin-top: 16px;
+}
+
+.constraint {
+    margin-bottom: 8px;
+    padding: 8px 16px;
+    align-items: flex-start;
+}
+
+.constraint__description {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.constraint__score {
+    margin-top: 8px;
+    font-size: 22px;
+}
+
+.start__footer {
+    margin-top: 16px;
+}
+
+.start__footer-button {
+    width: 200px;
+    height: 48px;
+    margin: 0 8px;
+    font-size: 20px;
+}
+
+.start__records {
+    flex-grow: 1;
+}
+
+.records__summary {
+    flex-grow: 1;
+    margin-left: 24px;
+}
+
+.records__body {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-top: 10px;
+}
+
+.records__list {
+    width: 320px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    padding: 8px;
+}
+
+.record {
+    margin-bottom: 6px;
+    font-size: 14px;
+    -unity-text-align: middle-left;
+}
+
+.record--victory {
+    border-left-width: 5px;
+    border-left-color: var(--gold);
+}
+
+.records__detail {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.records__title {
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+
+.records__empty {
+    flex-grow: 1;
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+
+.records__detail .tile {
+    min-width: 170px;
+}
+
+.records__detail .report__side {
+    width: 360px;
+}
+
+/* 게임 중의 메뉴 */
+
+.pause {
+    align-items: center;
+    justify-content: center;
+    background-color: var(--screen-dim);
+}
+
+.pause__box {
+    width: 420px;
+    padding: 20px 30px;
+    align-items: stretch;
+}
+
+.pause__title {
+    margin-bottom: 14px;
+    -unity-text-align: middle-center;
+}
+
+.pause__button {
+    height: 46px;
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+
+.pause__question {
+    margin-bottom: 8px;
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+
+.pause__answers {
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.pause__answer {
+    width: 150px;
+    height: 42px;
+    margin: 0 8px;
+}
+
+/* 설정 */
+
+.settings {
+    align-items: center;
+    justify-content: center;
+    background-color: var(--screen-dim);
+}
+
+.settings__box {
+    width: 860px;
+    height: 82%;
+    padding: 16px 24px;
+    background-color: var(--screen-bg);
+}
+
+.settings__tabs {
+    margin: 10px 0;
+}
+
+.settings__tab {
+    min-width: 140px;
+    height: 38px;
+    margin-right: 6px;
+}
+
+.settings__body {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.settings__hint {
+    margin-bottom: 6px;
+}
+
+.settings__group {
+    margin: 12px 0 4px 0;
+    font-size: 18px;
+    color: var(--title);
+}
+
+.setting {
+    flex-direction: row;
+    align-items: center;
+    min-height: 40px;
+    padding-right: 12px;
+    border-bottom-width: 1px;
+    border-color: var(--track);
+}
+
+.setting__name {
+    flex-grow: 1;
+}
+
+.setting__step {
+    width: 44px;
+    height: 32px;
+    padding: 0;
+}
+
+.setting__value {
+    width: 170px;
+    -unity-text-align: middle-center;
+}
+
+.setting__toggle {
+    width: 258px;
+    height: 32px;
+}
+
+.setting__key {
+    width: 258px;
+    height: 30px;
+    padding: 0;
+}
+
+.settings__message {
+    min-height: 24px;
+    margin-top: 6px;
+    -unity-text-align: middle-center;
+}
+
+.settings__footer {
+    justify-content: center;
+}
+
+.settings__footer-button {
+    width: 180px;
+    height: 42px;
+    margin: 0 8px;
+}
+
+/* 스크롤 막대: 화살표 없이 어두운 바탕에 손잡이만 */
+
+.unity-scroll-view__vertical-scroller {
+    width: 10px;
+    margin: 0 0 0 4px;
+    border-width: 0;
+}
+
+.unity-scroller--vertical > .unity-scroller__low-button, .unity-scroller--vertical > .unity-scroller__high-button {
+    display: none;
+}
+
+.unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: var(--track);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger {
+    width: 10px;
+    left: 0;
+    margin-left: 0;
+    background-color: var(--button-border);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: var(--panel-border);
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.unity-scroller--vertical > .unity-scroller__slider {
+    width: 10px;
+    margin: 0;
 }

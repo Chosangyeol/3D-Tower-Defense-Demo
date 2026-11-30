@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Theme/Theme.uss" />
+    <!-- 게임 중의 메뉴와 확인 창 (PauseMenu) -->
+    <ui:VisualElement name="pause-screen" class="screen pause hidden">
+        <ui:VisualElement name="pause-menu" class="panel pause__box" />
+        <ui:VisualElement name="pause-confirm" class="panel pause__box hidden" />
+    </ui:VisualElement>
+</ui:UXML>

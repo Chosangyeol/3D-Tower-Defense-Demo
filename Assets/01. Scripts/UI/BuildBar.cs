@@ -31,9 +31,9 @@ namespace TowerDefense.UI
 
         private static readonly BuildCategory[] Categories =
             { BuildCategory.Basic, BuildCategory.Tower, BuildCategory.Production, BuildCategory.Special };
-        private static readonly string[] CategoryKeys = { "Z", "X", "C", "V" };
 
         [SerializeField] private HudRoot hud;
+        [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private BuildMenu menu;
         [SerializeField] private StructureBuilder builder;
@@ -96,7 +96,6 @@ namespace TowerDefense.UI
                 {
                     if (hud.CanControl) placement.ToggleCategory(picked);
                 });
-                button.text = $"{category.ToLabel()}  <color=#8fa6c0>{CategoryKeys[(int)category]}</color>";
                 categoryButtons.Add(category, button);
                 categoryBar.Add(button);
             }
@@ -127,10 +126,12 @@ namespace TowerDefense.UI
             foreach (BuildCategory category in Categories)
             {
                 categoryButtons[category].EnableInClassList("td-button--on", placement.OpenCategory == category);
+                categoryButtons[category].text =
+                    $"{category.ToLabel()}  <color=#8fa6c0>{input.KeyText(input.Category(category))}</color>";
             }
-            SpeedButton.text = speed.IsFast ? "2배속  F" : "1배속  F";
+            SpeedButton.text = $"{(speed.IsFast ? "2배속" : "1배속")}  {input.KeyText(input.ToggleSpeed)}";
             SpeedButton.EnableInClassList("td-button--on", speed.IsFast);
-            PauseButton.text = speed.IsStopped ? "계속  Space" : "일시정지  Space";
+            PauseButton.text = $"{(speed.IsStopped ? "계속" : "일시정지")}  {input.KeyText(input.TogglePause)}";
             PauseButton.EnableInClassList("td-button--on", speed.IsStopped);
 
             if (shown != placement.OpenCategory) RebuildList();
@@ -183,7 +184,7 @@ namespace TowerDefense.UI
                 if (hovered == definition) hovered = null;
             });
 
-            string key = index < GameInput.SlotCount ? $"{index + 1}  " : "";
+            string key = index < GameInput.SlotCount ? $"{input.KeyText(input.Slot(index))}  " : "";
             var title = new Label(key + definition.DisplayName) { pickingMode = PickingMode.Ignore };
             title.AddToClassList("text");
             title.AddToClassList("bold");
@@ -280,7 +281,7 @@ namespace TowerDefense.UI
 
             string name = placing.DisplayName;
             if (placing.PlacementHint.Length > 0) name += $" ({placing.PlacementHint})";
-            string how = placing.DragPlace ? "끌어서 이어 설치" : "Shift: 연속 설치";
+            string how = placing.DragPlace ? "끌어서 이어 설치" : $"{input.KeyText(input.KeepPlacing)}: 연속 설치";
             // 안개 속의 칸은 노드나 마력을 알려주지 않는다
             string note = placement.PreviewCell != null && !fog.IsVisible(placement.PreviewCell.Value)
                 ? " · <color=#ff7a6b>시야 밖에는 지을 수 없음</color>"
