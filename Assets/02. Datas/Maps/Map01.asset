@@ -143,6 +143,12 @@ MonoBehaviour:
     nearTo: 12
     farFrom: 22
     spacing: 1
+  nest: {fileID: 11400000, guid: 87bc19605d34fb14b96af7a992375b4b, type: 2}
+  nestsPerSide: 2
+  nestNearDistance: 30
+  nestFarDistance: 42
+  nestSpacing: 14
+  nestClearRadius: 4
   spawnMargin: 1
   raidSpawnWidth: 20
   spawns:

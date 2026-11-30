@@ -87,6 +87,15 @@ namespace TowerDefense.Grid
             return true;
         }
 
+        /// <summary>막은 칸을 다시 빈 칸으로 만든다.</summary>
+        public bool Unblock(Vector2Int cell)
+        {
+            if (!blocked.Remove(cell)) return false;
+
+            Version++;
+            return true;
+        }
+
         /// <summary>빈 칸을 지나갈 수만 있고 지을 수는 없는 칸으로 만든다.</summary>
         public bool Reserve(Vector2Int cell)
         {

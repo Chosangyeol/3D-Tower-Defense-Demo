@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TowerDefense.Combat;
+using TowerDefense.Enemies;
 using TowerDefense.Structures;
 using TowerDefense.World;
 using UnityEngine;
@@ -88,7 +89,7 @@ namespace TowerDefense.Magic
                 {
                     if (!target.IsAlive || !struck.Add(target)) continue;
 
-                    target.TakeDamage(stats.Damage);
+                    Hit(candidate, target, stats.Damage);
                     Explode(PointAt(hits[i].distance), target);
                     if (pierceLeft <= 0) return true;
 
@@ -101,6 +102,14 @@ namespace TowerDefense.Magic
                 }
             }
             return false;
+        }
+
+        // 마법에 맞은 지키는 적은 플레이어를 쫓아온다
+        private static void Hit(Collider candidate, IDamageable target, float damage)
+        {
+            Enemy enemy = candidate.GetComponentInParent<Enemy>();
+            if (enemy != null) enemy.Provoke();
+            target.TakeDamage(damage);
         }
 
         // 몸은 막지만 마법은 지나가는 것
@@ -134,7 +143,7 @@ namespace TowerDefense.Magic
             {
                 IDamageable target = candidate.GetComponentInParent<IDamageable>();
                 if (target == null || target == direct || target.Team != Team.Invaders) continue;
-                if (target.IsAlive && damaged.Add(target)) target.TakeDamage(damage);
+                if (target.IsAlive && damaged.Add(target)) Hit(candidate, target, damage);
             }
 
             if (splashFlash != null) Instantiate(splashFlash, center, Quaternion.identity).Show(stats.SplashRadius);

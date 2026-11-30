@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67816972cc141c44daf0f5c5002b43d0, type: 3}
+  m_Name: EnemyElite
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Enemies.EnemyDefinition
+  displayName: "\uC815\uC608"
+  prefab: {fileID: 7880928110123943316, guid: e493752f18ba1274c9dfba55d17d5d96, type: 3}
+  moveSpeed: 3.5
+  maxHealth: 800
+  flying: 0
+  flightHeight: 3.5
+  attackDamage: 20
+  attackInterval: 2
+  aggroDistance: 8
+  leashDistance: 14
+  isBoss: 0
+  abilities: []
+  reward: []

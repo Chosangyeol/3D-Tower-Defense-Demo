@@ -4,6 +4,7 @@ using TowerDefense.Base;
 using TowerDefense.Combat;
 using TowerDefense.Enemies;
 using TowerDefense.Grid;
+using TowerDefense.Nests;
 using TowerDefense.Structures;
 using UnityEngine;
 
@@ -26,7 +27,7 @@ namespace TowerDefense.Magic
         private static readonly RaycastHit[] hits = new RaycastHit[64];
 
         public SkillContext(Transform body, Transform head, CharacterController controller, PlayerMana mana,
-            BuildGrid grid, StructureRegistry registry, BaseStarter starter)
+            BuildGrid grid, StructureRegistry registry, BaseStarter starter, NestSystem nests)
         {
             Body = body;
             Head = head;
@@ -35,6 +36,7 @@ namespace TowerDefense.Magic
             Grid = grid;
             Registry = registry;
             Starter = starter;
+            Nests = nests;
         }
 
         public Transform Body { get; }
@@ -44,6 +46,18 @@ namespace TowerDefense.Magic
         public BuildGrid Grid { get; }
         public StructureRegistry Registry { get; }
         public BaseStarter Starter { get; }
+        public NestSystem Nests { get; }
+
+        /// <summary>지점에서 수평 거리 radius 안에 자리가 걸친 둥지.</summary>
+        public List<Nest> GetNests(Vector3 point, float radius)
+        {
+            var found = new List<Nest>();
+            foreach (Nest nest in Nests.Nests)
+            {
+                if (nest.IsAlive && nest.DistanceTo(Grid, point) <= radius) found.Add(nest);
+            }
+            return found;
+        }
 
         /// <summary>
         /// 시선이 닿는 바닥의 지점. 먼저 부딪히는 것의 발밑이며, 아무것도 없으면 range만큼 앞이다.

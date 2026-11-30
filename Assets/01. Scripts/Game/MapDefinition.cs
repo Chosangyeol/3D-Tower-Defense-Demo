@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TowerDefense.Buildings;
 using TowerDefense.Data;
 using TowerDefense.Economy;
+using TowerDefense.Nests;
 using TowerDefense.Upgrades;
 using TowerDefense.World;
 using UnityEngine;
@@ -119,6 +120,19 @@ namespace TowerDefense.Game
         [SerializeField] private int seed;
         [SerializeField] private TerrainPlacement[] terrains = new TerrainPlacement[0];
         [SerializeField] private NodePlacement[] nodes = new NodePlacement[0];
+        [Header("둥지")]
+        [Tooltip("비우면 둥지가 없다")]
+        [SerializeField] private NestDefinition nest;
+        [Tooltip("나오는 곳의 방향마다 놓는 둥지 수")]
+        [SerializeField, Min(0)] private int nestsPerSide = 2;
+        [Tooltip("둥지를 놓는, 기지에서의 거리(칸)")]
+        [SerializeField, Min(0)] private int nestNearDistance = 30;
+        [SerializeField, Min(0)] private int nestFarDistance = 42;
+        [Tooltip("둥지끼리의 가장 가까운 거리(칸)")]
+        [SerializeField, Min(0)] private int nestSpacing = 14;
+        [Tooltip("둥지의 가운데에서 이 칸 수 안에는 지형과 자원 노드를 놓지 않는다")]
+        [SerializeField, Min(2)] private int nestClearRadius = 4;
+
         [Header("적이 나오는 곳")]
         [Tooltip("가장자리에서 이 칸 수만큼의 띠에서 적이 나온다. 그 띠에는 지형과 노드가 없고 지을 수 없다")]
         [SerializeField, Min(1)] private int spawnMargin = 1;
@@ -154,6 +168,12 @@ namespace TowerDefense.Game
         public int BaseAreaSize => baseAreaSize;
         public int BaseClearRadius => baseClearRadius;
         public int Seed => seed;
+        public NestDefinition Nest => nest;
+        public int NestsPerSide => nestsPerSide;
+        public int NestNearDistance => nestNearDistance;
+        public int NestFarDistance => nestFarDistance;
+        public int NestSpacing => nestSpacing;
+        public int NestClearRadius => nestClearRadius;
         public IReadOnlyList<TerrainPlacement> Terrains => terrains;
         public IReadOnlyList<NodePlacement> Nodes => nodes;
         public int SpawnMargin => spawnMargin;

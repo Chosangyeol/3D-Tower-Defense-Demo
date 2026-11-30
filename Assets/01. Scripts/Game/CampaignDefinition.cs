@@ -79,6 +79,19 @@ namespace TowerDefense.Game
         [Header("대습격 (시간 순서). 마지막 것의 보스를 처치하면 클리어")]
         [SerializeField] private RaidDefinition[] raids = new RaidDefinition[0];
 
+        [Header("떠도는 정예")]
+        [SerializeField] private EnemyDefinition elite;
+        [Tooltip("나타나는 시각(초), 시간 순서")]
+        [SerializeField] private float[] eliteTimes = new float[0];
+        [Tooltip("나타나기 이만큼 전에 곳과 함께 알린다")]
+        [SerializeField, Min(0f)] private float eliteWarningSeconds = 60f;
+        [Tooltip("나타난 곳에 머무는 시간. 지나면 기지로 전진하며, 그 전에 처치해야 증강을 얻을 수 있다")]
+        [SerializeField, Min(1f)] private float eliteStaySeconds = 90f;
+        [Tooltip("나타나는 곳의, 기지에서의 가장 가까운 거리(칸)")]
+        [SerializeField, Min(0f)] private float eliteNearDistance = 25f;
+        [Tooltip("나타나는 곳의, 기지에서의 가장 먼 거리(칸)")]
+        [SerializeField, Min(0f)] private float eliteFarDistance = 40f;
+
         [Header("클리어한 뒤 선택할 수 있는 제약")]
         [SerializeField] private ConstraintDefinition[] constraints = new ConstraintDefinition[0];
 
@@ -102,6 +115,12 @@ namespace TowerDefense.Game
         public IReadOnlyList<AmbientEnemy> AmbientEnemies => ambientEnemies;
         public float KillRewardScale => killRewardScale;
         public IReadOnlyList<RaidDefinition> Raids => raids;
+        public EnemyDefinition Elite => elite;
+        public IReadOnlyList<float> EliteTimes => eliteTimes;
+        public float EliteWarningSeconds => eliteWarningSeconds;
+        public float EliteStaySeconds => eliteStaySeconds;
+        public float EliteNearDistance => eliteNearDistance;
+        public float EliteFarDistance => eliteFarDistance;
         public IReadOnlyList<ConstraintDefinition> Constraints => constraints;
 
         /// <summary>그 시각에 상시 습격에서 초마다 나오는 적의 수. 빈도가 일정하게 늘어난다.</summary>

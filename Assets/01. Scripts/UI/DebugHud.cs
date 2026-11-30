@@ -4,6 +4,7 @@ using TowerDefense.Economy;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Magic;
+using TowerDefense.Nests;
 using TowerDefense.Player;
 using TowerDefense.Population;
 using TowerDefense.Power;
@@ -39,6 +40,7 @@ namespace TowerDefense.UI
         [SerializeField] private GameSpeed speed;
         [SerializeField] private PowerGrid power;
         [SerializeField] private PopulationSystem population;
+        [SerializeField] private NestSystem nests;
 
         private GUIStyle banner;
 
@@ -159,7 +161,14 @@ namespace TowerDefense.UI
         {
             string health = baseHealth != null ? $" · 기지 체력 {baseHealth.Current}/{baseHealth.Max}" : "";
             int elapsed = Mathf.FloorToInt(spawner.Elapsed);
-            string text = $"시간 {elapsed / 60}:{elapsed % 60:00} · 적 {spawner.AliveCount} · 처치 {spawner.KilledCount}{health}";
+            // 자리를 지키는 적은 몰려오는 적과 따로 센다
+            int guarding = 0;
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                if (enemy.IsAlive && enemy.IsGuarding) guarding++;
+            }
+            string text = $"시간 {elapsed / 60}:{elapsed % 60:00} · 적 {spawner.AliveCount - guarding}"
+                          + $" · 처치 {spawner.KilledCount}{health}";
             if (spawner.Elapsed < spawner.SpawnStartTime)
             {
                 text += $"\n적이 나오기까지 {Clock(spawner.SpawnStartTime - spawner.Elapsed)}";
@@ -185,6 +194,15 @@ namespace TowerDefense.UI
             foreach (SpawnForecast entrance in forecast.Forecast)
             {
                 text += $"\n대습격 {entrance.Spawn.Name}: {entrance.DescribeEnemies()}";
+            }
+            if (nests.TotalCount > 0)
+            {
+                int active = 0;
+                foreach (Nest nest in nests.Nests)
+                {
+                    if (nest.IsActive) active++;
+                }
+                text += $"\n둥지 {nests.Nests.Count}/{nests.TotalCount} · 적을 보내는 둥지 {active}";
             }
             return text;
         }

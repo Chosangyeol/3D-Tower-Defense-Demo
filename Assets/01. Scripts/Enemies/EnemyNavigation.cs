@@ -37,6 +37,22 @@ namespace TowerDefense.Enemies
         // 곧장 갈 수 있는지 확인하는 간격
         private const float SampleStep = 0.4f;
 
+        // 지키는 적이 플레이어나 돌아갈 곳으로 가는 길 하나
+        private class Trail
+        {
+            public FlowField Field;
+            public Vector2Int Goal;
+            public int Cells = -1;
+            public float ComputedAt;
+        }
+
+        // 쫓는 길은 목표가 계속 움직이므로 이 간격(게임 시간)보다 자주 다시 계산하지 않는다
+        private const float ChaseRefreshSeconds = 0.5f;
+        // 이보다 가까운 곳은 곧장 갈 수 있는지 먼저 확인한다
+        private const float DirectDistance = 24f;
+        // 쫓는 길을 돌아가는 길과 구분하는 값
+        private static readonly Vector2Int ChaseKey = new Vector2Int(-1, -1);
+
         private class FieldEntry
         {
             public FlowField Field;
@@ -79,6 +95,10 @@ namespace TowerDefense.Enemies
         private int refreshedFrame = -1;
         private int computes;
         private float healthSum;
+        private readonly Dictionary<(Vector2Int key, float weight), Trail> trails
+            = new Dictionary<(Vector2Int, float), Trail>();
+        // 길 하나를 계산한 프레임. 여러 길의 계산이 한 프레임에 몰리지 않게 한다
+        private int trailFrame = -1;
         private float nextHealthCheck;
         private (int revision, int computes) shownState = (-1, -1);
         private EnemyCrowd crowd;
@@ -266,8 +286,66 @@ namespace TowerDefense.Enemies
         /// </summary>
         public Vector3 GetWaypoint(FlowField field, Vector3 position, float radius)
         {
+            return Follow(field, position, radius, Goal);
+        }
+
+        /// <summary>
+        /// 지키는 적이 지금 향할 위치. 가까운 곳에 곧장 갈 수 있으면 그곳이고, 아니면 기지로 가는 길처럼
+        /// 돌아가는 것과 부수고 가는 것 중 빠른 쪽을 따른다. 길의 바로 다음 칸에 설치물이 있으면 그것도 알려준다.
+        /// </summary>
+        /// <param name="destination">가려는 위치 (플레이어나 지키는 자리)</param>
+        /// <param name="home">돌아갈 때 길이 향하는 칸. 쫓을 때는 쓰지 않는다</param>
+        /// <param name="chase">움직이는 플레이어를 쫓는지 여부. 쫓는 적은 길 하나를 함께 쓴다</param>
+        public Vector3 GetTrailWaypoint(EnemyDefinition enemy, Vector3 position, float radius, Vector3 destination,
+            Vector2Int home, bool chase, out Structure blocking, out Vector2Int blockingCell)
+        {
+            blocking = null;
+            blockingCell = default;
+            destination = Level(destination, position.y);
+            RefreshCells();
+            if ((destination - position).sqrMagnitude <= DirectDistance * DirectDistance
+                && IsClear(position, destination, radius, true)) return destination;
+
+            Vector2Int goal = chase ? grid.WorldToCell(destination) : home;
+            FlowField field = GetTrail(enemy, goal, chase);
+            if (!field.TryGetNext(grid.WorldToCell(position), out Vector2Int next)) return destination;
+
+            blocking = GetStructure(next);
+            if (blocking != null)
+            {
+                blockingCell = next;
+                return Level(grid.CellToWorld(next), position.y);
+            }
+            return Follow(field, position, radius, destination);
+        }
+
+        private FlowField GetTrail(EnemyDefinition enemy, Vector2Int goal, bool chase)
+        {
+            float weight = GetBreakWeight(enemy);
+            (Vector2Int, float) key = (chase ? ChaseKey : goal, weight);
+            if (!trails.TryGetValue(key, out Trail trail))
+            {
+                trail = new Trail { Field = new FlowField(grid.Width, grid.Height) };
+                trails.Add(key, trail);
+            }
+            bool stale = trail.Cells != cellsVersion
+                         || (trail.Goal != goal && Time.time >= trail.ComputedAt + ChaseRefreshSeconds);
+            if (stale && trailFrame != Time.frameCount && grid.Contains(goal))
+            {
+                trailFrame = Time.frameCount;
+                trail.Cells = cellsVersion;
+                trail.Goal = goal;
+                trail.ComputedAt = Time.time;
+                trail.Field.Compute(goal, GetBreakHealth, weight, GetLength);
+            }
+            return trail.Field;
+        }
+
+        // 길을 따라 향할 위치. 길이 없거나 목표 칸이면 fallback
+        private Vector3 Follow(FlowField field, Vector3 position, float radius, Vector3 fallback)
+        {
             Vector2Int cell = grid.WorldToCell(position);
-            if (!field.TryGetNext(cell, out Vector2Int next)) return Level(Goal, position.y);
+            if (!field.TryGetNext(cell, out Vector2Int next)) return Level(fallback, position.y);
 
             Vector3 nearest = Level(grid.CellToWorld(next), position.y);
             if (GetStructure(next) != null) return nearest;

@@ -19,6 +19,8 @@ namespace TowerDefense.Enemies
     /// 빠른 쪽을 따르고, 지나가다 가까운 타워와 건물은 멈춰서 부순다. 벽처럼 길만 막는 것은 길 위에 있을 때만 부순다.
     /// 지상의 적끼리는 겹치지 않으며, 기지에 닿은 적만 기지를 공격한다.
     /// 플레이어는 따라가지 않지만, 몸에 닿으면 닿아 있는 동안 멈춰서 공격한다.
+    /// 지키는 적(둥지의 수비병, 떠도는 정예)은 기지로 가지 않고 정해진 자리에 서서, 플레이어가 가까이 오거나
+    /// 플레이어에게 공격받으면 쫓아온다. 전진 명령을 받으면 다른 적처럼 기지로 간다.
     /// 비행하는 적은 지형과 설치물에 상관없이 기지로 곧장 날아가고, 지형의 감속과 부착물이 통하지 않는다.
     /// 체력은 같은 오브젝트의 Health가 관리하고, 0이 되면 사라진다. 능력은 적 데이터를, 수치는 출발할 때 받은 값을 따른다.
     /// </summary>
@@ -41,6 +43,8 @@ namespace TowerDefense.Enemies
         private const float PlayerHeight = 2f;
         // 도는 빠르기 (초당 각도)
         private const float TurnSpeed = 540f;
+        // 지키는 자리에 이만큼 가까우면 더 움직이지 않는다
+        private const float PostReach = 0.3f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly Color SlowedColor = new Color(0.55f, 0.85f, 1f);
@@ -71,6 +75,12 @@ namespace TowerDefense.Enemies
         // 공격하는 플레이어. 플레이어를 노리지 않으면 null
         private IEnemyTarget playerTarget;
         private bool finished;
+        // 지키는 적이 돌아갈 때 길이 향하는 칸
+        private Vector2Int home;
+        // 플레이어에게 공격받아, 거리에 상관없이 쫓는 중
+        private bool provoked;
+        // 쫓기를 그만두고 자리로 돌아가는 중. 도착하면 체력을 회복한다
+        private bool returning;
 
         /// <summary>씬에 있는 적 목록. 타겟을 고를 때 사용한다.</summary>
         public static IReadOnlyList<Enemy> Active => active;
@@ -98,6 +108,12 @@ namespace TowerDefense.Enemies
         /// <summary>능력의 속도 변화와 감속을 반영한 이동 속도.</summary>
         public float MoveSpeed =>
             Stats.MoveSpeed * Mathf.Max(1f + speedBonus, 0f) * (IsSlowed ? 1f - slowRatio : 1f);
+        /// <summary>기지로 가지 않고 자리를 지키는 적인지 여부.</summary>
+        public bool IsGuarding { get; private set; }
+        /// <summary>지키는 적이 플레이어를 쫓는 중인지 여부.</summary>
+        public bool IsChasing { get; private set; }
+        /// <summary>지키는 자리.</summary>
+        public Vector3 Post { get; private set; }
         public float BodyRadius => bodyRadius;
         /// <summary>지형·설치물·다른 적과 부딪히는 반지름.</summary>
         public float CollisionRadius => Mathf.Min(bodyRadius, MaxCollisionRadius);
@@ -133,6 +149,41 @@ namespace TowerDefense.Enemies
             {
                 if (ability != null) abilities.Add(ability.CreateRuntime(this));
             }
+        }
+
+        /// <summary>그 자리를 지키게 한다.</summary>
+        /// <param name="post">서 있을 곳. 몸이 걸리지 않는 곳이어야 한다</param>
+        /// <param name="homeCell">멀리서 돌아올 때 길이 향하는 칸</param>
+        public void Guard(Vector3 post, Vector2Int homeCell)
+        {
+            if (!IsAlive) return;
+
+            Post = new Vector3(post.x, transform.position.y, post.z);
+            home = homeCell;
+            IsGuarding = true;
+            IsChasing = provoked = returning = false;
+            Stop();
+        }
+
+        /// <summary>지키기를 그만두고 기지로 간다.</summary>
+        public void March()
+        {
+            if (!IsGuarding) return;
+
+            IsGuarding = IsChasing = provoked = returning = false;
+            Stop();
+            gridVersion = navigation.Grid.Version;
+        }
+
+        /// <summary>
+        /// 플레이어의 마법이나 스킬에 맞았을 때 알린다. 지키는 적은 거리에 상관없이 플레이어가 쓰러질 때까지 쫓는다.
+        /// </summary>
+        public void Provoke()
+        {
+            if (!IsAlive || !IsGuarding) return;
+
+            provoked = IsChasing = true;
+            returning = false;
         }
 
         /// <summary>속도 비율을 더한다. 0.3은 +30%.</summary>
@@ -245,13 +296,109 @@ namespace TowerDefense.Enemies
             UpdateAttachments(Time.deltaTime);
             if (!IsAlive || Time.deltaTime <= 0f) return;
 
-            ChooseTarget();
-            // 플레이어는 닿아 있을 때만 노린다
+            if (IsGuarding)
+            {
+                UpdateGuard(Time.deltaTime);
+            }
+            else
+            {
+                ChooseTarget();
+                UpdateAttacking();
+                if (IsAttacking) Attack(Time.deltaTime);
+                else Walk(MoveSpeed * navigation.Terrain.GetSpeed(Cell) * Time.deltaTime);
+            }
+            UpdateRemainingDistance();
+        }
+
+        // 플레이어는 닿아 있을 때만 노린다
+        private void UpdateAttacking()
+        {
             IsAttacking = target != null
                           && (playerTarget != null || GetGap(targetCell) <= (IsAttacking ? LeaveReach : Reach));
-            if (IsAttacking) Attack(Time.deltaTime);
-            else Walk(MoveSpeed * navigation.Terrain.GetSpeed(Cell) * Time.deltaTime);
-            UpdateRemainingDistance();
+        }
+
+        private void UpdateGuard(float deltaTime)
+        {
+            IEnemyTarget player = navigation.PlayerTarget;
+            UpdateAlert(player);
+            bool moving = ChooseGuardTarget(player, out Vector3 destination);
+            UpdateAttacking();
+            if (IsAttacking) Attack(deltaTime);
+            else if (moving) Step(destination, MoveSpeed * navigation.Terrain.GetSpeed(Cell) * deltaTime);
+        }
+
+        // 쫓을지 돌아갈지 정한다. 거리는 플레이어와 지키는 자리 사이를 잰다
+        private void UpdateAlert(IEnemyTarget player)
+        {
+            if (player == null || !player.Damageable.IsAlive)
+            {
+                provoked = false;
+                if (IsChasing) EndChase();
+            }
+            else
+            {
+                Vector3 offset = player.Position - Post;
+                offset.y = 0f;
+                float cells = offset.magnitude / navigation.Grid.CellSize;
+                if (!IsChasing && cells <= Definition.AggroDistance)
+                {
+                    IsChasing = true;
+                    returning = false;
+                }
+                else if (IsChasing && !provoked && cells > Definition.LeashDistance)
+                {
+                    EndChase();
+                }
+            }
+            if (returning && GroundDistance(Post) <= navigation.Grid.CellSize)
+            {
+                returning = false;
+                Health.Heal(Health.Max);
+            }
+        }
+
+        private void EndChase()
+        {
+            IsChasing = false;
+            returning = true;
+            Stop();
+        }
+
+        // 지키는 적이 노릴 것과 갈 곳을 정한다. 붙어 있는 설치물, 닿은 플레이어, 가까운 타워와 건물, 길을 막은 것의
+        // 순서다. 움직일 곳이 없으면 false
+        private bool ChooseGuardTarget(IEnemyTarget player, out Vector3 destination)
+        {
+            destination = transform.position;
+            if (IsTargetGone) Stop();
+            if (HasStructureTarget && IsAttacking && GetGap(targetCell) <= LeaveReach) return false;
+            if (TryAimPlayer()) return false;
+
+            if (navigation.TryFindNearby(transform.position, CollisionRadius, navigation.NearAttackRange,
+                    out Structure near, out Vector2Int nearCell))
+            {
+                Aim(near.Health, near, nearCell);
+                destination = Level(navigation.Grid.CellToWorld(nearCell));
+                return true;
+            }
+            if (!IsChasing && GroundDistance(Post) <= PostReach)
+            {
+                Stop();
+                return false;
+            }
+
+            destination = navigation.GetTrailWaypoint(Definition, transform.position, CollisionRadius,
+                IsChasing ? player.Position : Post, home, IsChasing, out Structure blocking,
+                out Vector2Int blockingCell);
+            if (blocking != null) Aim(blocking.Health, blocking, blockingCell);
+            else Stop();
+            return true;
+        }
+
+        // 지금 높이의 같은 곳
+        private Vector3 Level(Vector3 position)
+        {
+            position.y = transform.position.y;
+            return position;
         }
 
         private void OnDestroy()
@@ -427,19 +574,23 @@ namespace TowerDefense.Enemies
         // 노리는 타워·건물이 곁에 있으면 그쪽으로, 아니면 길을 따라 움직인다
         private void Walk(float amount)
         {
-            Vector3 position = transform.position;
             Vector3 destination;
             if (HasStructureTarget && !targetStructure.Definition.IsBarrier
                 && GetGap(targetCell) <= navigation.NearAttackRange + LeaveReach)
             {
-                destination = navigation.Grid.CellToWorld(targetCell);
-                destination.y = position.y;
+                destination = Level(navigation.Grid.CellToWorld(targetCell));
             }
             else
             {
-                destination = navigation.GetWaypoint(navigation.GetField(Definition), position, CollisionRadius);
+                destination = navigation.GetWaypoint(navigation.GetField(Definition), transform.position,
+                    CollisionRadius);
             }
+            Step(destination, amount);
+        }
 
+        private void Step(Vector3 destination, float amount)
+        {
+            Vector3 position = transform.position;
             Vector3 offset = destination - position;
             offset.y = 0f;
             if (offset.sqrMagnitude < 0.0001f) return;

@@ -710,6 +710,9 @@ GameObject:
   - component: {fileID: 265141029}
   - component: {fileID: 265141030}
   - component: {fileID: 265141031}
+  - component: {fileID: 265141033}
+  - component: {fileID: 265141032}
+  - component: {fileID: 265141034}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -760,6 +763,8 @@ MonoBehaviour:
   - {fileID: 265141013}
   - {fileID: 1216316834}
   - {fileID: 1216316836}
+  - {fileID: 265141033}
+  - {fileID: 265141032}
 --- !u!114 &265141005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -804,6 +809,7 @@ MonoBehaviour:
   speed: {fileID: 265141021}
   power: {fileID: 800984609}
   population: {fileID: 1812760975}
+  nests: {fileID: 265141033}
 --- !u!4 &265141007
 Transform:
   m_ObjectHideFlags: 0
@@ -970,6 +976,7 @@ MonoBehaviour:
   spawner: {fileID: 640471811}
   match: {fileID: 265141004}
   pause: {fileID: 265141018}
+  elites: {fileID: 265141032}
 --- !u!114 &265141018
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1156,6 +1163,8 @@ MonoBehaviour:
   generator: {fileID: 1139177281}
   navigation: {fileID: 868717938}
   spawner: {fileID: 640471811}
+  nests: {fileID: 265141033}
+  elites: {fileID: 265141032}
   registry: {fileID: 288478771}
   cameraRig: {fileID: 405721701}
   viewCamera: {fileID: 1602437872}
@@ -1197,6 +1206,62 @@ MonoBehaviour:
   life: {fileID: 1216316835}
   skills: {fileID: 1216316836}
   buildBar: {fileID: 265141020}
+--- !u!114 &265141032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77cc60b0118fdea4ea9e1bad43f4131a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Spawning.RoamingElites
+  setup: {fileID: 265141010}
+  grid: {fileID: 3070564}
+  navigation: {fileID: 868717938}
+  spawner: {fileID: 640471811}
+  nests: {fileID: 265141033}
+--- !u!114 &265141033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74c5a02576cb2f4478062a1c4434323c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Nests.NestSystem
+  setup: {fileID: 265141010}
+  grid: {fileID: 3070564}
+  generator: {fileID: 1139177281}
+  navigation: {fileID: 868717938}
+  spawner: {fileID: 640471811}
+  wallet: {fileID: 265141011}
+  nestRoot: {fileID: 515623649}
+--- !u!114 &265141034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265141002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7e95ba54bb51d0459319f12d6cc7359, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.UI.NestView
+  setup: {fileID: 265141010}
+  nests: {fileID: 265141033}
+  elites: {fileID: 265141032}
+  spawner: {fileID: 640471811}
+  modeController: {fileID: 265141003}
+  viewCamera: {fileID: 1602437872}
+  researchPanel: {fileID: 265141013}
+  constraintPanel: {fileID: 265141015}
 --- !u!1 &281224162
 GameObject:
   m_ObjectHideFlags: 0
@@ -1558,6 +1623,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 495817217}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &515623648
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 515623649}
+  m_Layer: 0
+  m_Name: Nests
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &515623649
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 515623648}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &559323761
 GameObject:
   m_ObjectHideFlags: 0
@@ -2381,6 +2477,7 @@ MonoBehaviour:
   grid: {fileID: 3070564}
   registry: {fileID: 288478771}
   starter: {fileID: 265141030}
+  nests: {fileID: 265141033}
   marker: {fileID: 559323762}
 --- !u!114 &1216316837
 MonoBehaviour:
@@ -2987,3 +3084,4 @@ SceneRoots:
   - {fileID: 435236623}
   - {fileID: 73673501}
   - {fileID: 559323764}
+  - {fileID: 515623649}

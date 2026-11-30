@@ -3,6 +3,7 @@ using TowerDefense.Controls;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
 using TowerDefense.Grid;
+using TowerDefense.Nests;
 using TowerDefense.Player;
 using TowerDefense.Spawning;
 using TowerDefense.Structures;
@@ -13,8 +14,8 @@ using UnityEngine;
 namespace TowerDefense.UI
 {
     /// <summary>
-    /// 프로토타입용 임시 미니맵. 화면 오른쪽 위에 지형, 자원 노드, 설치물, 적, 적이 나오는 가장자리와 대습격의 구간,
-    /// 탑뷰가 보는 범위를 보여준다. 탑뷰에서 누르거나 누른 채 끌면 그곳으로 시점을 옮긴다. 북쪽이 위다.
+    /// 프로토타입용 임시 미니맵. 화면 오른쪽 위에 지형, 자원 노드, 설치물, 적, 둥지, 정예와 나타날 곳,
+    /// 적이 나오는 가장자리와 대습격의 구간, 탑뷰가 보는 범위를 보여준다. 탑뷰에서 누르거나 누른 채 끌면 그곳으로 시점을 옮긴다. 북쪽이 위다.
     /// 클릭은 PlacementController가 전달한다. 정식 UI가 생기면 교체한다.
     /// </summary>
     public class Minimap : MonoBehaviour, IMapOverlay
@@ -42,6 +43,10 @@ namespace TowerDefense.UI
         private static readonly Color32 EnemyColor = new Color32(255, 50, 40, 255);
         private static readonly Color32 FlyingColor = new Color32(255, 140, 210, 255);
         private static readonly Color32 BossColor = new Color32(255, 0, 255, 255);
+        private static readonly Color32 NestColor = new Color32(190, 70, 230, 255);
+        private static readonly Color32 SleepingNestColor = new Color32(110, 60, 140, 255);
+        private static readonly Color32 GuardColor = new Color32(255, 120, 60, 255);
+        private static readonly Color32 EliteColor = new Color32(255, 170, 0, 255);
         private static readonly Color32 PlayerColor = new Color32(60, 255, 90, 255);
         private static readonly Color32 ViewColor = new Color32(255, 255, 255, 255);
 
@@ -52,6 +57,8 @@ namespace TowerDefense.UI
         [SerializeField] private MapGenerator generator;
         [SerializeField] private EnemyNavigation navigation;
         [SerializeField] private EnemySpawner spawner;
+        [SerializeField] private NestSystem nests;
+        [SerializeField] private RoamingElites elites;
         [SerializeField] private StructureRegistry registry;
         [SerializeField] private TopDownCameraController cameraRig;
         [SerializeField] private Camera viewCamera;
@@ -110,9 +117,11 @@ namespace TowerDefense.UI
             System.Array.Copy(ground, pixels, ground.Length);
             DrawSpawns();
             DrawStructures();
+            DrawNests();
             // 곁에 선 플레이어를 그려도 보이도록 기지는 크게 그린다
             if (navigation.HasBase) Fill(navigation.BaseCell, 2, BaseColor);
             DrawEnemies();
+            DrawElites();
             if (!playerLife.IsDead) Fill(grid.WorldToCell(player.position), 1, PlayerColor);
             if (modeController.CurrentMode == GameMode.Build) DrawView();
             texture.SetPixels32(pixels);
@@ -234,7 +243,38 @@ namespace TowerDefense.UI
                 if (!enemy.IsAlive) continue;
 
                 if (enemy.Definition.IsBoss) Fill(enemy.Cell, 1, BossColor);
+                else if (enemy.IsGuarding) Paint(enemy.Cell, GuardColor);
                 else Paint(enemy.Cell, enemy.IsFlying ? FlyingColor : EnemyColor);
+            }
+        }
+
+        // 적을 보내는 둥지는 밝게, 아직 조용한 둥지는 어둡게 칠한다
+        private void DrawNests()
+        {
+            foreach (Nest nest in nests.Nests)
+            {
+                Fill(nest.Cell, Nest.HalfSize, nest.IsActive ? NestColor : SleepingNestColor);
+            }
+        }
+
+        // 나타난 정예는 크게, 예고한 곳은 깜빡이는 십자로 보여준다
+        private void DrawElites()
+        {
+            bool bright = Mathf.Repeat(Time.unscaledTime * BlinkPerSecond, 1f) < 0.5f;
+            foreach (RoamingElites.Visit visit in elites.Visits)
+            {
+                if (visit.Enemy != null)
+                {
+                    Fill(visit.Enemy.Cell, 1, EliteColor);
+                    continue;
+                }
+                if (!bright) continue;
+
+                for (int i = -3; i <= 3; i++)
+                {
+                    Paint(visit.Cell + new Vector2Int(i, 0), EliteColor);
+                    Paint(visit.Cell + new Vector2Int(0, i), EliteColor);
+                }
             }
         }
 

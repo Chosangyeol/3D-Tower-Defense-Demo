@@ -31,6 +31,7 @@ namespace TowerDefense.Magic
         {
             foreach (Enemy enemy in SkillContext.GetEnemies(target.Point, radius))
             {
+                enemy.Provoke();
                 if (enemy.Definition.IsBoss) enemy.ApplySlow(bossSlow, duration);
                 else enemy.Freeze(duration);
             }

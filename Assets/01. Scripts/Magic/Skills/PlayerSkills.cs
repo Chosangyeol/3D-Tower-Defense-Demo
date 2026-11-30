@@ -3,6 +3,7 @@ using TowerDefense.Base;
 using TowerDefense.Controls;
 using TowerDefense.Game;
 using TowerDefense.Grid;
+using TowerDefense.Nests;
 using TowerDefense.Placement;
 using TowerDefense.Player;
 using TowerDefense.Structures;
@@ -29,6 +30,7 @@ namespace TowerDefense.Magic
         [SerializeField] private BuildGrid grid;
         [SerializeField] private StructureRegistry registry;
         [SerializeField] private BaseStarter starter;
+        [SerializeField] private NestSystem nests;
         [Tooltip("시전하는 동안 목표 지점에 그리는 원")]
         [SerializeField] private RangeIndicator marker;
 
@@ -92,7 +94,7 @@ namespace TowerDefense.Magic
             mana = GetComponent<PlayerMana>();
             life = GetComponent<PlayerLife>();
             context = new SkillContext(transform, head, GetComponent<CharacterController>(), mana, grid, registry,
-                starter);
+                starter, nests);
         }
 
         private void OnEnable()

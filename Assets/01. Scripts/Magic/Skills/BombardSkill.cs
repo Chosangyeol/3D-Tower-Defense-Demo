@@ -1,10 +1,13 @@
 using TowerDefense.Combat;
 using TowerDefense.Enemies;
+using TowerDefense.Nests;
 using UnityEngine;
 
 namespace TowerDefense.Magic
 {
-    /// <summary>잠시 시전한 뒤 겨눈 곳 둘레의 모든 적에게 큰 피해를 준다. 시전을 시작할 때의 지점에 떨어진다.</summary>
+    /// <summary>
+    /// 잠시 시전한 뒤 겨눈 곳 둘레의 모든 적과 둥지에 큰 피해를 준다. 시전을 시작할 때의 지점에 떨어진다.
+    /// </summary>
     [CreateAssetMenu(menuName = "Tower Defense/Skill/Bombard", fileName = "BombardSkill")]
     public class BombardSkill : SkillDefinition
     {
@@ -31,7 +34,12 @@ namespace TowerDefense.Magic
             // 처치되면 적 목록이 바뀌므로, 맞는 적을 먼저 모은다
             foreach (Enemy enemy in SkillContext.GetEnemies(target.Point, radius))
             {
+                enemy.Provoke();
                 enemy.Health.TakeDamage(damage);
+            }
+            foreach (Nest nest in context.GetNests(target.Point, radius))
+            {
+                nest.Health.TakeDamage(damage);
             }
             SkillContext.Flash(flash, target.Point, radius);
         }

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67816972cc141c44daf0f5c5002b43d0, type: 3}
+  m_Name: EnemyGuard
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Enemies.EnemyDefinition
+  displayName: "\uB465\uC9C0 \uC218\uBE44\uBCD1"
+  prefab: {fileID: 3383654164804493358, guid: b76dff186a948af41b25950c43de63c2, type: 3}
+  moveSpeed: 4
+  maxHealth: 80
+  flying: 0
+  flightHeight: 3.5
+  attackDamage: 8
+  attackInterval: 1.5
+  aggroDistance: 8
+  leashDistance: 14
+  isBoss: 0
+  abilities: []
+  reward:
+  - resource: {fileID: 11400000, guid: 0d516713d6bb672449210a3b4b90e298, type: 2}
+    amount: 3

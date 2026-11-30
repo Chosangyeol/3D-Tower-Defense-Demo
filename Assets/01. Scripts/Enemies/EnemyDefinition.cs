@@ -30,6 +30,12 @@ namespace TowerDefense.Enemies
         [Tooltip("공격 간격(초)")]
         [SerializeField, Min(0.1f)] private float attackInterval = 2f;
 
+        [Header("지키기 (둥지의 수비병, 떠도는 정예)")]
+        [Tooltip("플레이어가 지키는 곳에서 이 거리(칸) 안에 들어오면 쫓는다")]
+        [SerializeField, Min(0f)] private float aggroDistance = 8f;
+        [Tooltip("플레이어가 이 거리(칸) 밖으로 나가면 돌아가 체력을 회복한다. 공격받은 적은 끝까지 쫓는다")]
+        [SerializeField, Min(0f)] private float leashDistance = 14f;
+
         [Header("특수")]
         [Tooltip("보스는 화면 위에 체력 막대를 표시한다")]
         [SerializeField] private bool isBoss;
@@ -45,6 +51,8 @@ namespace TowerDefense.Enemies
         public float MaxHealth => maxHealth;
         public int AttackDamage => attackDamage;
         public float AttackInterval => attackInterval;
+        public float AggroDistance => aggroDistance;
+        public float LeashDistance => leashDistance;
         public bool IsBoss => isBoss;
         public IReadOnlyList<EnemyAbility> Abilities => abilities;
         public IReadOnlyList<ResourceAmount> Reward => reward;

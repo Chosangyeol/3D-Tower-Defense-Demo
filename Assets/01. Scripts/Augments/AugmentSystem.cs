@@ -25,6 +25,7 @@ namespace TowerDefense.Augments
         [SerializeField] private EnemySpawner spawner;
         [SerializeField] private MatchController match;
         [SerializeField] private GamePause pause;
+        [SerializeField] private RoamingElites elites;
 
         private readonly List<AugmentSourceRuntime> sources = new List<AugmentSourceRuntime>();
         // 기다리는 선택마다 그 요청의 등급 확률을 보관한다
@@ -130,12 +131,14 @@ namespace TowerDefense.Augments
         {
             spawner.EnemyKilled += OnEnemyKilled;
             spawner.RaidCleared += OnRaidCleared;
+            elites.EliteHunted += OnEliteHunted;
         }
 
         private void OnDisable()
         {
             spawner.EnemyKilled -= OnEnemyKilled;
             spawner.RaidCleared -= OnRaidCleared;
+            elites.EliteHunted -= OnEliteHunted;
         }
 
         // 요청은 피해를 처리하는 도중에도 들어오므로, 그 프레임의 처리가 끝난 뒤에 연다
@@ -165,6 +168,11 @@ namespace TowerDefense.Augments
         private void OnEnemyKilled(Enemy enemy)
         {
             foreach (AugmentSourceRuntime source in sources) source.OnEnemyKilled(enemy);
+        }
+
+        private void OnEliteHunted(Enemy enemy)
+        {
+            foreach (AugmentSourceRuntime source in sources) source.OnEliteHunted(enemy);
         }
 
         private void OnRaidCleared(int raid)

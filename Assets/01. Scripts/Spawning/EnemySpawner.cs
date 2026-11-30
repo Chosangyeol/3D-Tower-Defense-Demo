@@ -55,6 +55,8 @@ namespace TowerDefense.Spawning
             = new Dictionary<(int, SpawnPoint), SpawnPoint>();
         // 상시 습격에서 다음 적까지 쌓인 양
         private float ambient;
+        private readonly List<(EnemyDefinition enemy, float weight)> ambientChoices
+            = new List<(EnemyDefinition, float)>();
         private bool won;
 
         private CampaignDefinition Campaign => setup.Campaign;
@@ -176,6 +178,37 @@ namespace TowerDefense.Spawning
             return result;
         }
 
+        /// <summary>
+        /// 지금의 상시 습격에 나오는 적 중 하나를 비중에 따라 고른다. 나오는 적이 없으면 false.
+        /// </summary>
+        /// <param name="countScale">적의 수를 바꾸는 효과를 반영해, 하나마다 실제로 내보낼 수</param>
+        public bool TryPickAmbientEnemy(out EnemyDefinition enemy, out float countScale)
+        {
+            CollectAmbient(out float total, out float adjusted);
+            if (ambientChoices.Count == 0 || adjusted <= 0f)
+            {
+                enemy = null;
+                countScale = 0f;
+                return false;
+            }
+            enemy = PickChoice(adjusted);
+            countScale = adjusted / total;
+            return true;
+        }
+
+        /// <summary>
+        /// 시간표 밖의 적(둥지의 적, 정예)을 그 위치에 내보낸다. 지금의 강도를 적용하며 대습격에는 속하지 않는다.
+        /// </summary>
+        public Enemy SpawnOutside(EnemyDefinition definition, Vector3 position)
+        {
+            if (definition == null || definition.Prefab == null)
+            {
+                Debug.LogError("내보낼 적 데이터가 비어 있습니다.", this);
+                return null;
+            }
+            return Spawn(definition, position, null);
+        }
+
         // 데이터를 고치다 생긴 문제는 판을 시작할 때 알려준다
         private void Start()
         {
@@ -234,38 +267,45 @@ namespace TowerDefense.Spawning
             float active = Mathf.Min(deltaTime, Elapsed - SpawnStartTime);
             if (active <= 0f) return;
 
-            var choices = new List<(EnemyDefinition enemy, float weight)>();
-            float total = 0f;
-            float adjusted = 0f;
+            CollectAmbient(out float total, out float adjusted);
+            List<SpawnPoint> spawns = GetAmbientSpawns(Elapsed);
+            if (ambientChoices.Count == 0 || spawns.Count == 0) return;
+
+            ambient += Campaign.GetSpawnRate(Elapsed, SpawnStartTime) * (adjusted / total) * active;
+            while (ambient >= 1f)
+            {
+                ambient -= 1f;
+                SpawnAt(PickChoice(adjusted), spawns[Random.Range(0, spawns.Count)], null);
+            }
+        }
+
+        // 지금의 상시 습격에 나오는 적과 비중을 ambientChoices에 모은다
+        private void CollectAmbient(out float total, out float adjusted)
+        {
+            ambientChoices.Clear();
+            total = 0f;
+            adjusted = 0f;
             foreach (AmbientEnemy entry in Campaign.AmbientEnemies)
             {
                 if (entry.time > Elapsed || entry.enemy == null || entry.weight <= 0f) continue;
 
                 // 적의 수를 바꾸는 효과는 나오는 빈도와 그 종류의 비중에 함께 적용한다
                 float weight = entry.weight * modifiers.Get(Stat.EnemyCount, 100f, entry.enemy) / 100f;
-                choices.Add((entry.enemy, weight));
+                ambientChoices.Add((entry.enemy, weight));
                 total += entry.weight;
                 adjusted += weight;
             }
-            List<SpawnPoint> spawns = GetAmbientSpawns(Elapsed);
-            if (choices.Count == 0 || spawns.Count == 0) return;
+        }
 
-            ambient += Campaign.GetSpawnRate(Elapsed, SpawnStartTime) * (adjusted / total) * active;
-            while (ambient >= 1f)
+        private EnemyDefinition PickChoice(float adjusted)
+        {
+            float roll = Random.value * adjusted;
+            foreach ((EnemyDefinition enemy, float weight) in ambientChoices)
             {
-                ambient -= 1f;
-                float roll = Random.value * adjusted;
-                EnemyDefinition picked = choices[choices.Count - 1].enemy;
-                foreach ((EnemyDefinition enemy, float weight) in choices)
-                {
-                    roll -= weight;
-                    if (roll >= 0f) continue;
-
-                    picked = enemy;
-                    break;
-                }
-                SpawnAt(picked, spawns[Random.Range(0, spawns.Count)], null);
+                roll -= weight;
+                if (roll < 0f) return enemy;
             }
+            return ambientChoices[ambientChoices.Count - 1].enemy;
         }
 
         private void StartRaid(RaidDefinition data)
@@ -368,7 +408,7 @@ namespace TowerDefense.Spawning
             Spawn(definition, navigation.GetSpawnPosition(spawn, radius), raid);
         }
 
-        private void Spawn(EnemyDefinition definition, Vector3 position, Raid raid)
+        private Enemy Spawn(EnemyDefinition definition, Vector3 position, Raid raid)
         {
             Enemy enemy = Instantiate(definition.Prefab, transform);
             enemy.name = definition.name;
@@ -376,10 +416,12 @@ namespace TowerDefense.Spawning
             enemy.Finished += OnEnemyFinished;
             enemy.SummonRequested += OnSummonRequested;
             AliveCount++;
-            if (raid == null) return;
-
-            members.Add(enemy, raid);
-            raid.Alive++;
+            if (raid != null)
+            {
+                members.Add(enemy, raid);
+                raid.Alive++;
+            }
+            return enemy;
         }
 
         // 부하는 부른 적의 둘레에 나타나고, 부른 적의 대습격에 속한다

@@ -51,6 +51,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3b7086d7108ac324a967198244582010, type: 2}
   - {fileID: 11400000, guid: 62fadc1141933f94aab3696a3967427a, type: 2}
   - {fileID: 11400000, guid: 6d75593af5499284ab92a657115d6e04, type: 2}
+  elite: {fileID: 11400000, guid: 0560781dbe3e89e47a609484ff86494e, type: 2}
+  eliteTimes:
+  - 675
+  - 1125
+  - 1575
+  - 2025
+  - 2475
+  eliteWarningSeconds: 60
+  eliteStaySeconds: 90
+  eliteNearDistance: 25
+  eliteFarDistance: 40
   constraints:
   - {fileID: 11400000, guid: 5842f92f3c550f641b4e9cdfb86f6ec5, type: 2}
   - {fileID: 11400000, guid: 0cb339109f6221d46b1a64359051fd8e, type: 2}
@@ -61,6 +72,7 @@ MonoBehaviour:
   augmentSources:
   - {fileID: 11400000, guid: a69486b70287c5d44b982e9f93290b98, type: 2}
   - {fileID: 11400000, guid: 438ac423a374d134bba855acfc91d1a0, type: 2}
+  - {fileID: 11400000, guid: 07a24821d7b9ad44a8c438452b0cc23c, type: 2}
   augments:
   - {fileID: 11400000, guid: 51ce31787c17fbe4facfb4b7f3f0e358, type: 2}
   - {fileID: 11400000, guid: 2085c1a820459844981483fa3a5b3279, type: 2}

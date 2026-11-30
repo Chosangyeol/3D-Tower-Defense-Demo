@@ -34,5 +34,8 @@ namespace TowerDefense.Augments
         public virtual void OnRaidCleared(int raid) { }
 
         public virtual void OnEnemyKilled(Enemy enemy) { }
+
+        /// <summary>떠도는 정예를 전진하기 전에 처치했을 때.</summary>
+        public virtual void OnEliteHunted(Enemy enemy) { }
     }
 }
