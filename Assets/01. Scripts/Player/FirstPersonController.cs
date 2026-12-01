@@ -38,6 +38,17 @@ namespace TowerDefense.Player
             controller = GetComponent<CharacterController>();
         }
 
+        /// <summary>몸을 그 방향으로 돌리고 시선을 수평으로 맞춘다.</summary>
+        public void Face(Vector3 direction)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f) return;
+
+            transform.rotation = Quaternion.LookRotation(direction);
+            pitch = 0f;
+            head.localRotation = Quaternion.identity;
+        }
+
         /// <summary>위아래로 보는 각도를 적는다.</summary>
         public void Capture(PlayerState state)
         {

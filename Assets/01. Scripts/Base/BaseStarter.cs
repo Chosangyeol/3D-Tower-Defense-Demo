@@ -1,6 +1,7 @@
 using TowerDefense.CameraSystem;
 using TowerDefense.Enemies;
 using TowerDefense.Grid;
+using TowerDefense.Player;
 using TowerDefense.World;
 using UnityEngine;
 
@@ -35,7 +36,7 @@ namespace TowerDefense.Base
             cameraRig.Focus(grid.CellToWorld(cell));
         }
 
-        /// <summary>플레이어를 기지의 남쪽부터, 가까운 빈 평지에 세운다.</summary>
+        /// <summary>플레이어를 기지의 남쪽부터, 가까운 빈 평지에 기지를 등지고 세운다.</summary>
         public void MovePlayerToBase()
         {
             Vector2Int baseCell = navigation.BaseCell;
@@ -61,6 +62,11 @@ namespace TowerDefense.Base
             // 뛰어오른 채 옮겨도 바닥에 서게 한다
             player.position = new Vector3(position.x, grid.transform.position.y + FloorHeight, position.z);
             if (enabledBefore) controller.enabled = true;
+            // 바로 앞의 기지가 화면을 가리지 않게 등지고 선다
+            if (player.TryGetComponent(out FirstPersonController movement))
+            {
+                movement.Face(position - grid.CellToWorld(baseCell));
+            }
         }
     }
 }
