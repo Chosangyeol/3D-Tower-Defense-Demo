@@ -1,8 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="../Theme/Theme.uss" />
     <!-- 증강 선택 (AugmentPanel). 카드와 다시 뽑기 버튼은 코드가 만든다 -->
-    <ui:VisualElement name="augment-screen" class="screen augment hidden">
+    <ui:VisualElement name="augment-screen" class="screen augment hidden motion">
         <ui:Label name="augment-title" class="text bold screen__title augment__title" picking-mode="Ignore" />
-        <ui:VisualElement name="augment-cards" class="augment__cards" picking-mode="Ignore" />
+        <ui:VisualElement name="augment-cards" class="augment__cards motion__body" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

@@ -19,11 +19,11 @@
                 </ui:VisualElement>
                 <ui:Label name="hungry" class="text warn hidden" text="식량 부족: 생산 절반, 주민 증가 중단" />
             </ui:VisualElement>
-            <ui:VisualElement name="menu-column" class="menu-column" picking-mode="Ignore">
+            <ui:VisualElement name="menu-column" class="menu-column motion motion-enter" picking-mode="Ignore">
                 <ui:Button name="research" class="td-button" focusable="false" />
                 <ui:Button name="jobs" class="td-button" focusable="false" />
             </ui:VisualElement>
-            <ui:VisualElement name="job-panel" class="panel job-panel hidden">
+            <ui:VisualElement name="job-panel" class="panel job-panel hidden motion motion-rise">
                 <ui:Label class="text muted job-panel__title" text="위에 있는 곳부터 주민이 일합니다" picking-mode="Ignore" />
                 <ui:VisualElement name="job-list" picking-mode="Ignore" />
                 <ui:VisualElement name="job-reserves" picking-mode="Ignore">
@@ -43,8 +43,8 @@
                 <ui:Label name="raid" class="text status__line gold" />
                 <ui:Label name="ambient" class="text status__line muted" />
             </ui:VisualElement>
-            <ui:Label name="banner" class="text panel banner bold hidden" picking-mode="Ignore" />
-            <ui:Label name="death" class="text panel banner banner--death bold hidden" picking-mode="Ignore" />
+            <ui:Label name="banner" class="text panel banner bold hidden motion motion-pop" picking-mode="Ignore" />
+            <ui:Label name="death" class="text panel banner banner--death bold hidden motion motion-pop" picking-mode="Ignore" />
             <ui:VisualElement name="bosses" picking-mode="Ignore" />
         </ui:VisualElement>
 
@@ -57,23 +57,23 @@
         </ui:VisualElement>
 
         <!-- 전투 모드에만 보이는 화면 (CombatHudView). 전투에만 쓰는 것은 여기에 더한다 -->
-        <ui:VisualElement name="combat" class="combat hidden" picking-mode="Ignore">
+        <ui:VisualElement name="combat" class="combat hidden motion" picking-mode="Ignore">
             <ui:VisualElement name="combat-flash" class="combat__flash" picking-mode="Ignore" />
             <ui:Label class="text crosshair" text="+" picking-mode="Ignore" name="crosshair" />
             <ui:VisualElement name="combat-aim" class="combat__aim" picking-mode="Ignore">
-                <ui:VisualElement name="altar" class="panel aim-box aim-box--altar hidden" picking-mode="Ignore">
+                <ui:VisualElement name="altar" class="panel aim-box aim-box--altar hidden motion" picking-mode="Ignore">
                     <ui:Label name="altar-text" class="text" picking-mode="Ignore" />
                     <ui:VisualElement class="bar aim-box__bar" picking-mode="Ignore">
                         <ui:VisualElement name="altar-fill" class="bar__fill" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="cast" class="panel aim-box aim-box--cast hidden" picking-mode="Ignore">
+                <ui:VisualElement name="cast" class="panel aim-box aim-box--cast hidden motion" picking-mode="Ignore">
                     <ui:Label name="cast-text" class="text" picking-mode="Ignore" />
                     <ui:VisualElement class="bar aim-box__bar" picking-mode="Ignore">
                         <ui:VisualElement name="cast-fill" class="bar__fill" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="skill-notice" class="text aim-note hidden" picking-mode="Ignore" />
+                <ui:Label name="skill-notice" class="text aim-note hidden motion" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:VisualElement name="combat-bottom" class="combat__bottom" picking-mode="Ignore">
                 <ui:VisualElement name="skill-bar" class="skill-bar" picking-mode="Ignore" />
@@ -93,7 +93,7 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="bottom-center" class="bottom-center" picking-mode="Ignore">
-            <ui:VisualElement name="structure-window" class="panel window hidden">
+            <ui:VisualElement name="structure-window" class="panel window hidden motion motion-rise">
                 <ui:VisualElement class="window__header" picking-mode="Ignore">
                     <ui:VisualElement class="window__heading" picking-mode="Ignore">
                         <ui:Label name="window-title" class="text bold window__title" picking-mode="Ignore" />
@@ -116,23 +116,23 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="window-bottom" class="window__line window__bottom" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement name="tooltip" class="panel tooltip hidden" picking-mode="Ignore">
+            <ui:VisualElement name="tooltip" class="panel tooltip hidden motion motion-enter" picking-mode="Ignore">
                 <ui:Label name="tooltip-title" class="text bold tooltip__title" picking-mode="Ignore" />
                 <ui:Label name="tooltip-body" class="text tooltip__body" picking-mode="Ignore" />
                 <ui:VisualElement name="tooltip-costs" picking-mode="Ignore" />
                 <ui:Label name="tooltip-note" class="text slot__meta muted" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label name="hint" class="text panel hint hidden" picking-mode="Ignore" />
-            <ui:VisualElement name="slot-list" class="panel slot-list hidden" />
+            <ui:Label name="hint" class="text panel hint hidden motion motion-enter" picking-mode="Ignore" />
+            <ui:VisualElement name="slot-list" class="panel slot-list hidden motion motion-rise" />
             <ui:VisualElement name="category-bar" class="panel row category-bar" />
         </ui:VisualElement>
 
         <ui:VisualElement name="bottom-left" class="bottom-left" picking-mode="Ignore">
-            <ui:Label name="augments" class="text panel hidden" />
+            <ui:Label name="augments" class="text panel hidden motion" />
         </ui:VisualElement>
 
         <ui:VisualElement name="bottom-right" class="bottom-right" picking-mode="Ignore">
-            <ui:Label name="help" class="text panel help hidden" />
+            <ui:Label name="help" class="text panel help hidden motion motion-rise" />
             <ui:Button name="help-button" class="td-button" focusable="false" text="조작 안내" />
         </ui:VisualElement>
     </ui:VisualElement>

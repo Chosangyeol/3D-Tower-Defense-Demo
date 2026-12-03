@@ -94,9 +94,13 @@ namespace TowerDefense.UI
             ambient.text = DescribeAmbient();
 
             string message = DescribeBanner();
-            banner.text = message;
             HudRoot.Show(banner, message.Length > 0);
-            banner.EnableInClassList("banner--raid", !speed.IsStopped);
+            // 사라지는 동안에는 보이던 글자와 모양을 그대로 둔다
+            if (message.Length > 0)
+            {
+                banner.text = message;
+                banner.EnableInClassList("banner--raid", !speed.IsStopped);
+            }
 
             RefreshDeath();
             RefreshBosses();

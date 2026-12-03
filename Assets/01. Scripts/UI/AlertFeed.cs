@@ -31,6 +31,8 @@ namespace TowerDefense.UI
             public string Id;
             public bool Held;
             public float Left;
+            // 사라지는 중이면 치울 시각(unscaled). 아니면 0
+            public float GoneAt;
             public Vector3? Place;
             public Button Row;
         }
@@ -53,6 +55,7 @@ namespace TowerDefense.UI
             Alert alert = Take(timed, id) ?? Take(held, id) ?? Create(id);
             alert.Held = false;
             alert.Left = seconds;
+            Keep(alert);
             timed.Insert(0, alert);
             Set(alert, text, kind, place);
         }
@@ -67,20 +70,22 @@ namespace TowerDefense.UI
                 alert.Held = true;
                 held.Add(alert);
             }
+            Keep(alert);
             Set(alert, text, kind, place);
         }
 
-        /// <summary>그 이름의 남는 알림을 거둔다. 없으면 아무 일도 없다.</summary>
+        /// <summary>그 이름의 남는 알림을 거둔다. 없으면 아무 일도 없다. 줄은 흐려진 뒤에 치운다.</summary>
         public void Release(string id)
         {
-            Alert alert = Take(held, id);
-            alert?.Row.RemoveFromHierarchy();
+            Alert alert = Find(held, id);
+            if (alert != null) Leave(alert);
         }
 
-        /// <summary>그 이름의 알림이 아직 있는지 여부. 자리가 없어 보이지 않는 것도 포함한다.</summary>
+        /// <summary>그 이름의 알림이 아직 있는지 여부. 자리가 없어 보이지 않는 것도 포함하고, 사라지는 중인 것은 뺀다.</summary>
         public bool Contains(string id)
         {
-            return Find(held, id) != null || Find(timed, id) != null;
+            Alert alert = Find(held, id) ?? Find(timed, id);
+            return alert != null && alert.GoneAt <= 0f;
         }
 
         /// <summary>그 이름의 알림이 보이고 있으면 그 줄을 돌려준다. 없으면 null.</summary>
@@ -94,16 +99,44 @@ namespace TowerDefense.UI
         {
             if (hud.IsVisible && !input.IsMenuOnly)
             {
-                for (int i = timed.Count - 1; i >= 0; i--)
+                foreach (Alert alert in timed)
                 {
-                    timed[i].Left -= Time.unscaledDeltaTime;
-                    if (timed[i].Left > 0f) continue;
-
-                    timed[i].Row.RemoveFromHierarchy();
-                    timed.RemoveAt(i);
+                    alert.Left -= Time.unscaledDeltaTime;
+                    if (alert.Left <= 0f) Leave(alert);
                 }
             }
+            Remove(held);
+            Remove(timed);
             Arrange();
+        }
+
+        // 흐려지기 시작한다. 이미 사라지는 중이면 그대로 둔다
+        private static void Leave(Alert alert)
+        {
+            if (alert.GoneAt > 0f) return;
+
+            alert.GoneAt = Time.unscaledTime + UiMotion.Seconds(alert.Row);
+            UiMotion.Fade(alert.Row, true);
+        }
+
+        // 사라지던 알림을 다시 알리면 되돌린다
+        private static void Keep(Alert alert)
+        {
+            if (alert.GoneAt <= 0f) return;
+
+            alert.GoneAt = 0f;
+            UiMotion.Fade(alert.Row, false);
+        }
+
+        private static void Remove(List<Alert> alerts)
+        {
+            for (int i = alerts.Count - 1; i >= 0; i--)
+            {
+                if (alerts[i].GoneAt <= 0f || Time.unscaledTime < alerts[i].GoneAt) continue;
+
+                alerts[i].Row.RemoveFromHierarchy();
+                alerts.RemoveAt(i);
+            }
         }
 
         // 보여줄 순서대로 줄을 놓는다. 자리가 바뀌지 않는 줄은 건드리지 않아, 누르는 동안에도 그대로 있다
@@ -134,6 +167,9 @@ namespace TowerDefense.UI
                 if (hud.CanControl && alert.Place.HasValue) cameraRig.Focus(alert.Place.Value);
             }) { focusable = false };
             alert.Row.AddToClassList("alert");
+            alert.Row.AddToClassList(UiMotion.Motion);
+            alert.Row.AddToClassList("motion-side");
+            UiMotion.Appear(alert.Row);
             return alert;
         }
 

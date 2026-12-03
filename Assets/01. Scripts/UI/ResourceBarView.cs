@@ -16,7 +16,13 @@ namespace TowerDefense.UI
         [SerializeField] private PopulationSystem population;
         [SerializeField] private PowerGrid power;
 
+        // 자원이 늘면 잠깐 강조한다. 자주 들어와도 계속 켜져 있지 않게 간격을 둔다
+        private const long GainMs = 250;
+        private const float GainGap = 0.6f;
+
         private readonly List<ResourceChip> chips = new List<ResourceChip>();
+        private readonly List<int> amounts = new List<int>();
+        private readonly List<float> nextGain = new List<float>();
         private VisualElement chipLine;
         private Label residents;
         private Label food;
@@ -62,10 +68,25 @@ namespace TowerDefense.UI
                     var chip = new ResourceChip(kind) { tooltip = kind.DisplayName };
                     chips.Add(chip);
                     chipLine.Add(chip);
+                    amounts.Add(wallet.GetAmount(kind));
+                    nextGain.Add(0f);
                 }
-                chips[index].Set($"{kind.DisplayName} {wallet.GetAmount(kind)}");
+                int amount = wallet.GetAmount(kind);
+                if (amount > amounts[index] && Time.unscaledTime >= nextGain[index])
+                {
+                    nextGain[index] = Time.unscaledTime + GainGap;
+                    Highlight(chips[index]);
+                }
+                amounts[index] = amount;
+                chips[index].Set($"{kind.DisplayName} {amount}");
                 index++;
             }
+        }
+
+        private static void Highlight(ResourceChip chip)
+        {
+            chip.AddToClassList("chip--gain");
+            chip.schedule.Execute(() => chip.RemoveFromClassList("chip--gain")).StartingIn(GainMs);
         }
     }
 }

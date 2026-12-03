@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="../Theme/Theme.uss" />
     <!-- 판이 끝난 뒤의 결과 (ResultPanel) -->
-    <ui:VisualElement name="result-screen" class="screen result hidden">
+    <ui:VisualElement name="result-screen" class="screen result hidden motion">
         <ui:Label name="result-title" class="text bold result__title" picking-mode="Ignore" />
         <ui:Label name="result-summary" class="text result__summary" picking-mode="Ignore" />
         <ui:Label name="result-records" class="text muted result__records" picking-mode="Ignore" />

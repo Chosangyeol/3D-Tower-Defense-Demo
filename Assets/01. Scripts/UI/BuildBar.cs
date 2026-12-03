@@ -153,9 +153,11 @@ namespace TowerDefense.UI
             shown = placement.OpenCategory;
             hovered = null;
             slots.Clear();
-            slotList.Clear();
             HudRoot.Show(slotList, shown != null);
+            // 닫을 때는 목록이 사라지는 동안 보이도록 내용을 남겨 두고, 다음에 열 때 비운다
             if (shown == null) return;
+
+            slotList.Clear();
 
             List<StructureDefinition> entries = menu.GetEntries(shown.Value);
             if (entries.Count == 0)

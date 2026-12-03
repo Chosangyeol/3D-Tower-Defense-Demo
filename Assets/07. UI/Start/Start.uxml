@@ -1,13 +1,13 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="../Theme/Theme.uss" />
     <!-- 시작 화면 (StartScreen). 버튼과 목록은 코드가 만든다. 제목은 게임 이름이 정해지기 전의 것이다 -->
-    <ui:VisualElement name="start-screen" class="screen start hidden">
-        <ui:VisualElement name="start-main" class="start__main" picking-mode="Ignore">
+    <ui:VisualElement name="start-screen" class="screen start hidden motion">
+        <ui:VisualElement name="start-main" class="start__main motion motion-enter" picking-mode="Ignore">
             <ui:Label class="text bold start__game-title" text="타워 디펜스" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:VisualElement name="start-constraints" class="start__constraints hidden" picking-mode="Ignore" />
-        <ui:VisualElement name="start-records" class="start__records hidden" picking-mode="Ignore" />
+        <ui:VisualElement name="start-constraints" class="start__constraints hidden motion motion-enter" picking-mode="Ignore" />
+        <ui:VisualElement name="start-records" class="start__records hidden motion motion-enter" picking-mode="Ignore" />
         <!-- 저장한 판이 사라진다고 묻는 창 -->
-        <ui:VisualElement name="start-confirm" class="panel pause__box start__confirm hidden" />
+        <ui:VisualElement name="start-confirm" class="panel pause__box start__confirm hidden motion motion-pop" />
     </ui:VisualElement>
 </ui:UXML>

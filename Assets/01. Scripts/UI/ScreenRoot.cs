@@ -28,10 +28,13 @@ namespace TowerDefense.UI
             return Find<VisualElement>(elementName);
         }
 
-        /// <summary>요소를 보이거나 숨긴다.</summary>
+        /// <summary>요소를 보이거나 숨긴다. motion 클래스가 붙은 요소는 움직임을 보여준다(UiMotion).</summary>
         public static void Show(VisualElement element, bool shown)
         {
-            element?.EnableInClassList("hidden", !shown);
+            if (element == null) return;
+
+            if (element.ClassListContains(UiMotion.Motion)) UiMotion.Show(element, shown);
+            else element.EnableInClassList("hidden", !shown);
         }
     }
 }

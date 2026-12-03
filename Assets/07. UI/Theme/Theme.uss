@@ -1658,3 +1658,107 @@
     top: 50%;
     translate: -50% -50%;
 }
+
+/* 움직임. 짧게(0.2초 안쪽) 한다. 게임이 멈춘 동안에도 흐른다. 이 아래의 규칙은 위의 규칙보다 나중에 적용되어야 한다 */
+
+/* 버튼: 가리키면 살짝 커지고 누르면 눌린다 */
+.unity-button {
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: 0.12s;
+}
+
+.unity-button:hover {
+    scale: 1.03 1.03;
+}
+
+.unity-button:active {
+    scale: 0.97 0.97;
+}
+
+/* 줄 전체를 쓰는 것은 덜 키운다. 스크롤 안에서 잘리지 않게 한다 */
+.branch:hover, .record:hover, .constraint:hover, .setting__key:hover, .setting__toggle:hover, .alert:hover {
+    scale: 1.01 1.01;
+}
+
+.branch:active, .record:active, .constraint:active, .setting__key:active, .setting__toggle:active, .alert:active {
+    scale: 0.99 0.99;
+}
+
+/* 지금 할 수 없는 버튼은 움직이지 않는다 */
+.td-button--off:hover, .td-button--off:active, .unity-button:disabled {
+    scale: 1 1;
+}
+
+.augment-card {
+    transition-property: background-color, border-color, scale, opacity;
+}
+
+/* 나타나고 사라지기 (UiMotion). motion--out은 보이기 전과 사라진 뒤의 모양이다 */
+.motion {
+    transition-property: opacity, translate, scale;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+
+.alert.motion {
+    transition-property: opacity, translate, scale, background-color;
+}
+
+.motion--out {
+    opacity: 0;
+}
+
+.motion-rise.motion--out {
+    translate: 0 10px;
+}
+
+.motion-side.motion--out {
+    translate: 24px 0;
+}
+
+.motion-pop.motion--out {
+    scale: 0.94 0.94;
+}
+
+/* 덮는 화면 안의 창은 화면이 흐려지는 동안 살짝 움직인다 */
+.motion__body {
+    transition-property: translate, scale;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+
+.motion--out > .motion__body {
+    translate: 0 12px;
+    scale: 0.97 0.97;
+}
+
+.motion--instant, .motion--instant > .motion__body {
+    transition-duration: 0s;
+}
+
+/* 수치 변화 */
+#base-fill, .boss .bar__fill, .vital__fill {
+    transition-property: width;
+    transition-duration: 0.15s;
+}
+
+.chip .text {
+    transition-property: color, scale;
+    transition-duration: 0.15s;
+}
+
+.chip--gain .text {
+    color: var(--gold);
+    scale: 1.12 1.12;
+}
+
+.skill {
+    transition-property: background-color, border-color, scale;
+    transition-duration: 0.18s;
+}
+
+.skill.skill--flash {
+    background-color: var(--accent);
+    border-color: var(--title);
+    scale: 1.08 1.08;
+}

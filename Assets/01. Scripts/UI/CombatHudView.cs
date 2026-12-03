@@ -22,6 +22,8 @@ namespace TowerDefense.UI
         // 맞은 직후 화면 가장자리를 붉게 하는 시간(게임 시간)과 가장 진할 때의 정도
         private const float FlashSeconds = 0.4f;
         private const float FlashOpacity = 0.7f;
+        // 재사용 시간이 끝난 칸이 반짝이는 시간
+        private const long FlashSkillMs = 200;
 
         private class Slot
         {
@@ -30,6 +32,7 @@ namespace TowerDefense.UI
             public VisualElement Cooldown;
             public Label Key;
             public Label State;
+            public bool WasCooling;
         }
 
         [SerializeField] private HudRoot hud;
@@ -116,7 +119,7 @@ namespace TowerDefense.UI
             }
             string message = skills.Notice;
             HudRoot.Show(notice, message != null);
-            notice.text = message ?? "";
+            if (message != null) notice.text = message;
         }
 
         // 조준한 제단의 비용 안내와 구매 진행도
@@ -163,6 +166,7 @@ namespace TowerDefense.UI
             slot.Root.EnableInClassList("skill--active", skills.Holding == skill || skills.Casting == skill);
             slot.Root.EnableInClassList("skill--locked", !unlocked);
             slot.Root.EnableInClassList("skill--cooling", unlocked && cooldown > 0f);
+            Flash(slot, unlocked && cooldown > 0f);
             // 남은 재사용 시간만큼 아래에서부터 덮는다
             float covered = unlocked && skill.Cooldown > 0f ? Mathf.Clamp01(cooldown / skill.Cooldown) : 0f;
             slot.Cooldown.style.height = Length.Percent(100f * covered);
@@ -172,6 +176,17 @@ namespace TowerDefense.UI
                 : skill.IsHeld ? $"마나 {skill.ManaCost:0}/초"
                 : skill.ManaCost > 0f ? $"마나 {skill.ManaCost:0}"
                 : "준비";
+        }
+
+        // 재사용 시간이 끝나는 순간에 잠깐 반짝인다
+        private static void Flash(Slot slot, bool cooling)
+        {
+            bool ready = slot.WasCooling && !cooling;
+            slot.WasCooling = cooling;
+            if (!ready) return;
+
+            slot.Root.AddToClassList("skill--flash");
+            slot.Root.schedule.Execute(() => slot.Root.RemoveFromClassList("skill--flash")).StartingIn(FlashSkillMs);
         }
 
         private static Label CreateLabel(string style)
