@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: "\uC5F0\uAD6C \uC18D\uC0AC \xB7 \uB9C8\uBC95 \uD53C\uD574"
   stat: 20
   flat: 0
-  percent: -0.25
+  percent: -0.15
   onlyFor: {fileID: 0}

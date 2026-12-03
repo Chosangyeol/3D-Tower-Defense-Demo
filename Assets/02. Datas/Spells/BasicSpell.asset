@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Magic.SpellDefinition
   displayName: "\uAE30\uBCF8 \uB9C8\uBC95"
   projectilePrefab: {fileID: 7165894158762150711, guid: bd12a7039ea91cc45a9d615744a219bd, type: 3}
-  manaCost: 23
+  manaCost: 0
   damage: 46
   castInterval: 0.8
   castDelay: 0.25

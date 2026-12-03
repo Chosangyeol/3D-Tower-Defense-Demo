@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Archmage
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Augments.AugmentDefinition
   displayName: "\uB300\uB9C8\uBC95\uC0AC"
-  description: "\uB9C8\uBC95 \uD53C\uD574 +80%\n\uB9C8\uB098 \uC18C\uBAA8 +30%"
+  description: "\uB9C8\uBC95 \uD53C\uD574 +80%\n\uC2DC\uC804 \uAC04\uACA9 +30%"
   tier: 1
   maxStacks: 1
   effects:

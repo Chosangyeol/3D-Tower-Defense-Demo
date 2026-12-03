@@ -31,7 +31,6 @@ MonoBehaviour:
   choiceGroup: "\uD2B9\uC218"
   effects:
   - {fileID: 11400000, guid: 42f087aa5c3f32541818a5600f4bab58, type: 2}
-  - {fileID: 11400000, guid: 22d5d047626f1c342ae8c7f9bafd400d, type: 2}
   - {fileID: 11400000, guid: e9a76733f1bc8804697ceeebcca2e93b, type: 2}
   unlockStructures: []
   unlockLevels: []

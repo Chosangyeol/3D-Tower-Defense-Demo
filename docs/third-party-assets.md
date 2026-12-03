@@ -23,7 +23,7 @@
 
 - 서기·공중: `087_Staff_StandBattle`, `267_Staff_jumploopWP`
 - 달리기(앞·뒤·왼쪽·오른쪽): `319_Staff_RunFWP`, `315_Staff_RunBWP`, `330_Staff_RunLWP`, `331_Staff_RunRWP`
-- 공격(차례대로): `009_Staff_AttackPublicBBullet`, `003_Staff_AttackFireABullet`, `033_Staff_ComboA`
+- 공격(차례대로): `009_Staff_AttackPublicBBullet`, `003_Staff_AttackFireABullet`, `032_Staff_ChargeAttack`
 
 원래 Generic인 동작이라, `01. Scripts/Editor/ThirdPartyAnimationImport.cs`가 위의 폴더에 있는 파일을 Humanoid로 가져온다.
 달리기와 점프를 뺀 동작(서기·공격)은 몸의 회전·높이·위치를 자세에 넣어(Bake Into Pose) 가져온다.
