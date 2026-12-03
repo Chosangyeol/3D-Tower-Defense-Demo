@@ -101,7 +101,12 @@ namespace TowerDefense.Player
 
             verticalVelocity += Stats.Gravity * Time.deltaTime;
             velocity.y = verticalVelocity;
-            controller.Move(velocity * Time.deltaTime);
+            // 맵 밖에는 갈 수 없다. 바닥이 맵보다 조금 넓을 뿐이라 나가면 끝없이 떨어진다
+            Vector3 step = velocity * Time.deltaTime;
+            Vector3 next = terrain.Grid.ClampInside(transform.position + step, controller.radius);
+            step.x = next.x - transform.position.x;
+            step.z = next.z - transform.position.z;
+            controller.Move(step);
         }
     }
 }

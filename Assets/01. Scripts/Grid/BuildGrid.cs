@@ -48,6 +48,22 @@ namespace TowerDefense.Grid
             return Origin + new Vector3((cell.x + 0.5f) * cellSize, 0f, (cell.y + 0.5f) * cellSize);
         }
 
+        /// <summary>위치가 맵의 가장자리에서 margin 이상 안쪽인지 여부. 높이는 보지 않는다.</summary>
+        public bool IsInside(Vector3 position, float margin)
+        {
+            Vector3 clamped = ClampInside(position, margin);
+            return clamped.x == position.x && clamped.z == position.z;
+        }
+
+        /// <summary>위치를 맵의 가장자리에서 margin 안쪽으로 당긴다. 높이는 그대로다.</summary>
+        public Vector3 ClampInside(Vector3 position, float margin)
+        {
+            Vector3 origin = Origin;
+            position.x = Mathf.Clamp(position.x, origin.x + margin, origin.x + width * cellSize - margin);
+            position.z = Mathf.Clamp(position.z, origin.z + margin, origin.z + height * cellSize - margin);
+            return position;
+        }
+
         public bool Contains(Vector2Int cell)
         {
             return cell.x >= 0 && cell.y >= 0 && cell.x < width && cell.y < height;

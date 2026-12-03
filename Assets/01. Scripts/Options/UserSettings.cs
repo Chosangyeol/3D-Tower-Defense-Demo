@@ -102,15 +102,27 @@ namespace TowerDefense.Options
         }
 
         /// <summary>모든 설정을 지워 기본값으로 되돌린다.</summary>
-        public static void ResetAll()
+        /// <summary>시점 설정을 기본값으로 되돌린다.</summary>
+        public static void ResetControls()
         {
-            foreach (string key in new[]
-                     {
-                         LookKey, InvertKey, PanKey, EdgeKey, UiKey, WidthKey, HeightKey, FullScreenKey, VSyncKey
-                     })
-            {
-                PlayerPrefs.DeleteKey(key);
-            }
+            Delete(LookKey, InvertKey);
+        }
+
+        /// <summary>화면 설정을 기본값으로 되돌린다.</summary>
+        public static void ResetDisplay()
+        {
+            Delete(WidthKey, HeightKey, FullScreenKey, VSyncKey);
+        }
+
+        /// <summary>글자·패널 크기와 탑뷰 이동 설정을 기본값으로 되돌린다.</summary>
+        public static void ResetInterface()
+        {
+            Delete(UiKey, EdgeKey, PanKey);
+        }
+
+        private static void Delete(params string[] keys)
+        {
+            foreach (string key in keys) PlayerPrefs.DeleteKey(key);
             Save();
         }
 

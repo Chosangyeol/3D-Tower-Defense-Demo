@@ -88,10 +88,11 @@ namespace TowerDefense.Game
             {
                 if (behaviour != null) behaviour.enabled = false;
             }
+            // 같은 프레임에 열린 메뉴가 닫히면서 시간을 되돌리므로, 알린 뒤에 멈춘다
+            Ended?.Invoke(result);
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            Ended?.Invoke(result);
         }
 
         private void OnRestart(InputAction.CallbackContext context)

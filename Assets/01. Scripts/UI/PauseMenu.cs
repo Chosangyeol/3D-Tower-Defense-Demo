@@ -106,11 +106,22 @@ namespace TowerDefense.UI
         private void OnEnable()
         {
             input.Menu.performed += OnMenu;
+            match.Ended += OnMatchEnded;
         }
 
         private void OnDisable()
         {
             input.Menu.performed -= OnMenu;
+            match.Ended -= OnMatchEnded;
+        }
+
+        // 메뉴를 연 프레임에 판이 끝나면 결과 화면을 위해 닫는다
+        private void OnMatchEnded(MatchResult result)
+        {
+            if (!IsOpen) return;
+
+            settings.Close();
+            Close();
         }
 
         private void LateUpdate()

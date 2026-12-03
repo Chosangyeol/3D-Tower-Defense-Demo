@@ -95,7 +95,11 @@ namespace TowerDefense.Game
             {
                 string path = HistoryPath(campaign);
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path, JsonUtility.ToJson(new HistoryFile { matches = matches }));
+                // 쓰는 도중에 꺼져도 지난 기록이 남도록 임시 파일에 쓴 뒤 바꾼다
+                string temporary = path + ".new";
+                File.WriteAllText(temporary, JsonUtility.ToJson(new HistoryFile { matches = matches }));
+                if (File.Exists(path)) File.Replace(temporary, path, null);
+                else File.Move(temporary, path);
             }
             catch (Exception error)
             {

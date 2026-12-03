@@ -197,10 +197,11 @@ namespace TowerDefense.Augments
             elites.EliteHunted -= OnEliteHunted;
         }
 
-        // 요청은 피해를 처리하는 도중에도 들어오므로, 그 프레임의 처리가 끝난 뒤에 연다
+        // 요청은 피해를 처리하는 도중에도 들어오므로, 그 프레임의 처리가 끝난 뒤에 연다.
+        // 같은 프레임에 메뉴가 열렸으면 메뉴를 닫은 뒤에 연다
         private void LateUpdate()
         {
-            if (IsOffering || pending.Count == 0 || match.Result != MatchResult.InProgress) return;
+            if (IsOffering || pending.Count == 0 || pause.IsPaused || match.Result != MatchResult.InProgress) return;
 
             ShowNext();
         }

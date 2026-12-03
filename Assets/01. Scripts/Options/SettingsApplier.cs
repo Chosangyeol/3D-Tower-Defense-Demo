@@ -15,15 +15,17 @@ namespace TowerDefense.Options
 
         private PanelSettings panel;
         private Vector2Int reference;
-        // 에디터에서는 품질 설정이 남으므로 끝낼 때 되돌린다
-        private int originalVSync;
+        // 프로젝트의 수직 동기화 값. 품질 설정은 씬이 바뀌어도 남으므로 처음에 한 번만 읽는다
+        private static int? originalVSync;
+        // 저장한 해상도를 적용한 적이 있는지 여부. 기본값으로 되돌릴 때 화면도 되돌린다
+        private bool customDisplay;
 
         /// <summary>실행 중에 쓰는 패널 설정의 사본.</summary>
         public PanelSettings Panel => panel;
 
         private void Awake()
         {
-            originalVSync = QualitySettings.vSyncCount;
+            if (originalVSync == null) originalVSync = QualitySettings.vSyncCount;
             panel = Instantiate(document.panelSettings);
             panel.name = document.panelSettings.name;
             reference = panel.referenceResolution;
@@ -44,7 +46,7 @@ namespace TowerDefense.Options
 
         private void OnDestroy()
         {
-            if (Application.isEditor) QualitySettings.vSyncCount = originalVSync;
+            if (Application.isEditor) QualitySettings.vSyncCount = originalVSync.Value;
             if (panel != null) Destroy(panel);
         }
 
@@ -65,8 +67,19 @@ namespace TowerDefense.Options
         private void ApplyDisplay()
         {
             if (UserSettings.HasVSync) QualitySettings.vSyncCount = UserSettings.VSync ? 1 : 0;
-            else QualitySettings.vSyncCount = originalVSync;
-            if (!UserSettings.HasResolution) return;
+            else QualitySettings.vSyncCount = originalVSync.Value;
+            if (!UserSettings.HasResolution)
+            {
+                // 기본값은 모니터의 해상도로 하는 전체 화면이다
+                if (customDisplay)
+                {
+                    Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight,
+                        FullScreenMode.FullScreenWindow);
+                }
+                customDisplay = false;
+                return;
+            }
+            customDisplay = true;
 
             Vector2Int size = UserSettings.Resolution;
             FullScreenMode mode = UserSettings.FullScreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;

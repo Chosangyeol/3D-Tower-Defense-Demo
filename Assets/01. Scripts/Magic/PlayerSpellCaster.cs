@@ -43,7 +43,9 @@ namespace TowerDefense.Magic
             SpellStats stats = SpellStats.From(spell, modifiers);
             if (Time.time < nextCastTime || !mana.TrySpend(stats.ManaCost)) return false;
 
-            nextCastTime = Time.time + stats.CastInterval;
+            // 계속 쏠 때는 프레임 때문에 늦어진 만큼을 다음 간격에서 뺀다
+            bool continuing = Time.time - nextCastTime <= Time.deltaTime;
+            nextCastTime = (continuing ? nextCastTime : Time.time) + stats.CastInterval;
             SpellProjectile projectile = Instantiate(spell.ProjectilePrefab, head.position, head.rotation);
             projectile.Initialize(transform, spell, stats);
             return true;

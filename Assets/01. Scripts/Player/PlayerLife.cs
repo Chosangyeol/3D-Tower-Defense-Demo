@@ -3,6 +3,7 @@ using TowerDefense.Base;
 using TowerDefense.Combat;
 using TowerDefense.Enemies;
 using TowerDefense.Game;
+using TowerDefense.Grid;
 using TowerDefense.Magic;
 using TowerDefense.Saving;
 using UnityEngine;
@@ -17,6 +18,9 @@ namespace TowerDefense.Player
     [RequireComponent(typeof(Health), typeof(CharacterController))]
     public class PlayerLife : MonoBehaviour, IEnemyTarget
     {
+        // 바닥에서 이만큼 아래면 떨어진 것으로 본다
+        private const float FallDepth = 1f;
+
         [SerializeField] private GameSetup setup;
         [SerializeField] private GameModeController modeController;
         [SerializeField] private EnemyNavigation navigation;
@@ -113,7 +117,16 @@ namespace TowerDefense.Player
             Deaths = state.deaths;
             RespawnRemaining = state.respawn;
             modeController.CombatLocked = IsDead;
+            // 맵 밖으로 떨어진 채 저장한 판은 기지 곁에서 이어한다
+            if (IsLost(state.position)) starter.MovePlayerToBase();
             Show(!IsDead);
+        }
+
+        // 맵 밖이거나 바닥 아래인 위치
+        private bool IsLost(Vector3 position)
+        {
+            BuildGrid grid = navigation.Grid;
+            return !grid.IsInside(position, 0f) || position.y < grid.transform.position.y - FallDepth;
         }
 
         private void OnDamaged(Health damaged)

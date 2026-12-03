@@ -133,8 +133,13 @@ namespace TowerDefense.UI
         private void ResetCurrent()
         {
             input.CancelRebind();
-            if (Tab == SettingsTab.Keys) input.ResetBindings();
-            else UserSettings.ResetAll();
+            switch (Tab)
+            {
+                case SettingsTab.Controls: UserSettings.ResetControls(); break;
+                case SettingsTab.Display: UserSettings.ResetDisplay(); break;
+                case SettingsTab.Interface: UserSettings.ResetInterface(); break;
+                default: input.ResetBindings(); break;
+            }
             Select(Tab);
         }
 

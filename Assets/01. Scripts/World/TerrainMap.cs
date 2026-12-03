@@ -14,6 +14,8 @@ namespace TowerDefense.World
         private readonly Dictionary<Vector2Int, TerrainDefinition> cells = new Dictionary<Vector2Int, TerrainDefinition>();
 
         public int Count => cells.Count;
+        /// <summary>지형이 놓인 그리드.</summary>
+        public BuildGrid Grid => grid;
 
         /// <summary>칸의 지형. 평지면 null.</summary>
         public TerrainDefinition Get(Vector2Int cell)

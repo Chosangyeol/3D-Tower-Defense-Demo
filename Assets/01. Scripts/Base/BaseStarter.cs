@@ -12,7 +12,7 @@ namespace TowerDefense.Base
     /// </summary>
     public class BaseStarter : MonoBehaviour
     {
-        // 플레이어를 세울 칸을 가까운 곳부터 찾는 거리
+        // 기지의 상하좌우에서 플레이어를 세울 칸을 먼저 찾는 거리
         private const int PlayerSearch = 4;
         // 플레이어의 발을 바닥에서 이만큼 띄워 세운다
         private const float FloorHeight = 0.1f;
@@ -40,20 +40,7 @@ namespace TowerDefense.Base
         public void MovePlayerToBase()
         {
             Vector2Int baseCell = navigation.BaseCell;
-            Vector2Int[] directions = { Vector2Int.down, Vector2Int.right, Vector2Int.left, Vector2Int.up };
-            Vector2Int spot = baseCell + Vector2Int.down;
-            bool found = false;
-            for (int distance = 1; !found && distance <= PlayerSearch; distance++)
-            {
-                foreach (Vector2Int direction in directions)
-                {
-                    if (!grid.IsFree(baseCell + direction * distance)) continue;
-
-                    spot = baseCell + direction * distance;
-                    found = true;
-                    break;
-                }
-            }
+            Vector2Int spot = FindPlayerSpot(baseCell);
             // CharacterController가 켜져 있으면 위치를 바로 바꿀 수 없다
             bool hasController = player.TryGetComponent(out CharacterController controller);
             bool enabledBefore = hasController && controller.enabled;
@@ -67,6 +54,31 @@ namespace TowerDefense.Base
             {
                 movement.Face(position - grid.CellToWorld(baseCell));
             }
+        }
+
+        // 기지의 상하좌우를 가까운 곳부터 보고, 모두 찼으면 맵에서 기지에 가장 가까운 빈 칸을 고른다
+        private Vector2Int FindPlayerSpot(Vector2Int baseCell)
+        {
+            Vector2Int[] directions = { Vector2Int.down, Vector2Int.right, Vector2Int.left, Vector2Int.up };
+            for (int distance = 1; distance <= PlayerSearch; distance++)
+            {
+                foreach (Vector2Int direction in directions)
+                {
+                    if (grid.IsFree(baseCell + direction * distance)) return baseCell + direction * distance;
+                }
+            }
+
+            Vector2Int nearest = baseCell + Vector2Int.down;
+            int best = int.MaxValue;
+            foreach (Vector2Int cell in new RectInt(0, 0, grid.Width, grid.Height).allPositionsWithin)
+            {
+                int away = (cell - baseCell).sqrMagnitude;
+                if (away >= best || !grid.IsFree(cell)) continue;
+
+                nearest = cell;
+                best = away;
+            }
+            return nearest;
         }
     }
 }
