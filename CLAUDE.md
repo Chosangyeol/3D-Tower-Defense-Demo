@@ -199,6 +199,7 @@
 - 모형은 프리팹의 기본 도형 위에 `ModelView`가 실행할 때 붙인다. 파일이 없으면 도형이 그대로 보여야 하므로, 도형과 그 충돌체를 지우지 않고 게임 코드가 모형 안의 오브젝트에 기대지 않는다.
   - 도형은 `forceRenderingOff`로 감춘다. 렌더러를 켜고 끄는 코드(안개 등)는 `enabled`만 쓴다.
   - 사람 모형에 옮겨 쓰는 에셋 스토어의 동작이 Humanoid가 아니면 `ThirdPartyAnimationImport`에 폴더를 더해 가져오기 설정을 정한다. `ThirdParty`의 `.meta`는 저장소에 없으므로 손으로 바꾼 설정은 다른 PC에 남지 않는다.
+  - 게임은 루트 모션을 쓰지 않는다. 몸이 돌거나 내딛거나 앉는 동작은 그 움직임을 자세에 넣어(Bake Into Pose) 가져온다. 넣지 않으면 몸통은 그대로인 채 팔다리만 움직인다.
   - 패키지의 Built-in 머티리얼은 `04. Materials/Models`의 URP 머티리얼로 바꿔 끼운다. 적의 머티리얼은 감속·정지가 보이게 발광(검정, `RealtimeEmissive`)을 켠다.
 
 - 지형과 자원 노드는 `MapGenerator`가 `MapLayout`의 배치로 만든다. 씬에 직접 놓지 않는다. 배치 규칙(막히지 않기, 간격)은 `MapLayout`에 둔다.

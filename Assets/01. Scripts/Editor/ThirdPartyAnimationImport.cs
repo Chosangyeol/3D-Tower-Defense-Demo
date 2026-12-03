@@ -20,5 +20,27 @@ namespace TowerDefense.EditorTools
             // 함께 들어 있는 인형은 쓰지 않는다
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
         }
+
+        // 서기와 공격은 몸이 돌고 내딛고 앉는다. 게임은 루트 모션을 쓰지 않으므로 이 움직임을 자세에 넣지 않으면
+        // 몸통은 그대로인 채 팔다리만 움직인다. 서기와 공격이 같은 방향으로 이어지도록 둘 다 원본의 방향을 쓴다
+        private void OnPreprocessAnimation()
+        {
+            if (!assetPath.Contains(StaffMotions)) return;
+            if (!assetPath.Contains("_Attack") && !assetPath.Contains("_Stand")) return;
+
+            var importer = (ModelImporter)assetImporter;
+            ModelImporterClipAnimation[] clips = importer.clipAnimations;
+            if (clips.Length == 0) clips = importer.defaultClipAnimations;
+            foreach (ModelImporterClipAnimation clip in clips)
+            {
+                clip.lockRootRotation = true;
+                clip.keepOriginalOrientation = true;
+                clip.lockRootHeightY = true;
+                clip.keepOriginalPositionY = true;
+                clip.lockRootPositionXZ = true;
+                clip.keepOriginalPositionXZ = true;
+            }
+            importer.clipAnimations = clips;
+        }
     }
 }

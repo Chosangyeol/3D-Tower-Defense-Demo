@@ -36,7 +36,7 @@ MonoBehaviour:
   - {fileID: -630647686494003688, guid: 1b7955475bd0ae245a8851045d5de97d, type: 3}
   - {fileID: 689618325825152028, guid: 0fb453d8b77cd06488369dbaf96544ad, type: 3}
   - {fileID: 338112224342023948, guid: 61a8e43fd728f234bb6740614aa283ae, type: 3}
-  comboSeconds: 0.6
+  comboSeconds: 1
   held: {fileID: 4417435450986619218, guid: 0d0ae09fa98635e4e8435fc1a1fc72c7, type: 3}
   heldBone: 18
   heldOffset: {x: 0.045, y: -0.022, z: 0.002}

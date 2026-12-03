@@ -26,6 +26,7 @@
 - 공격(차례대로): `007_Staff_AttackPublicABullet`, `001_Staff_AttackA`, `002_Staff_AttackB`
 
 원래 Generic인 동작이라, `01. Scripts/Editor/ThirdPartyAnimationImport.cs`가 위의 폴더에 있는 파일을 Humanoid로 가져온다.
+서기와 공격은 몸의 회전·높이·위치를 자세에 넣어(Bake Into Pose) 가져온다.
 
 ## 다른 PC에서 준비하기
 
