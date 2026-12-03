@@ -45,7 +45,8 @@
 | 효과음 | 설계만 하고 구현 전. 파일은 사용자가 준비(목록과 파일 규칙은 `docs/sound-list.md`, 넣는 곳 `Assets/08. Audio/Sfx`). 배치 모드는 보는 곳 기준(화면 밖·줌아웃은 작게), 전투 모드는 플레이어 위치의 3D, 알림·UI는 같은 크기. 안개에 가려진 적·둥지·보스의 소리와 안 보이는 적의 명중음은 없음. 대습격 알림은 보스 유무와 관계없이 같은 소리 |
 | 모델·애니메이션 | 가진 에셋으로 일부 적용(2026-12-03: 적 일반·탱커·비행, 파쇄 거인, 플레이어와 지팡이, 기지, 대포, 집, 농장, 바위, 나무). 나머지는 도형. 파일은 사용자가 준비(적용 현황과 파일 규칙은 `docs/model-list.md`, 출처와 준비는 `docs/third-party-assets.md`). 에셋 스토어의 파일은 `Assets/09. Models/ThirdParty/`에 두고 커밋하지 않음. 아트 스타일은 로우폴리 카툰(2026-12-03 결정). 적은 판타지 몬스터. 1인칭에는 손과 지팡이를 보임(아직 없음), 3인칭에는 전신과 달리기·공중 동작, 공격은 지팡이 동작 3개를 차례로 보여줌. 타워·건물의 움직임은 코드, 동작 파일은 적과 플레이어만 |
 | 전투 시점 | 설정에서 3인칭(기본)과 1인칭 중에서 고름(2026-12-03 결정). 3인칭은 뒤 가운데(캐릭터가 화면 아래 가운데), 벽·지형·기지에 막히면 카메라가 당겨짐. 마법·스킬·제단은 어느 시점이든 화면 가운데를 따름. 1인칭은 자기 몸을 감춤. 3인칭으로 시작·부활하면 기지를 옆에 두고 섬 |
-| 공격 중 이동 | 마법을 쏘면 0.5초(시험용) 서서 쏨: 이동·점프 불가, 보는 방향은 바꿀 수 있음, 두 시점 공통(2026-12-03 결정). 겨눠 쓰는 스킬(과충전·정지장·광역 폭격)도 서서 쓰고 시전 내내 섬. 돌진·긴급 수리·귀환은 서지 않음. 공격 동작 3개를 차례로 보여주며 보이는 것만이고 위력·간격은 같음 |
+| 공격 중 이동 | 마법을 쏘면 서서 쏨(한 번 누르면 0.5초, 누르고 쏘는 동안 계속. 시험용): 이동·점프 불가, 보는 방향은 바꿀 수 있음, 두 시점 공통(2026-12-03 결정). 겨눠 쓰는 스킬(과충전·정지장·광역 폭격)도 서서 쓰고 시전 내내 섬. 돌진·긴급 수리·귀환은 서지 않음 |
+| 공격 동작과 발사 | 마법은 공격 동작의 휘두르는 순간(시전 0.25초 뒤)에 그때 겨눈 곳으로 나감. 나가기 전에 전투 모드를 벗어나면 취소(마나는 씀). 기본 마법은 0.8초마다 피해 46·마나 23(2026-12-03 결정, 시험용). 시전 간격 연구는 동작·발사도 함께 빠르게 함. 동작 3개를 차례로 보여주며 위력·간격은 같음 |
 | 미정 | 영구 성장, 증강의 최종 획득 방식 |
 | 플레이어 무기 | 마법. 프로토타입은 1개: 단일 대상 투사체, 마나 소모·회복 |
 | 진행 흐름 | 적이 계속 오는 중에 배치 ↔ 전투를 원할 때 전환, 전투 중 설치·제거 가능. 탑뷰에서 Space 일시정지(설치·관리 가능), 전투 모드로 바꾸면 해제 |
@@ -179,7 +180,7 @@
 | 적 (보스 포함) | `EnemyDefinition` | `Enemy`: 이동, 비행 여부와 높이, 기지 공격, 지킬 때의 추격·복귀 거리, 보스 표시 |
 | 둥지 | `NestDefinition` | `NestSystem`, `Nest`: 레벨별 체력·수비병·정예·보내는 수·보상, 레벨업과 보내는 간격. 맵 데이터의 `nest`에 넣어야 놓인다 |
 | 적 능력 | `EnemyAbility` | `Enemy`. 새 능력은 `EnemyAbility`와 `EnemyAbilityRuntime`을 상속하고, 실행 상태는 Runtime에 둔다 |
-| 마법 | `SpellDefinition` | `PlayerSpellCaster` |
+| 마법 | `SpellDefinition` | `PlayerSpellCaster`. 피해, 마나, 시전 간격(`castInterval`), 시전을 시작하고 투사체가 나가기까지의 시간(`castDelay`, 간격을 줄이면 같은 비율로 줄어듦) |
 | 플레이어 능력치 | `PlayerStatsDefinition` | 이동, 마나, 체력·회복·부활, 공격할 때 서 있는 시간(`castStandSeconds`), 스킬 목록. `FirstPersonController`, `PlayerLife`, `PlayerSkills` |
 | 스킬 | `SkillDefinition` | `PlayerSkills`. 새 스킬은 `SkillDefinition`을 상속하고 조정하는 수치는 스킬 데이터에 둔다. 키는 `SkillKey`와 입력 설정의 `Skill<이름>` 액션. 플레이어 능력치의 스킬 목록에 넣어야 나온다. 서서 쓰는 스킬은 `standsStill`을 켠다 |
 | 대습격 | `RaidDefinition` | 진행 데이터. 오는 시각, 묶음마다 나오는 곳 이름(`entrance`, 비우면 첫 번째)과 앞 묶음과 함께 출발(`withPrevious`), 완료 보상 |
@@ -194,7 +195,7 @@
 | 증강 획득 방식 | `AugmentSource` | `AugmentSystem`. 진행 데이터의 목록에 넣으면 켜진다. 새 방식은 `AugmentSource`와 `AugmentSourceRuntime`을 상속한다 |
 | 자원 | `ResourceDefinition` | `ResourceWallet` |
 | 자원 노드 | `ResourceNodeDefinition` | `ResourceNode`, `MapGenerator`(모형), `HarvestSystem`. 맵의 수와 덩어리 크기, 거리는 맵 데이터 |
-| 모형 | `ModelDefinition` | `ModelView`(프리팹·씬 오브젝트), `ModelAnimator`, 플레이어는 `PlayerAnimator`. 모형 파일, 바꿔 끼울 머티리얼, 크기, 위치, 동작(플레이어는 네 방향 달리기·공중, 차례로 보여줄 공격 `attackCombo`와 한 동작의 시간 `comboSeconds` 포함), 손에 든 것 |
+| 모형 | `ModelDefinition` | `ModelView`(프리팹·씬 오브젝트), `ModelAnimator`, 플레이어는 `PlayerAnimator`. 모형 파일, 바꿔 끼울 머티리얼, 크기, 위치, 동작(플레이어는 네 방향 달리기·공중, 차례로 보여줄 공격 `attackMotions` 포함. 동작마다 휘두르는 순간 `strikeTime`과 시전 간격이 끝나는 곳 `chainTime`), 손에 든 것 |
 
 - 모형은 프리팹의 기본 도형 위에 `ModelView`가 실행할 때 붙인다. 파일이 없으면 도형이 그대로 보여야 하므로, 도형과 그 충돌체를 지우지 않고 게임 코드가 모형 안의 오브젝트에 기대지 않는다.
   - 도형은 `forceRenderingOff`로 감춘다. 렌더러를 켜고 끄는 코드(안개 등)는 `enabled`만 쓴다.
@@ -218,7 +219,8 @@
 - 비행하는 적(`Enemy.IsFlying`)은 길찾기, 지형, 설치물, 부착물의 영향을 받지 않는다. 적을 공격하거나 칸에 있는지 확인하는 코드를 새로 만들 때는 비행 여부를 확인한다. 타워의 공격은 타워 데이터의 대상(`TowerStats.CanHit`)을 따른다.
 - 주변의 노드를 세는 시설은 `HarvestSystem`이 노드를 나눠 준다. 생산할 것이 없는 시설(`ProductionBuilding.HasWork`)에는 일손을 보내지 않는다.
 - 플레이어의 체력·사망·부활은 `PlayerLife`가 맡는다. 적은 `EnemyNavigation.PlayerTarget`(`IEnemyTarget`)으로 플레이어를 노린다. 스킬의 판 안 상태(재사용 시간, 시전)는 `PlayerSkills`에 두고 데이터에 두지 않는다.
-- 플레이어의 공격을 새로 만들 때 서서 쏘는 것은 `FirstPersonController.StandToAttack`을 부른다. 이동이 멈추고 `PlayerAnimator`가 다음 공격 동작을 보여준다.
+- 플레이어의 공격을 새로 만들 때 서서 쏘는 것은 `FirstPersonController.StandToAttack(휘두르는 순간까지, 동작 한 번)`을 부른다. 이동이 멈추고 `PlayerAnimator`가 다음 공격 동작을 그 시간에 맞춰 보여준다. 서 있는 것을 늘리기만 할 때는 `KeepStanding`을 쓴다(동작은 넘어가지 않는다).
+  - 발사 시점은 데이터(`SpellDefinition.castDelay`)가 정하고 동작이 거기에 맞춘다. 동작 파일이 없어도 전투 결과가 같아야 하므로 애니메이션 이벤트로 발사하지 않는다.
 - 전투 모드의 시점과 조준은 `PlayerView`가 맡는다. 플레이어가 겨누는 것(마법, 스킬, 상호작용)은 머리나 카메라의 위치를 직접 쓰지 않고 `PlayerView.AimRay`·`AimRotation`을 따른다. 3인칭에서는 조준선이 머리보다 높으므로 닿는 거리에는 `ReachBonus`를 더한다. 3인칭 카메라는 충돌체에 막히며, 충돌체가 없지만 가려야 하는 것은 `PlayerView`의 `blockers`에 넣는다.
   - 시점은 개인 설정(`UserSettings.FirstPerson`)이다. 전투 모드에서 몸이 보이는지에 기대는 연출은 두 시점을 모두 확인한다.
 - 기지로 가지 않는 적(둥지의 수비병, 떠도는 정예)은 `Enemy.Guard`로 세우고 `March`로 보낸다. 길은 `EnemyNavigation.GetTrailWaypoint`를 쓴다. 플레이어의 공격을 새로 만들 때는 맞은 적에게 `Enemy.Provoke`를 부른다.

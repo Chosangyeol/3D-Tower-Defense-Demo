@@ -32,11 +32,16 @@ MonoBehaviour:
   moveLeft: {fileID: -8310405449024835757, guid: fdb8713fe61ff0d49ba0a6442689db63, type: 3}
   moveRight: {fileID: -5223505450929197916, guid: f215f85f1a452854cbd6ad2defc4d8f9, type: 3}
   fall: {fileID: -4140096647544485897, guid: ba847b10194cb0944ad07d5d11949d79, type: 3}
-  attackCombo:
-  - {fileID: -630647686494003688, guid: 1b7955475bd0ae245a8851045d5de97d, type: 3}
-  - {fileID: 689618325825152028, guid: 0fb453d8b77cd06488369dbaf96544ad, type: 3}
-  - {fileID: 338112224342023948, guid: 61a8e43fd728f234bb6740614aa283ae, type: 3}
-  comboSeconds: 1
+  attackMotions:
+  - clip: {fileID: -956324076629272280, guid: 913fadac2bd237a4b94654ca35f75a2c, type: 3}
+    strikeTime: 0.42
+    chainTime: 0.95
+  - clip: {fileID: 6156867975258205246, guid: 539b2a3c42d74d94fb449e6aea88fcd8, type: 3}
+    strikeTime: 0.37
+    chainTime: 0.95
+  - clip: {fileID: 4433312929813310235, guid: ef0a6a583067962429722890819ab21c, type: 3}
+    strikeTime: 0.42
+    chainTime: 0.95
   held: {fileID: 4417435450986619218, guid: 0d0ae09fa98635e4e8435fc1a1fc72c7, type: 3}
   heldBone: 18
   heldOffset: {x: 0.045, y: -0.022, z: 0.002}

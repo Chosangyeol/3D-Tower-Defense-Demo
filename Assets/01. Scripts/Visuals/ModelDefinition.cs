@@ -24,6 +24,17 @@ namespace TowerDefense.Visuals
         [Tooltip("여럿이면 놓인 순서대로 번갈아 쓴다")]
         [SerializeField] private List<GameObject> models = new List<GameObject>();
         [SerializeField] private List<MaterialSwap> materials = new List<MaterialSwap>();
+        /// <summary>이어서 보여주는 공격 동작 하나. 시간은 그 동작 파일 안의 초다.</summary>
+        [Serializable]
+        public struct AttackMotion
+        {
+            public AnimationClip clip;
+            [Tooltip("휘두르는 순간. 마법이 나가는 때에 맞춘다")]
+            public float strikeTime;
+            [Tooltip("시전 간격이 끝나는 때에 맞추는 곳. 이어서 공격하면 여기서 다음 동작으로 넘어간다")]
+            public float chainTime;
+        }
+
         [Tooltip("모형의 크기 비율 (붙는 오브젝트의 크기와 상관없는 값)")]
         [SerializeField] private Vector3 scale = Vector3.one;
         [Tooltip("붙는 오브젝트의 기준점에서 떨어진 위치")]
@@ -50,9 +61,7 @@ namespace TowerDefense.Visuals
         [Tooltip("공중에 있을 때")]
         [SerializeField] private AnimationClip fall;
         [Tooltip("공격할 때 차례로 이어서 보여주는 동작. 비우면 위의 공격 동작 하나를 쓴다")]
-        [SerializeField] private List<AnimationClip> attackCombo = new List<AnimationClip>();
-        [Tooltip("이어지는 동작 하나를 보여주는 시간(초)")]
-        [SerializeField, Min(0.1f)] private float comboSeconds = 0.6f;
+        [SerializeField] private List<AttackMotion> attackMotions = new List<AttackMotion>();
 
         [Header("손에 든 것 (사람 뼈대만)")]
         [SerializeField] private GameObject held;
@@ -77,8 +86,7 @@ namespace TowerDefense.Visuals
         public AnimationClip MoveLeft => moveLeft;
         public AnimationClip MoveRight => moveRight;
         public AnimationClip Fall => fall;
-        public IReadOnlyList<AnimationClip> AttackCombo => attackCombo;
-        public float ComboSeconds => comboSeconds;
+        public IReadOnlyList<AttackMotion> AttackMotions => attackMotions;
         public GameObject Held => held;
         public HumanBodyBones HeldBone => heldBone;
         public Vector3 HeldOffset => heldOffset;

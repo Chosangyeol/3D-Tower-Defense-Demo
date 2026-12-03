@@ -39,6 +39,7 @@ namespace TowerDefense.Magic
         private PlayerMana mana;
         private PlayerLife life;
         private FirstPersonController movement;
+        private PlayerSpellCaster caster;
         private SkillContext context;
         private SkillTarget castTarget;
         private float castElapsed;
@@ -78,7 +79,8 @@ namespace TowerDefense.Magic
             if (!skill.TryAim(context, out SkillTarget target, out string problem)) return Fail(problem);
             if (!mana.TrySpend(skill.ManaCost)) return Fail("마나가 모자랍니다");
 
-            if (skill.StandsStill) movement.StandToAttack();
+            // 공격 동작은 기본 마법과 같은 빠르기로 보여준다. 스킬의 효과는 동작을 기다리지 않는다
+            if (skill.StandsStill) movement.StandToAttack(caster.Stats.CastDelay, caster.Stats.CastInterval);
             if (skill.CastSeconds <= 0f)
             {
                 skill.Execute(context, target);
@@ -124,6 +126,7 @@ namespace TowerDefense.Magic
             mana = GetComponent<PlayerMana>();
             life = GetComponent<PlayerLife>();
             movement = GetComponent<FirstPersonController>();
+            caster = GetComponent<PlayerSpellCaster>();
             context = new SkillContext(transform, view, GetComponent<CharacterController>(), mana, grid, registry,
                 starter, nests);
         }

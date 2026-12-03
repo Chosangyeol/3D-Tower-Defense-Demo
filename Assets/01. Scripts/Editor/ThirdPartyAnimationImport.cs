@@ -26,7 +26,8 @@ namespace TowerDefense.EditorTools
         private void OnPreprocessAnimation()
         {
             if (!assetPath.Contains(StaffMotions)) return;
-            if (!assetPath.Contains("_Attack") && !assetPath.Contains("_Stand")) return;
+            // 제자리 반복인 달리기와 점프는 원래 설정 그대로 둔다
+            if (assetPath.Contains("_Run") || assetPath.Contains("_jump")) return;
 
             var importer = (ModelImporter)assetImporter;
             ModelImporterClipAnimation[] clips = importer.clipAnimations;

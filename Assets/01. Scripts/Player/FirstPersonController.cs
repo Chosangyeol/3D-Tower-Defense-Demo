@@ -37,12 +37,17 @@ namespace TowerDefense.Player
         private PlayerSkills skills;
         private float standUntil;
 
-        /// <summary>공격하려고 멈춰 설 때마다 호출된다.</summary>
-        public event Action StoodToAttack;
+        /// <summary>
+        /// 공격하려고 멈춰 설 때마다 호출된다. 값은 휘두르는 순간까지의 시간과 동작 한 번의 시간(초)이다.
+        /// </summary>
+        public event Action<float, float> StoodToAttack;
 
         /// <summary>공격하느라 이동과 점프를 할 수 없는지 여부.</summary>
         public bool IsStanding => Time.time < standUntil
                                   || (skills != null && skills.Casting != null && skills.Casting.StandsStill);
+
+        /// <summary>서 있기로 한 시간이 얼마나 남았는지(초). 스킬 시전은 치지 않는다.</summary>
+        public float StandRemaining => standUntil - Time.time;
 
         private void Awake()
         {
@@ -50,11 +55,19 @@ namespace TowerDefense.Player
             skills = GetComponent<PlayerSkills>();
         }
 
-        /// <summary>마법을 쏘거나 겨누는 스킬을 쓸 때 잠시 멈춰 선다. 이어서 쓰면 그만큼 계속 서 있는다.</summary>
-        public void StandToAttack()
+        /// <summary>
+        /// 마법을 쏘거나 겨누는 스킬을 쓸 때 잠시 멈춰 선다. 적어도 휘두르는 순간까지는 서 있는다.
+        /// </summary>
+        public void StandToAttack(float strikeSeconds, float motionSeconds)
         {
-            standUntil = Time.time + Stats.CastStandSeconds;
-            StoodToAttack?.Invoke();
+            KeepStanding(Time.time + Mathf.Max(Stats.CastStandSeconds, strikeSeconds));
+            StoodToAttack?.Invoke(strikeSeconds, motionSeconds);
+        }
+
+        /// <summary>그때까지 서 있게 한다. 이미 더 오래 서 있기로 했으면 그대로 둔다.</summary>
+        public void KeepStanding(float until)
+        {
+            standUntil = Mathf.Max(standUntil, until);
         }
 
         /// <summary>몸을 그 방향으로 돌리고 시선을 수평으로 맞춘다.</summary>

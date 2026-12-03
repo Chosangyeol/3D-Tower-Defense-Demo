@@ -8,7 +8,8 @@ namespace TowerDefense.Visuals
 {
     /// <summary>
     /// 플레이어 모형의 동작: 서 있기, 네 방향 달리기, 공중, 공격. 몸은 보는 쪽을 향한 채 움직이는 방향에 따라 달리기
-    /// 동작을 섞는다. 공격은 서서 하며 여러 동작을 차례로 이어 보여준다(보이는 것만이고 위력과 간격은 같다).
+    /// 동작을 섞는다. 공격은 서서 하며 여러 동작을 차례로 이어 보여주고, 마법이 나가는 때에 휘두르는 순간이 오게
+    /// 재생 속도를 맞춘다. 동작은 보이는 것만이며 위력과 간격은 마법 데이터를 따른다.
     /// 시간은 게임 시간이며, 위치는 게임이 옮기므로 루트 모션을 쓰지 않는다.
     /// </summary>
     public class PlayerAnimator : MonoBehaviour
@@ -31,12 +32,15 @@ namespace TowerDefense.Visuals
         private const float AirDelay = 0.1f;
         // 공격을 쉰 지 이보다 오래되면 첫 동작부터 다시 한다(초)
         private const float ComboResetSeconds = 0.8f;
-        // 공격 동작으로 들어가는 시간(초). 마법은 누르는 즉시 나가므로 짧게 둔다
+        // 공격 동작으로 들어가는 시간(초). 휘두르기 전에 자세가 잡히게 짧게 둔다
         private const float AttackFadeSeconds = 0.08f;
+        // 휘두르는 순간을 정하지 않은 동작은 이 지점에서 휘두르는 것으로 본다
+        private const float DefaultStrike = 0.4f;
 
         private readonly AnimationClipPlayable[] clips = new AnimationClipPlayable[Count];
         private readonly float[] weights = new float[Count];
         private readonly List<AnimationClipPlayable> combo = new List<AnimationClipPlayable>();
+        private readonly List<ModelDefinition.AttackMotion> motions = new List<ModelDefinition.AttackMotion>();
 
         private PlayableGraph graph;
         private AnimationMixerPlayable mixer;
@@ -50,7 +54,11 @@ namespace TowerDefense.Visuals
         private float runPhase;
         private float airTime;
         private int step = -1;
-        private float stepTime;
+        private float stepStart;
+        private float strikeSeconds;
+        private float motionSeconds;
+        private float clipTime;
+        private bool swinging;
         private float restTime = float.MaxValue;
         private float attackWeight;
 
@@ -90,18 +98,25 @@ namespace TowerDefense.Visuals
         // 공격 동작들은 서 있기·달리기를 통째로 덮는 층에 둔다
         private void CreateAttacks()
         {
-            var sources = new List<AnimationClip>();
-            foreach (AnimationClip clip in definition.AttackCombo)
+            foreach (ModelDefinition.AttackMotion motion in definition.AttackMotions)
             {
-                if (clip != null) sources.Add(clip);
+                if (motion.clip != null) motions.Add(motion);
             }
-            if (sources.Count == 0 && definition.Attack != null) sources.Add(definition.Attack);
-
-            attacks = AnimationMixerPlayable.Create(graph, sources.Count);
-            comboWeights = new float[sources.Count];
-            for (int i = 0; i < sources.Count; i++)
+            if (motions.Count == 0 && definition.Attack != null)
             {
-                AnimationClipPlayable clip = AnimationClipPlayable.Create(graph, sources[i]);
+                motions.Add(new ModelDefinition.AttackMotion
+                {
+                    clip = definition.Attack,
+                    strikeTime = definition.Attack.length * DefaultStrike,
+                    chainTime = definition.Attack.length
+                });
+            }
+
+            attacks = AnimationMixerPlayable.Create(graph, motions.Count);
+            comboWeights = new float[motions.Count];
+            for (int i = 0; i < motions.Count; i++)
+            {
+                AnimationClipPlayable clip = AnimationClipPlayable.Create(graph, motions[i].clip);
                 clip.SetSpeed(0d);
                 graph.Connect(clip, 0, attacks, i);
                 combo.Add(clip);
@@ -114,13 +129,18 @@ namespace TowerDefense.Visuals
             return clip != null ? clip : definition.Idle;
         }
 
-        // 보여주던 동작이 끝난 뒤에 다시 공격하면 다음 동작으로 넘어간다
-        private void Attack()
+        // 공격할 때마다 다음 동작으로 넘어간다
+        private void Attack(float strike, float seconds)
         {
-            if (combo.Count == 0 || (step >= 0 && stepTime < definition.ComboSeconds)) return;
+            // 아직 휘두르기 전이면 바꾸지 않는다 (공격하는 중에 스킬을 쓴 때)
+            if (combo.Count == 0 || (swinging && Time.time - stepStart < strikeSeconds)) return;
 
             step = step < 0 || restTime > ComboResetSeconds ? 0 : (step + 1) % combo.Count;
-            stepTime = 0f;
+            stepStart = Time.time;
+            strikeSeconds = strike;
+            motionSeconds = seconds;
+            clipTime = 0f;
+            swinging = true;
             restTime = 0f;
         }
 
@@ -182,14 +202,12 @@ namespace TowerDefense.Visuals
             if (step < 0) return;
 
             bool standing = movement != null && movement.IsStanding;
-            if (!standing && speed >= StillSpeed) stepTime = definition.ComboSeconds;
-            bool playing = stepTime < definition.ComboSeconds;
-            if (playing) stepTime += deltaTime;
-            if (playing || standing) restTime = 0f;
+            if (!standing && speed >= StillSpeed) swinging = false;
+            if (swinging) Swing();
+            if (swinging || standing) restTime = 0f;
             else restTime += deltaTime;
 
-            AnimationClipPlayable current = combo[step];
-            current.SetTime(Mathf.Clamp01(stepTime / definition.ComboSeconds) * current.GetAnimationClip().length);
+            combo[step].SetTime(clipTime);
 
             float total = 0f;
             for (int i = 0; i < combo.Count; i++)
@@ -203,10 +221,25 @@ namespace TowerDefense.Visuals
             }
             for (int i = 0; i < combo.Count; i++) attacks.SetInputWeight(i, total > 0f ? comboWeights[i] / total : 0f);
 
-            bool shown = playing || standing;
+            bool shown = swinging || standing;
             attackWeight = Mathf.MoveTowards(attackWeight, shown ? 1f : 0f,
                 deltaTime / (shown ? AttackFadeSeconds : BlendSeconds));
             layers.SetInputWeight(1, attackWeight);
+        }
+
+        // 휘두르는 순간까지와 그 뒤를 따로 늘이고 줄인다. 간격이 지나도 새 공격이 없으면 같은 속도로 끝까지 거둔다
+        private void Swing()
+        {
+            ModelDefinition.AttackMotion motion = motions[step];
+            float elapsed = Time.time - stepStart;
+            clipTime = elapsed < strikeSeconds
+                ? motion.strikeTime * elapsed / strikeSeconds
+                : motion.strikeTime + (elapsed - strikeSeconds) * (motion.chainTime - motion.strikeTime)
+                  / Mathf.Max(motionSeconds - strikeSeconds, 0.01f);
+            if (clipTime < motion.clip.length) return;
+
+            clipTime = motion.clip.length;
+            swinging = false;
         }
 
         // 반복 설정이 꺼진 동작도 되풀이한다
