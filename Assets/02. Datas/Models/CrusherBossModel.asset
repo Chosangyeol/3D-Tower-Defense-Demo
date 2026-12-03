@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbe6de3b05ce1d44e98aa23bae7b6550, type: 3}
+  m_Name: CrusherBossModel
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelDefinition
+  displayName: 
+  models:
+  - {fileID: 1845945369076765872, guid: d9af52bf624fb004abc7f4d28bdf39e2, type: 3}
+  materials:
+  - from: {fileID: 2100000, guid: 10d6e0dabeef53d438eb0b1034fbccf4, type: 2}
+    to: {fileID: 2100000, guid: 783f9a0b6c739284991187c50e9be898, type: 2}
+  scale: {x: 1.25, y: 1.25, z: 1.25}
+  offset: {x: 0, y: 0, z: 0}
+  yaw: 0
+  turnVariants: 0
+  hiddenParts: []
+  turretPart: 
+  idle: {fileID: -2462987048499481074, guid: 59435bb7fa43b4744aae4cdf33284fac, type: 3}
+  move: {fileID: -2462987048499481074, guid: 706ffdd5ab8045a488fac8d82541bb95, type: 3}
+  attack: {fileID: -2462987048499481074, guid: fdcce2b0ab67fd34b9c6c320eca5ae52, type: 3}
+  moveClipSpeed: 1.4
+  held: {fileID: 0}
+  heldBone: 18
+  heldOffset: {x: 0, y: 0, z: 0}
+  heldRotation: {x: 0, y: 0, z: 0}
+  heldScale: {x: 1, y: 1, z: 1}

@@ -79,9 +79,12 @@ namespace TowerDefense.Placement
         {
             if (material == null) return;
 
+            // 모형은 머티리얼이 여럿일 수 있어 모든 칸을 바꾼다
             foreach (Renderer ghostRenderer in ghostRenderers)
             {
-                ghostRenderer.sharedMaterial = material;
+                Material[] shared = ghostRenderer.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++) shared[i] = material;
+                ghostRenderer.sharedMaterials = shared;
             }
         }
     }

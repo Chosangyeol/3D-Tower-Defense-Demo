@@ -193,6 +193,7 @@ GameObject:
   - component: {fileID: 6825019801025718252}
   - component: {fileID: 640831292075000016}
   - component: {fileID: 515899166807830521}
+  - component: {fileID: 4567569164627909986}
   m_Layer: 0
   m_Name: EnemyTank
   m_TagString: Untagged
@@ -295,3 +296,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Combat.Health
   team: 1
   max: 160
+--- !u!114 &4567569164627909986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4144465794858838490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: c79e4ff94c448634c95cec7d8a33ee71, type: 2}
+  replaced:
+  - {fileID: 4427125745202226295}
+  - {fileID: 6671913968970351875}
+  turret: {fileID: 0}

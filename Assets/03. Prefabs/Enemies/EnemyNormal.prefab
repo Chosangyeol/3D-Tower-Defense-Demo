@@ -193,6 +193,7 @@ GameObject:
   - component: {fileID: 3028681548659422508}
   - component: {fileID: 4860408230883032126}
   - component: {fileID: 1695210245373621857}
+  - component: {fileID: 5148272008775063420}
   m_Layer: 0
   m_Name: EnemyNormal
   m_TagString: Untagged
@@ -295,3 +296,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Combat.Health
   team: 1
   max: 50
+--- !u!114 &5148272008775063420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5111906405539995542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: d18f0960da83fac4191da7c99a1fce29, type: 2}
+  replaced:
+  - {fileID: 679526372410758534}
+  - {fileID: 6182015640582834554}
+  turret: {fileID: 0}

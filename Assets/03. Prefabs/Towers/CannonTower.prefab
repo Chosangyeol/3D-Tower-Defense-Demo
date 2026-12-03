@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 2535247709133857738}
   - component: {fileID: 7286982645624467633}
   - component: {fileID: 8612855751615789605}
+  - component: {fileID: 1240040116210867167}
   m_Layer: 0
   m_Name: CannonTower
   m_TagString: Untagged
@@ -104,6 +105,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.7, y: 1.8, z: 1.7}
   m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &1240040116210867167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2875067957915886842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: 5ea8e6fa9121cd74c8f45c20c39d7f84, type: 2}
+  replaced:
+  - {fileID: 1959854315067356307}
+  - {fileID: 5824691100229490455}
+  - {fileID: 7653514109575145635}
+  turret: {fileID: 3614664167915182226}
 --- !u!1 &3252220407623755404
 GameObject:
   m_ObjectHideFlags: 0

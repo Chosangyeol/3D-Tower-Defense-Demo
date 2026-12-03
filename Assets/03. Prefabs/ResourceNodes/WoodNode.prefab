@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4798223888797732232}
   - component: {fileID: 8736912827825117757}
   - component: {fileID: 4020001550330251296}
+  - component: {fileID: 4324210443347078999}
   m_Layer: 0
   m_Name: WoodNode
   m_TagString: Untagged
@@ -47,7 +48,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Economy.ResourceNode
   definition: {fileID: 11400000, guid: 79a0f89eca4471a47a94b7c3785b37b8, type: 2}
-  visual: {fileID: 4746558419983125743}
 --- !u!65 &4020001550330251296
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -69,6 +69,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.4, y: 2.2, z: 1.4}
   m_Center: {x: 0, y: 1.1, z: 0}
+--- !u!114 &4324210443347078999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5798587895002115466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: 7ae44958e0aa4894599a42a774b005e3, type: 2}
+  replaced:
+  - {fileID: 1279516814020426656}
+  turret: {fileID: 0}
 --- !u!1 &8624482777321880989
 GameObject:
   m_ObjectHideFlags: 0

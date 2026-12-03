@@ -1784,6 +1784,7 @@ GameObject:
   - component: {fileID: 495817218}
   - component: {fileID: 495817220}
   - component: {fileID: 495817219}
+  - component: {fileID: 495817221}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -1863,6 +1864,22 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 495817217}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &495817221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 495817217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: 7a7662074eb6fa24a802c53bd5636dc6, type: 2}
+  replaced:
+  - {fileID: 495817219}
+  turret: {fileID: 0}
 --- !u!1 &515623648
 GameObject:
   m_ObjectHideFlags: 0
@@ -3363,6 +3380,7 @@ GameObject:
   - component: {fileID: 1981162856}
   - component: {fileID: 1981162855}
   - component: {fileID: 1981162859}
+  - component: {fileID: 1981162860}
   m_Layer: 0
   m_Name: Base
   m_TagString: Untagged
@@ -3472,6 +3490,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Combat.Health
   team: 0
   max: 100
+--- !u!114 &1981162860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1981162854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: 58d289f1a8f0a824fabc1d45366576b8, type: 2}
+  replaced:
+  - {fileID: 1981162856}
+  turret: {fileID: 0}
 --- !u!1 &2147269470
 GameObject:
   m_ObjectHideFlags: 0

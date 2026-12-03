@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5595640379826188352}
   - component: {fileID: 6718486630381070559}
   - component: {fileID: 8714105840858061690}
+  - component: {fileID: 8733378968646211541}
   m_Layer: 0
   m_Name: Farm
   m_TagString: Untagged
@@ -72,6 +73,25 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.9, y: 0.7, z: 1.9}
   m_Center: {x: 0, y: 0.35, z: 0}
+--- !u!114 &8733378968646211541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1117753500720837140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: 1165847da10c41346911e9b2e304f379, type: 2}
+  replaced:
+  - {fileID: 4988297425478893573}
+  - {fileID: 5920216193542234086}
+  - {fileID: 4695305020748562626}
+  - {fileID: 594476005675857287}
+  turret: {fileID: 0}
 --- !u!1 &2460291338116748996
 GameObject:
   m_ObjectHideFlags: 0

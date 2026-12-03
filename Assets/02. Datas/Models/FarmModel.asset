@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbe6de3b05ce1d44e98aa23bae7b6550, type: 3}
+  m_Name: FarmModel
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelDefinition
+  displayName: 
+  models:
+  - {fileID: 288456862229416316, guid: 0829edb0e03d688429682ad3bf7d4834, type: 3}
+  materials:
+  - from: {fileID: 2100000, guid: b5e8e85357e62074caccd7560e7d3c95, type: 2}
+    to: {fileID: 2100000, guid: fd4bf30b4801ba34ba9be393a1869cce, type: 2}
+  scale: {x: 0.9, y: 0.7, z: 1.55}
+  offset: {x: 0.07, y: 0, z: 0}
+  yaw: 0
+  turnVariants: 0
+  hiddenParts: []
+  turretPart: 
+  idle: {fileID: 0}
+  move: {fileID: 0}
+  attack: {fileID: 0}
+  moveClipSpeed: 1
+  held: {fileID: 0}
+  heldBone: 18
+  heldOffset: {x: 0, y: 0, z: 0}
+  heldRotation: {x: 0, y: 0, z: 0}
+  heldScale: {x: 1, y: 1, z: 1}

@@ -122,6 +122,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7448882575475629305}
   - component: {fileID: 7944895618175940030}
+  - component: {fileID: 5250821830039458778}
   m_Layer: 0
   m_Name: Rock
   m_TagString: Untagged
@@ -157,3 +158,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa55a982ac122043ba80177018a0439, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.World.TerrainBlock
+--- !u!114 &5250821830039458778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6473771456460153484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: 04b62e2a331777740b208e548d75f9d7, type: 2}
+  replaced:
+  - {fileID: 7575138576342539109}
+  turret: {fileID: 0}

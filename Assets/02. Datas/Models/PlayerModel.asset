@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbe6de3b05ce1d44e98aa23bae7b6550, type: 3}
+  m_Name: PlayerModel
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelDefinition
+  displayName: 
+  models:
+  - {fileID: 7940719953895527930, guid: 6a3c3c37133b6ae4d9590995c8166d88, type: 3}
+  materials:
+  - from: {fileID: 2100000, guid: f8ea7943930fc6e44ae39866fa349d80, type: 2}
+    to: {fileID: 2100000, guid: a2bfda2dcbbf128499dbd9db3091cea8, type: 2}
+  scale: {x: 0.95, y: 0.95, z: 0.95}
+  offset: {x: 0, y: -0.9, z: 0}
+  yaw: 0
+  turnVariants: 0
+  hiddenParts: []
+  turretPart: 
+  idle: {fileID: -2576967968662016515, guid: 56fd86b76fc74d24d83522069f5deb9b, type: 3}
+  move: {fileID: 0}
+  attack: {fileID: 0}
+  moveClipSpeed: 1
+  held: {fileID: 4417435450986619218, guid: 0d0ae09fa98635e4e8435fc1a1fc72c7, type: 3}
+  heldBone: 18
+  heldOffset: {x: 0.07, y: 0, z: 0}
+  heldRotation: {x: 0, y: 0, z: 87}
+  heldScale: {x: 0.63, y: 0.63, z: 0.63}

@@ -65,3 +65,7 @@ Thumbs.db
 
 # ===== 데이터 CSV (원본은 ScriptableObject) =====
 /DataCSV/
+
+# ===== 에셋 스토어의 파일 (라이선스상 저장소에 올리지 않는다. docs/third-party-assets.md 참고) =====
+/[Aa]ssets/09. Models/ThirdParty/
+/[Aa]ssets/09. Models/ThirdParty.meta

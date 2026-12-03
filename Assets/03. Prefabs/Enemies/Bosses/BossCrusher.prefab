@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 6608193701959229297}
   - component: {fileID: 2999655455176729348}
   - component: {fileID: 3256377046368583723}
+  - component: {fileID: 8834674240296646449}
   m_Layer: 0
   m_Name: BossCrusher
   m_TagString: Untagged
@@ -205,6 +206,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Combat.Health
   team: 1
   max: 160
+--- !u!114 &8834674240296646449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4786979268941208921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bde17bd25f8d3f44928830c89f2f23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelView
+  definition: {fileID: 11400000, guid: 37375c04b19c5bd4989ab2ef01a44287, type: 2}
+  replaced:
+  - {fileID: 7862174923003237659}
+  - {fileID: 5738207979715487459}
+  turret: {fileID: 0}
 --- !u!1 &5156903142730167188
 GameObject:
   m_ObjectHideFlags: 0

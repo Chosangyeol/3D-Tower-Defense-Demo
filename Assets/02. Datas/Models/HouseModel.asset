@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbe6de3b05ce1d44e98aa23bae7b6550, type: 3}
+  m_Name: HouseModel
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Visuals.ModelDefinition
+  displayName: 
+  models:
+  - {fileID: 1796306004849952, guid: e29465159befc474182ece16f3f3916f, type: 3}
+  materials:
+  - from: {fileID: 2100000, guid: a4ec36d0dff9dde40a78324033b260b2, type: 2}
+    to: {fileID: 2100000, guid: 1a02879f0b7ea4d458d87ae4c91af2c0, type: 2}
+  scale: {x: 1.3, y: 1.3, z: 1.3}
+  offset: {x: 0, y: 0, z: 0}
+  yaw: 0
+  turnVariants: 0
+  hiddenParts: []
+  turretPart: 
+  idle: {fileID: 0}
+  move: {fileID: 0}
+  attack: {fileID: 0}
+  moveClipSpeed: 1
+  held: {fileID: 0}
+  heldBone: 18
+  heldOffset: {x: 0, y: 0, z: 0}
+  heldRotation: {x: 0, y: 0, z: 0}
+  heldScale: {x: 1, y: 1, z: 1}

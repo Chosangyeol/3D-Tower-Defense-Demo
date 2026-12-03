@@ -49,6 +49,10 @@ namespace TowerDefense.Enemies
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly Color SlowedColor = new Color(0.55f, 0.85f, 1f);
         private static readonly Color FrozenColor = new Color(0.9f, 0.97f, 1f);
+        // 질감이 있는 모형은 색을 곱해도 잘 안 보여 빛을 더한다. 발광이 꺼진 머티리얼(도형)에는 영향이 없다
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        private static readonly Color SlowedGlow = new Color(0f, 0.06f, 0.22f);
+        private static readonly Color FrozenGlow = new Color(0.28f, 0.4f, 0.52f);
         private static readonly List<Enemy> active = new List<Enemy>();
 
         [SerializeField] private Transform aimPoint;
@@ -574,6 +578,7 @@ namespace TowerDefense.Enemies
             {
                 block = new MaterialPropertyBlock();
                 block.SetColor(BaseColorId, IsFrozen ? FrozenColor : SlowedColor);
+                block.SetColor(EmissionColorId, IsFrozen ? FrozenGlow : SlowedGlow);
             }
             foreach (Renderer part in GetComponentsInChildren<Renderer>())
             {
