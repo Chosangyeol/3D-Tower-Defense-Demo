@@ -19,6 +19,7 @@ MonoBehaviour:
   manaCost: 30
   cooldown: 20
   castSeconds: 0
+  standsStill: 1
   range: 30
   duration: 8
   speedBonus: 0.8

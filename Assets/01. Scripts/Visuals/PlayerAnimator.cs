@@ -1,4 +1,5 @@
-using TowerDefense.Magic;
+using System.Collections.Generic;
+using TowerDefense.Player;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -6,8 +7,9 @@ using UnityEngine.Playables;
 namespace TowerDefense.Visuals
 {
     /// <summary>
-    /// 플레이어 모형의 동작: 서 있기, 네 방향 달리기, 공중, 그리고 윗몸만 휘두르는 시전. 몸은 보는 쪽을 향한 채
-    /// 움직이는 방향에 따라 달리기 동작을 섞는다. 시간은 게임 시간이며, 위치는 게임이 옮기므로 루트 모션을 쓰지 않는다.
+    /// 플레이어 모형의 동작: 서 있기, 네 방향 달리기, 공중, 공격. 몸은 보는 쪽을 향한 채 움직이는 방향에 따라 달리기
+    /// 동작을 섞는다. 공격은 서서 하며 여러 동작을 차례로 이어 보여준다(보이는 것만이고 위력과 간격은 같다).
+    /// 시간은 게임 시간이며, 위치는 게임이 옮기므로 루트 모션을 쓰지 않는다.
     /// </summary>
     public class PlayerAnimator : MonoBehaviour
     {
@@ -27,27 +29,30 @@ namespace TowerDefense.Visuals
         private const float MaxRate = 2.2f;
         // 바닥에서 잠깐 떨어지는 것은 공중으로 보지 않는다
         private const float AirDelay = 0.1f;
-        // 한 번 휘두르는 시간과 그 뒤에 윗몸이 돌아오는 시간(초)
-        private const float CastSeconds = 0.4f;
-        private const float CastFadeSeconds = 0.12f;
+        // 공격을 쉰 지 이보다 오래되면 첫 동작부터 다시 한다(초)
+        private const float ComboResetSeconds = 0.8f;
+        // 공격 동작으로 들어가는 시간(초). 마법은 누르는 즉시 나가므로 짧게 둔다
+        private const float AttackFadeSeconds = 0.08f;
 
         private readonly AnimationClipPlayable[] clips = new AnimationClipPlayable[Count];
         private readonly float[] weights = new float[Count];
+        private readonly List<AnimationClipPlayable> combo = new List<AnimationClipPlayable>();
 
         private PlayableGraph graph;
         private AnimationMixerPlayable mixer;
+        private AnimationMixerPlayable attacks;
         private AnimationLayerMixerPlayable layers;
-        private AnimationClipPlayable cast;
-        private AvatarMask upperBody;
         private ModelDefinition definition;
         private CharacterController controller;
-        private PlayerSpellCaster caster;
-        private PlayerSkills skills;
+        private FirstPersonController movement;
+        private float[] comboWeights;
         private Vector3 lastPosition;
         private float runPhase;
         private float airTime;
-        private float castTime = float.MaxValue;
-        private float castWeight;
+        private int step = -1;
+        private float stepTime;
+        private float restTime = float.MaxValue;
+        private float attackWeight;
 
         public void Play(Animator animator, ModelDefinition model, CharacterController body)
         {
@@ -73,19 +78,35 @@ namespace TowerDefense.Visuals
             layers = AnimationLayerMixerPlayable.Create(graph, 2);
             graph.Connect(mixer, 0, layers, 0);
             layers.SetInputWeight(0, 1f);
-            cast = AnimationClipPlayable.Create(graph, Or(model.Attack));
-            cast.SetSpeed(0d);
-            graph.Connect(cast, 0, layers, 1);
-            upperBody = CreateUpperBodyMask();
-            layers.SetLayerMaskFromAvatarMask(1, upperBody);
+            CreateAttacks();
 
             AnimationPlayableOutput.Create(graph, "Player", animator).SetSourcePlayable(layers);
             graph.Play();
 
-            caster = body.GetComponent<PlayerSpellCaster>();
-            skills = body.GetComponent<PlayerSkills>();
-            if (caster != null) caster.Casted += Swing;
-            if (skills != null) skills.Used += Swing;
+            movement = body.GetComponent<FirstPersonController>();
+            if (movement != null) movement.StoodToAttack += Attack;
+        }
+
+        // 공격 동작들은 서 있기·달리기를 통째로 덮는 층에 둔다
+        private void CreateAttacks()
+        {
+            var sources = new List<AnimationClip>();
+            foreach (AnimationClip clip in definition.AttackCombo)
+            {
+                if (clip != null) sources.Add(clip);
+            }
+            if (sources.Count == 0 && definition.Attack != null) sources.Add(definition.Attack);
+
+            attacks = AnimationMixerPlayable.Create(graph, sources.Count);
+            comboWeights = new float[sources.Count];
+            for (int i = 0; i < sources.Count; i++)
+            {
+                AnimationClipPlayable clip = AnimationClipPlayable.Create(graph, sources[i]);
+                clip.SetSpeed(0d);
+                graph.Connect(clip, 0, attacks, i);
+                combo.Add(clip);
+            }
+            graph.Connect(attacks, 0, layers, 1);
         }
 
         private AnimationClip Or(AnimationClip clip)
@@ -93,23 +114,14 @@ namespace TowerDefense.Visuals
             return clip != null ? clip : definition.Idle;
         }
 
-        // 다리와 몸의 위치는 이동 동작을 그대로 두고, 윗몸만 덮는다
-        private static AvatarMask CreateUpperBodyMask()
+        // 보여주던 동작이 끝난 뒤에 다시 공격하면 다음 동작으로 넘어간다
+        private void Attack()
         {
-            var mask = new AvatarMask();
-            for (var part = AvatarMaskBodyPart.Root; part < AvatarMaskBodyPart.LastBodyPart; part++)
-            {
-                bool upper = part == AvatarMaskBodyPart.Body || part == AvatarMaskBodyPart.Head
-                             || part == AvatarMaskBodyPart.LeftArm || part == AvatarMaskBodyPart.RightArm
-                             || part == AvatarMaskBodyPart.LeftFingers || part == AvatarMaskBodyPart.RightFingers;
-                mask.SetHumanoidBodyPartActive(part, upper);
-            }
-            return mask;
-        }
+            if (combo.Count == 0 || (step >= 0 && stepTime < definition.ComboSeconds)) return;
 
-        private void Swing()
-        {
-            if (definition.Attack != null) castTime = 0f;
+            step = step < 0 || restTime > ComboResetSeconds ? 0 : (step + 1) % combo.Count;
+            stepTime = 0f;
+            restTime = 0f;
         }
 
         private void LateUpdate()
@@ -126,7 +138,7 @@ namespace TowerDefense.Visuals
             airTime = controller.enabled && !controller.isGrounded ? airTime + deltaTime : 0f;
 
             Move(local, speed, airTime > AirDelay, deltaTime);
-            Cast(deltaTime);
+            PlayAttack(speed, deltaTime);
         }
 
         private void Move(Vector3 local, float speed, bool airborne, float deltaTime)
@@ -164,16 +176,37 @@ namespace TowerDefense.Visuals
             Loop(clips[Fall]);
         }
 
-        private void Cast(float deltaTime)
+        // 서 있는 동안에는 동작을 마친 자세로 다음 공격을 기다리고, 움직일 수 있게 된 뒤에 걸으면 바로 거둔다
+        private void PlayAttack(float speed, float deltaTime)
         {
-            bool casting = castTime < CastSeconds;
-            if (casting)
+            if (step < 0) return;
+
+            bool standing = movement != null && movement.IsStanding;
+            if (!standing && speed >= StillSpeed) stepTime = definition.ComboSeconds;
+            bool playing = stepTime < definition.ComboSeconds;
+            if (playing) stepTime += deltaTime;
+            if (playing || standing) restTime = 0f;
+            else restTime += deltaTime;
+
+            AnimationClipPlayable current = combo[step];
+            current.SetTime(Mathf.Clamp01(stepTime / definition.ComboSeconds) * current.GetAnimationClip().length);
+
+            float total = 0f;
+            for (int i = 0; i < combo.Count; i++)
             {
-                castTime += deltaTime;
-                cast.SetTime(Mathf.Clamp01(castTime / CastSeconds) * cast.GetAnimationClip().length);
+                // 처음 들어갈 때는 층의 비중으로 섞으므로 동작은 바로 고른다
+                float wanted = i == step ? 1f : 0f;
+                comboWeights[i] = attackWeight <= 0f
+                    ? wanted
+                    : Mathf.MoveTowards(comboWeights[i], wanted, deltaTime / BlendSeconds);
+                total += comboWeights[i];
             }
-            castWeight = Mathf.MoveTowards(castWeight, casting ? 1f : 0f, deltaTime / CastFadeSeconds);
-            layers.SetInputWeight(1, castWeight);
+            for (int i = 0; i < combo.Count; i++) attacks.SetInputWeight(i, total > 0f ? comboWeights[i] / total : 0f);
+
+            bool shown = playing || standing;
+            attackWeight = Mathf.MoveTowards(attackWeight, shown ? 1f : 0f,
+                deltaTime / (shown ? AttackFadeSeconds : BlendSeconds));
+            layers.SetInputWeight(1, attackWeight);
         }
 
         // 반복 설정이 꺼진 동작도 되풀이한다
@@ -185,10 +218,8 @@ namespace TowerDefense.Visuals
 
         private void OnDestroy()
         {
-            if (caster != null) caster.Casted -= Swing;
-            if (skills != null) skills.Used -= Swing;
+            if (movement != null) movement.StoodToAttack -= Attack;
             if (graph.IsValid()) graph.Destroy();
-            if (upperBody != null) Destroy(upperBody);
         }
     }
 }

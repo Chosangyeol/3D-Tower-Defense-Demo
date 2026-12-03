@@ -19,3 +19,4 @@ MonoBehaviour:
   manaCost: 0
   cooldown: 45
   castSeconds: 3
+  standsStill: 0

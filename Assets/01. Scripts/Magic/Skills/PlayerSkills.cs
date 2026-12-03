@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using TowerDefense.Base;
 using TowerDefense.Controls;
@@ -39,6 +38,7 @@ namespace TowerDefense.Magic
         private readonly Dictionary<SkillDefinition, float> cooldowns = new Dictionary<SkillDefinition, float>();
         private PlayerMana mana;
         private PlayerLife life;
+        private FirstPersonController movement;
         private SkillContext context;
         private SkillTarget castTarget;
         private float castElapsed;
@@ -48,8 +48,6 @@ namespace TowerDefense.Magic
         /// <summary>플레이어의 스킬 목록. 잠긴 것도 들어 있다.</summary>
         private PlayerStatsDefinition Stats => setup.Content.Player;
         public IReadOnlyList<SkillDefinition> Skills => Stats.Skills;
-        /// <summary>겨눠서 쓰는 스킬을 쓸 때마다 호출된다.</summary>
-        public event Action Used;
 
         /// <summary>시전 중인 스킬. 없으면 null.</summary>
         public SkillDefinition Casting { get; private set; }
@@ -80,7 +78,7 @@ namespace TowerDefense.Magic
             if (!skill.TryAim(context, out SkillTarget target, out string problem)) return Fail(problem);
             if (!mana.TrySpend(skill.ManaCost)) return Fail("마나가 모자랍니다");
 
-            Used?.Invoke();
+            if (skill.StandsStill) movement.StandToAttack();
             if (skill.CastSeconds <= 0f)
             {
                 skill.Execute(context, target);
@@ -125,6 +123,7 @@ namespace TowerDefense.Magic
         {
             mana = GetComponent<PlayerMana>();
             life = GetComponent<PlayerLife>();
+            movement = GetComponent<FirstPersonController>();
             context = new SkillContext(transform, view, GetComponent<CharacterController>(), mana, grid, registry,
                 starter, nests);
         }

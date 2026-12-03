@@ -1,4 +1,3 @@
-using System;
 using TowerDefense.Controls;
 using TowerDefense.Effects;
 using TowerDefense.Game;
@@ -20,16 +19,15 @@ namespace TowerDefense.Magic
         [SerializeField] private RunModifiers modifiers;
 
         private PlayerMana mana;
+        private FirstPersonController movement;
         private float nextCastTime;
 
         public SpellDefinition Spell => spell;
 
-        /// <summary>마법을 쏠 때마다 호출된다.</summary>
-        public event Action Casted;
-
         private void Awake()
         {
             mana = GetComponent<PlayerMana>();
+            movement = GetComponent<FirstPersonController>();
         }
 
         private void Update()
@@ -53,7 +51,7 @@ namespace TowerDefense.Magic
             nextCastTime = (continuing ? nextCastTime : Time.time) + stats.CastInterval;
             SpellProjectile projectile = Instantiate(spell.ProjectilePrefab, view.AimRay.origin, view.AimRotation);
             projectile.Initialize(transform, spell, stats, view.CastPoint);
-            Casted?.Invoke();
+            movement.StandToAttack();
             return true;
         }
     }

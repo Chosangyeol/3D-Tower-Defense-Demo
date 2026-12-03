@@ -1,6 +1,8 @@
+using System;
 using TowerDefense.Controls;
 using TowerDefense.Effects;
 using TowerDefense.Game;
+using TowerDefense.Magic;
 using TowerDefense.Options;
 using TowerDefense.Saving;
 using TowerDefense.World;
@@ -10,7 +12,7 @@ namespace TowerDefense.Player
 {
     /// <summary>
     /// 전투 모드의 이동·점프·시점(1·3인칭 공통, 카메라 위치는 PlayerView). 전투 모드에서만 입력을 받고, 중력은 항상 적용한다.
-    /// 공격은 Magic 폴더의 PlayerSpellCaster가 맡는다.
+    /// 공격은 Magic 폴더의 PlayerSpellCaster가 맡는다. 공격하는 동안에는 서 있는다(보는 방향은 바꿀 수 있다).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonController : MonoBehaviour
@@ -32,10 +34,27 @@ namespace TowerDefense.Player
         private CharacterController controller;
         private float pitch;
         private float verticalVelocity;
+        private PlayerSkills skills;
+        private float standUntil;
+
+        /// <summary>공격하려고 멈춰 설 때마다 호출된다.</summary>
+        public event Action StoodToAttack;
+
+        /// <summary>공격하느라 이동과 점프를 할 수 없는지 여부.</summary>
+        public bool IsStanding => Time.time < standUntil
+                                  || (skills != null && skills.Casting != null && skills.Casting.StandsStill);
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            skills = GetComponent<PlayerSkills>();
+        }
+
+        /// <summary>마법을 쏘거나 겨누는 스킬을 쓸 때 잠시 멈춰 선다. 이어서 쓰면 그만큼 계속 서 있는다.</summary>
+        public void StandToAttack()
+        {
+            standUntil = Time.time + Stats.CastStandSeconds;
+            StoodToAttack?.Invoke();
         }
 
         /// <summary>몸을 그 방향으로 돌리고 시선을 수평으로 맞춘다.</summary>
@@ -84,7 +103,8 @@ namespace TowerDefense.Player
 
         private void Move(bool active)
         {
-            Vector2 direction = active ? Vector2.ClampMagnitude(input.Move.ReadValue<Vector2>(), 1f) : Vector2.zero;
+            bool free = active && !IsStanding;
+            Vector2 direction = free ? Vector2.ClampMagnitude(input.Move.ReadValue<Vector2>(), 1f) : Vector2.zero;
             float baseSpeed = input.Sprint.IsPressed() ? Stats.SprintSpeed : Stats.WalkSpeed;
             float speed = modifiers.Get(Stat.PlayerMoveSpeed, baseSpeed) * terrain.GetSpeedAt(transform.position);
             Vector3 velocity = transform.rotation * new Vector3(direction.x, 0f, direction.y) * speed;
@@ -93,7 +113,7 @@ namespace TowerDefense.Player
             {
                 // 지면에 붙어 있도록 약한 하강 속도를 유지
                 verticalVelocity = -2f;
-                if (active && input.Jump.WasPressedThisFrame())
+                if (free && input.Jump.WasPressedThisFrame())
                 {
                     verticalVelocity = Mathf.Sqrt(Mathf.Max(-2f * Stats.Gravity * Stats.JumpHeight, 0f));
                 }

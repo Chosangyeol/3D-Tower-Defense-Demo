@@ -22,6 +22,10 @@ namespace TowerDefense.Player
         [Tooltip("전장의 안개를 걷는 시야의 반지름(칸)")]
         [SerializeField, Min(0)] private int sightRadius = 12;
 
+        [Header("공격")]
+        [Tooltip("마법을 쏘거나 겨누는 스킬을 쓴 뒤 이동과 점프가 멈추는 시간(초)")]
+        [SerializeField, Min(0f)] private float castStandSeconds = 0.5f;
+
         [Header("마나")]
         [SerializeField, Min(1f)] private float maxMana = 100f;
         [SerializeField, Min(0f)] private float manaRegenPerSecond = 12f;
@@ -54,6 +58,7 @@ namespace TowerDefense.Player
         public float SprintSpeed => sprintSpeed;
         public float JumpHeight => jumpHeight;
         public float Gravity => gravity;
+        public float CastStandSeconds => castStandSeconds;
         public float MaxMana => maxMana;
         public float ManaRegenPerSecond => manaRegenPerSecond;
     }

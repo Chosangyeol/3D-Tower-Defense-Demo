@@ -19,5 +19,6 @@ MonoBehaviour:
   manaCost: 15
   cooldown: 0
   castSeconds: 0
+  standsStill: 0
   range: 10
   healRatio: 0.15

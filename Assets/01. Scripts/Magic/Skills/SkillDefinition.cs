@@ -31,12 +31,15 @@ namespace TowerDefense.Magic
         [SerializeField, Min(0f)] private float cooldown = 10f;
         [Tooltip("누른 뒤 효과가 나기까지의 시간(초). 0이면 바로")]
         [SerializeField, Min(0f)] private float castSeconds;
+        [Tooltip("쓸 때 이동과 점프를 멈추고 공격 동작을 보인다 (겨눠 쓰는 공격·지원 스킬)")]
+        [SerializeField] private bool standsStill;
 
         public string Description => description;
         public SkillKey Key => key;
         public float ManaCost => manaCost;
         public float Cooldown => cooldown;
         public float CastSeconds => castSeconds;
+        public bool StandsStill => standsStill;
 
         /// <summary>키를 누르고 있는 동안 계속 작동하는지 여부.</summary>
         public virtual bool IsHeld => false;
