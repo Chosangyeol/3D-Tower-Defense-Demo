@@ -9,7 +9,7 @@ using UnityEngine;
 namespace TowerDefense.Player
 {
     /// <summary>
-    /// 1인칭 이동·점프·시점. 전투 모드에서만 입력을 받고, 중력은 항상 적용한다.
+    /// 전투 모드의 이동·점프·시점(1·3인칭 공통, 카메라 위치는 PlayerView). 전투 모드에서만 입력을 받고, 중력은 항상 적용한다.
     /// 공격은 Magic 폴더의 PlayerSpellCaster가 맡는다.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]

@@ -49,7 +49,7 @@ namespace TowerDefense.Magic
         // 바라보는 수평 방향으로 몸이 걸리지 않고 갈 수 있는 거리
         private float GetReach(SkillContext context, out Vector3 direction)
         {
-            direction = context.Head.forward;
+            direction = context.View.AimRay.direction;
             direction.y = 0f;
             direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : context.Body.forward;
 

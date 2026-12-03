@@ -6,14 +6,14 @@ using UnityEngine;
 namespace TowerDefense.Player
 {
     /// <summary>
-    /// 1인칭에서 제단 사용. 조준한 제단이 가까이에 있을 때 채집 키를 길게 누르면 증강을 산다.
+    /// 전투 모드에서 제단 사용. 조준한 제단이 가까이에 있을 때 채집 키를 길게 누르면 증강을 산다.
     /// 한 번 산 뒤에는 키를 뗐다가 다시 눌러야 한다.
     /// </summary>
     public class PlayerAltarUser : MonoBehaviour
     {
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
-        [SerializeField] private Transform head;
+        [SerializeField] private PlayerView view;
         [SerializeField, Min(0.5f)] private float reach = 3.5f;
 
         private float elapsed;
@@ -65,8 +65,8 @@ namespace TowerDefense.Player
 
         private AugmentAltar FindTarget()
         {
-            // 레이가 머리(플레이어 콜라이더 안)에서 출발하므로 자신은 맞지 않는다
-            bool hit = Physics.Raycast(head.position, head.forward, out RaycastHit info, reach,
+            // 조준선은 머리(플레이어 콜라이더 안)나 그 위에서 출발하므로 자신은 맞지 않는다
+            bool hit = Physics.Raycast(view.AimRay, out RaycastHit info, reach + view.ReachBonus,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             return hit ? info.collider.GetComponentInParent<AugmentAltar>() : null;
         }

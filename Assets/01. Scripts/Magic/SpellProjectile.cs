@@ -14,7 +14,8 @@ namespace TowerDefense.Magic
     /// 벽과 성문, 벽 위의 타워, 물은 통과해서, 방어선 뒤에서 쏠 수 있다. 바위에는 막힌다.
     /// 폭발 효과가 있으면 적이나 지면·타워에 맞을 때마다 그 주변의 적에게 추가 피해를 준다.
     /// 직접 맞은 적은 그 폭발의 피해를 받지 않는다.
-    /// 판정은 조준선을 따라가고, 보이는 모형만 손 위치에서 출발해 조준선으로 모인다.
+    /// 판정은 조준선을 따라가고, 보이는 모형만 손 위치에서 출발해 조준선으로 모인다. 3인칭에서는 조준선이 머리 위를
+    /// 지나므로 모형의 출발 위치를 받는다.
     /// </summary>
     public class SpellProjectile : MonoBehaviour
     {
@@ -38,8 +39,11 @@ namespace TowerDefense.Magic
         private float age;
 
         /// <param name="castStats">시전하는 순간의 마법 수치</param>
-        public void Initialize(Transform casterRoot, SpellDefinition definition, SpellStats castStats)
+        /// <param name="visualFrom">모형이 출발할 위치. 없으면 정해 둔 위치(1인칭의 손)에서 출발한다</param>
+        public void Initialize(Transform casterRoot, SpellDefinition definition, SpellStats castStats,
+            Vector3? visualFrom = null)
         {
+            if (visualFrom.HasValue) visualStartOffset = transform.InverseTransformPoint(visualFrom.Value);
             caster = casterRoot;
             spell = definition;
             stats = castStats;

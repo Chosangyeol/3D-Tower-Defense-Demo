@@ -8,7 +8,7 @@ namespace TowerDefense.Game
     public enum GameMode
     {
         Build,  // 탑뷰 배치
-        Combat  // 1인칭 전투
+        Combat  // 직접 조종하는 전투 (1·3인칭)
     }
 
     /// <summary>

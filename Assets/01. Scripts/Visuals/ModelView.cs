@@ -1,3 +1,4 @@
+using TowerDefense.Player;
 using UnityEngine;
 
 namespace TowerDefense.Visuals
@@ -45,7 +46,7 @@ namespace TowerDefense.Visuals
                 animator.runtimeAnimatorController = null;
                 animator.applyRootMotion = false;
                 animator.cullingMode = AnimatorCullingMode.CullCompletely;
-                if (definition.Idle != null) model.AddComponent<ModelAnimator>().Play(animator, definition);
+                if (definition.Idle != null) Animate(model, animator);
                 Hold(animator, model.transform);
             }
 
@@ -55,6 +56,18 @@ namespace TowerDefense.Visuals
             {
                 if (part != null) part.forceRenderingOff = true;
             }
+        }
+
+        // 플레이어의 모형은 플레이어의 이동과 시전을 따르고, 나머지는 적의 상태를 따른다
+        private void Animate(GameObject model, Animator animator)
+        {
+            var player = GetComponentInParent<FirstPersonController>();
+            if (player != null)
+            {
+                model.AddComponent<PlayerAnimator>()
+                    .Play(animator, definition, player.GetComponent<CharacterController>());
+            }
+            else model.AddComponent<ModelAnimator>().Play(animator, definition);
         }
 
         // 충돌과 물리는 기본 도형의 것만 쓰고, 머티리얼은 URP용으로 바꾼다

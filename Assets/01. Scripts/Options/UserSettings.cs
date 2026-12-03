@@ -19,6 +19,7 @@ namespace TowerDefense.Options
         private const string Prefix = "settings.";
         private const string LookKey = Prefix + "lookSensitivity";
         private const string InvertKey = Prefix + "invertY";
+        private const string FirstPersonKey = Prefix + "firstPerson";
         private const string PanKey = Prefix + "panSpeed";
         private const string EdgeKey = Prefix + "edgeScroll";
         private const string UiKey = Prefix + "uiScale";
@@ -34,6 +35,7 @@ namespace TowerDefense.Options
         private static bool loaded;
         private static float look;
         private static bool invert;
+        private static bool firstPerson;
         private static float pan;
         private static bool edge;
         private static float uiScale;
@@ -50,6 +52,13 @@ namespace TowerDefense.Options
         {
             get { Load(); return invert; }
             set => SetBool(InvertKey, value);
+        }
+
+        /// <summary>전투 모드를 1인칭으로 본다. 기본은 뒤에서 보는 3인칭이다.</summary>
+        public static bool FirstPerson
+        {
+            get { Load(); return firstPerson; }
+            set => SetBool(FirstPersonKey, value);
         }
 
         /// <summary>탑뷰 이동 속도의 배율.</summary>
@@ -101,11 +110,10 @@ namespace TowerDefense.Options
             set => SetBool(VSyncKey, value);
         }
 
-        /// <summary>모든 설정을 지워 기본값으로 되돌린다.</summary>
         /// <summary>시점 설정을 기본값으로 되돌린다.</summary>
         public static void ResetControls()
         {
-            Delete(LookKey, InvertKey);
+            Delete(LookKey, InvertKey, FirstPersonKey);
         }
 
         /// <summary>화면 설정을 기본값으로 되돌린다.</summary>
@@ -140,6 +148,7 @@ namespace TowerDefense.Options
             loaded = true;
             look = PlayerPrefs.GetFloat(LookKey, 1f);
             invert = PlayerPrefs.GetInt(InvertKey, 0) != 0;
+            firstPerson = PlayerPrefs.GetInt(FirstPersonKey, 0) != 0;
             pan = PlayerPrefs.GetFloat(PanKey, 1f);
             edge = PlayerPrefs.GetInt(EdgeKey, 1) != 0;
             uiScale = PlayerPrefs.GetFloat(UiKey, 1f);

@@ -145,6 +145,8 @@ namespace TowerDefense.UI
 
         private void BuildControls()
         {
+            AddChoice("view", "전투 시점", () => UserSettings.FirstPerson ? "1인칭" : "3인칭",
+                () => UserSettings.FirstPerson = !UserSettings.FirstPerson);
             AddStepper("look", "시점 감도", () => $"{UserSettings.LookSensitivity:0.0}배",
                 step => UserSettings.LookSensitivity += step * 0.1f);
             AddToggle("invert", "상하 반전", () => UserSettings.InvertY, value => UserSettings.InvertY = value);
@@ -241,6 +243,18 @@ namespace TowerDefense.UI
             row.Add(plus);
             body.Add(row);
             refreshers.Add(() => text.text = value());
+        }
+
+        // 누를 때마다 다음 것으로 바뀌는 항목
+        private void AddChoice(string id, string label, Func<string> value, Action next)
+        {
+            VisualElement row = ScreenParts.Group("setting");
+            row.Add(ScreenParts.Label(label, "setting__name"));
+            Button choice = ScreenParts.Button("", next, "setting__toggle");
+            choice.name = id;
+            row.Add(choice);
+            body.Add(row);
+            refreshers.Add(() => choice.text = value());
         }
 
         private void AddToggle(string id, string label, Func<bool> value, Action<bool> set)

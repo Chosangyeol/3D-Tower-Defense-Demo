@@ -2677,6 +2677,7 @@ GameObject:
   - component: {fileID: 1216316837}
   - component: {fileID: 1216316835}
   - component: {fileID: 1216316836}
+  - component: {fileID: 1216316838}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2715,7 +2716,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Player.PlayerSpellCaster
   input: {fileID: 265141008}
   modeController: {fileID: 265141003}
-  head: {fileID: 583177919}
+  view: {fileID: 1216316838}
   spell: {fileID: 11400000, guid: 9d5ab45672aba4146896b447802d76d4, type: 2}
   modifiers: {fileID: 265141014}
 --- !u!114 &1216316830
@@ -2791,7 +2792,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Player.PlayerAltarUser
   input: {fileID: 265141008}
   modeController: {fileID: 265141003}
-  head: {fileID: 583177919}
+  view: {fileID: 1216316838}
   reach: 3.5
 --- !u!114 &1216316835
 MonoBehaviour:
@@ -2827,7 +2828,7 @@ MonoBehaviour:
   modeController: {fileID: 265141003}
   setup: {fileID: 265141010}
   research: {fileID: 265141009}
-  head: {fileID: 583177919}
+  view: {fileID: 1216316838}
   grid: {fileID: 3070564}
   registry: {fileID: 288478771}
   starter: {fileID: 265141030}
@@ -2847,6 +2848,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Combat.Health
   team: 0
   max: 10
+--- !u!114 &1216316838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216316827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 193c49f51753cb84aaf2d0d69556228a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Player.PlayerView
+  head: {fileID: 583177919}
+  combatCamera: {fileID: 2147269471}
+  viewCamera: {fileID: 1602437872}
+  modeController: {fileID: 265141003}
+  body: {fileID: 495817217}
+  blockers:
+  - {fileID: 1981162856}
+  distance: 5.5
+  height: 1.1
+  castPoint: {x: 0.35, y: 1.2, z: 0.6}
 --- !u!1 &1478004089
 GameObject:
   m_ObjectHideFlags: 0

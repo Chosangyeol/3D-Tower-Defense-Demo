@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TowerDefense.Base;
 using TowerDefense.Controls;
@@ -27,7 +28,7 @@ namespace TowerDefense.Magic
         [SerializeField] private GameModeController modeController;
         [SerializeField] private GameSetup setup;
         [SerializeField] private ResearchState research;
-        [SerializeField] private Transform head;
+        [SerializeField] private PlayerView view;
         [SerializeField] private BuildGrid grid;
         [SerializeField] private StructureRegistry registry;
         [SerializeField] private BaseStarter starter;
@@ -47,6 +48,9 @@ namespace TowerDefense.Magic
         /// <summary>플레이어의 스킬 목록. 잠긴 것도 들어 있다.</summary>
         private PlayerStatsDefinition Stats => setup.Content.Player;
         public IReadOnlyList<SkillDefinition> Skills => Stats.Skills;
+        /// <summary>겨눠서 쓰는 스킬을 쓸 때마다 호출된다.</summary>
+        public event Action Used;
+
         /// <summary>시전 중인 스킬. 없으면 null.</summary>
         public SkillDefinition Casting { get; private set; }
         /// <summary>시전의 진행도 (0~1).</summary>
@@ -76,6 +80,7 @@ namespace TowerDefense.Magic
             if (!skill.TryAim(context, out SkillTarget target, out string problem)) return Fail(problem);
             if (!mana.TrySpend(skill.ManaCost)) return Fail("마나가 모자랍니다");
 
+            Used?.Invoke();
             if (skill.CastSeconds <= 0f)
             {
                 skill.Execute(context, target);
@@ -120,7 +125,7 @@ namespace TowerDefense.Magic
         {
             mana = GetComponent<PlayerMana>();
             life = GetComponent<PlayerLife>();
-            context = new SkillContext(transform, head, GetComponent<CharacterController>(), mana, grid, registry,
+            context = new SkillContext(transform, view, GetComponent<CharacterController>(), mana, grid, registry,
                 starter, nests);
         }
 

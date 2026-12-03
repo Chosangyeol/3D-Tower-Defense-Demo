@@ -12,12 +12,18 @@
 | Giant Monster Model - Golem, Giant Animations FREE | Kevin Iglesias | `Kevin Iglesias` | 파쇄 거인, 최종 보스 |
 | Little Ghost lowpoly(FREE) | SR Studios Kerala | `Little_GhostLP(FREE)` | 비행 적 |
 | Lowpoly Magician RIO | VertexModeler Team | `Magician_RIO` | 플레이어 |
-| Human Basic Motions | Kevin Iglesias | `Kevin Iglesias` | 플레이어의 서 있는 동작 |
+| Human Basic Motions | Kevin Iglesias | `Kevin Iglesias` | 플레이어의 서 있기·달리기·공중 동작 |
+| Human Melee Animations | Kevin Iglesias | `Kevin Iglesias` | 플레이어의 시전 동작 |
 | FREE - RPG Weapons | Blink | `Blink` | 플레이어의 지팡이 |
 | RPG Poly Pack - Lite | Gigel | `RPGPP_LT` | 바위, 나무 |
 | Mini Arena Medieval - Cute Series (Built-in) | RG Poly | `Medieval Cute Series` | 기지, 농장 |
 
-패키지 전체가 아니라 게임에서 쓰는 파일과 그 의존 파일만 옮겼다(95개, 약 56MB). 스크립트는 옮기지 않았다.
+패키지 전체가 아니라 게임에서 쓰는 파일과 그 의존 파일만 옮겼다(101개, 약 59MB). 스크립트는 옮기지 않았다.
+
+플레이어의 동작 파일은 `Kevin Iglesias/Human Animations/Animations/Male/` 아래의 다음 것을 쓴다. 두 패키지를 같은 폴더에 합친다.
+
+- `Idles/HumanM@Idle01.fbx`, `Movement/Run/HumanM@Run01_Forward`·`Backward`·`Left`·`Right.fbx`, `Movement/Jump/HumanM@Fall01.fbx` (Human Basic Motions)
+- `Combat/1H/HumanM@Attack1H01_R.fbx` (Human Melee Animations)
 
 ## 다른 PC에서 준비하기
 

@@ -1,6 +1,7 @@
 using TowerDefense.CameraSystem;
 using TowerDefense.Enemies;
 using TowerDefense.Grid;
+using TowerDefense.Options;
 using TowerDefense.Player;
 using TowerDefense.World;
 using UnityEngine;
@@ -49,10 +50,12 @@ namespace TowerDefense.Base
             // 뛰어오른 채 옮겨도 바닥에 서게 한다
             player.position = new Vector3(position.x, grid.transform.position.y + FloorHeight, position.z);
             if (enabledBefore) controller.enabled = true;
-            // 바로 앞의 기지가 화면을 가리지 않게 등지고 선다
+            // 바로 앞의 기지가 화면을 가리지 않게 등지고 선다. 3인칭은 카메라가 등 뒤에 있어, 등지면 기지가 몸을
+            // 가리므로 기지를 옆에 두고 선다
             if (player.TryGetComponent(out FirstPersonController movement))
             {
-                movement.Face(position - grid.CellToWorld(baseCell));
+                Vector3 away = position - grid.CellToWorld(baseCell);
+                movement.Face(UserSettings.FirstPerson ? away : Vector3.Cross(Vector3.up, away));
             }
         }
 

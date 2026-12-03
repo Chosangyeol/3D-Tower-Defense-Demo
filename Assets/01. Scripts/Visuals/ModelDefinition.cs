@@ -43,6 +43,13 @@ namespace TowerDefense.Visuals
         [Tooltip("이동 동작이 제 속도로 보이는 이동 속도(m/s)")]
         [SerializeField, Min(0.01f)] private float moveClipSpeed = 1f;
 
+        [Header("플레이어만. 위의 이동은 앞으로 달리기, 공격은 시전이다")]
+        [SerializeField] private AnimationClip moveBack;
+        [SerializeField] private AnimationClip moveLeft;
+        [SerializeField] private AnimationClip moveRight;
+        [Tooltip("공중에 있을 때")]
+        [SerializeField] private AnimationClip fall;
+
         [Header("손에 든 것 (사람 뼈대만)")]
         [SerializeField] private GameObject held;
         [SerializeField] private HumanBodyBones heldBone = HumanBodyBones.RightHand;
@@ -62,6 +69,10 @@ namespace TowerDefense.Visuals
         public AnimationClip Move => move;
         public AnimationClip Attack => attack;
         public float MoveClipSpeed => moveClipSpeed;
+        public AnimationClip MoveBack => moveBack;
+        public AnimationClip MoveLeft => moveLeft;
+        public AnimationClip MoveRight => moveRight;
+        public AnimationClip Fall => fall;
         public GameObject Held => held;
         public HumanBodyBones HeldBone => heldBone;
         public Vector3 HeldOffset => heldOffset;

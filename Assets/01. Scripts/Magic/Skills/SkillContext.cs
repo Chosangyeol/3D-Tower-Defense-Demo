@@ -5,6 +5,7 @@ using TowerDefense.Combat;
 using TowerDefense.Enemies;
 using TowerDefense.Grid;
 using TowerDefense.Nests;
+using TowerDefense.Player;
 using TowerDefense.Structures;
 using UnityEngine;
 
@@ -26,11 +27,11 @@ namespace TowerDefense.Magic
 
         private static readonly RaycastHit[] hits = new RaycastHit[64];
 
-        public SkillContext(Transform body, Transform head, CharacterController controller, PlayerMana mana,
+        public SkillContext(Transform body, PlayerView view, CharacterController controller, PlayerMana mana,
             BuildGrid grid, StructureRegistry registry, BaseStarter starter, NestSystem nests)
         {
             Body = body;
-            Head = head;
+            View = view;
             Controller = controller;
             Mana = mana;
             Grid = grid;
@@ -40,7 +41,7 @@ namespace TowerDefense.Magic
         }
 
         public Transform Body { get; }
-        public Transform Head { get; }
+        public PlayerView View { get; }
         public CharacterController Controller { get; }
         public PlayerMana Mana { get; }
         public BuildGrid Grid { get; }
@@ -66,7 +67,7 @@ namespace TowerDefense.Magic
         public Vector3 AimGround(float range)
         {
             float ground = Grid.transform.position.y;
-            Ray ray = new Ray(Head.position, Head.forward);
+            Ray ray = View.AimRay;
             float nearest = float.MaxValue;
             int count = Physics.RaycastNonAlloc(ray, hits, range * 2f, Physics.AllLayers,
                 QueryTriggerInteraction.Collide);
@@ -96,8 +97,9 @@ namespace TowerDefense.Magic
         {
             result = null;
             float best = float.MaxValue;
-            Vector3 origin = Head.position;
-            Vector3 direction = Head.forward;
+            Ray aim = View.AimRay;
+            Vector3 origin = aim.origin;
+            Vector3 direction = aim.direction;
             foreach (Structure structure in Registry.Placed)
             {
                 if (structure == null || !accepts(structure)) continue;

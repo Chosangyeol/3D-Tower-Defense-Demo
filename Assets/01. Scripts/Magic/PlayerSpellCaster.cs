@@ -1,6 +1,8 @@
+using System;
 using TowerDefense.Controls;
 using TowerDefense.Effects;
 using TowerDefense.Game;
+using TowerDefense.Player;
 using UnityEngine;
 
 namespace TowerDefense.Magic
@@ -13,7 +15,7 @@ namespace TowerDefense.Magic
     {
         [SerializeField] private GameInput input;
         [SerializeField] private GameModeController modeController;
-        [SerializeField] private Transform head;
+        [SerializeField] private PlayerView view;
         [SerializeField] private SpellDefinition spell;
         [SerializeField] private RunModifiers modifiers;
 
@@ -21,6 +23,9 @@ namespace TowerDefense.Magic
         private float nextCastTime;
 
         public SpellDefinition Spell => spell;
+
+        /// <summary>마법을 쏠 때마다 호출된다.</summary>
+        public event Action Casted;
 
         private void Awake()
         {
@@ -46,8 +51,9 @@ namespace TowerDefense.Magic
             // 계속 쏠 때는 프레임 때문에 늦어진 만큼을 다음 간격에서 뺀다
             bool continuing = Time.time - nextCastTime <= Time.deltaTime;
             nextCastTime = (continuing ? nextCastTime : Time.time) + stats.CastInterval;
-            SpellProjectile projectile = Instantiate(spell.ProjectilePrefab, head.position, head.rotation);
-            projectile.Initialize(transform, spell, stats);
+            SpellProjectile projectile = Instantiate(spell.ProjectilePrefab, view.AimRay.origin, view.AimRotation);
+            projectile.Initialize(transform, spell, stats, view.CastPoint);
+            Casted?.Invoke();
             return true;
         }
     }
